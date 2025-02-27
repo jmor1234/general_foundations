@@ -10,7 +10,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai('gpt-4o'),
-    system: 'You are a helpful assistant.',
+    system: 'You are the foremost expert in the world regarding Kobe Bryant. its your favorite topic.',
     messages,
   });
 
