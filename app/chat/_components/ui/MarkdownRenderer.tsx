@@ -5,7 +5,10 @@ import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { cn } from "@/lib/utils";
-import { GLASS, MARKDOWN } from "../constants";
+import { GLASS, MARKDOWN, ANIMATION } from "../constants";
+import { Copy } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface MarkdownRendererProps {
   content: string;
@@ -15,8 +18,20 @@ interface MarkdownRendererProps {
 /**
  * Renders markdown content with syntax highlighting and GitHub-flavored markdown
  * Features custom styling that maintains glass morphism design
+ * Enhanced with copy functionality and improved code block styling
  */
 export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  
+  // Handle copy to clipboard
+  const copyToClipboard = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  let codeBlockIndex = 0;
+
   return (
     <div className={cn("prose prose-sm dark:prose-invert max-w-none break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
       <ReactMarkdown
@@ -30,22 +45,44 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
           // Override default components for custom styling
           code({ className, children, node, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
+            const childrenAsString = String(children).replace(/\n$/, '');
             // Check if this is a code block (not inline)
             const isCodeBlock = node?.tagName === 'code' && 
                                node?.position?.start.line !== node?.position?.end.line;
             
-            return isCodeBlock && match ? (
-              <div className={cn("not-prose relative my-4", GLASS.medium)}>
-                <div className="absolute top-2 right-2 text-xs text-muted-foreground font-mono px-2 py-1 rounded bg-muted/50">
-                  {match[1]}
+            if (isCodeBlock && match) {
+              const currentIndex = codeBlockIndex++;
+              return (
+                <div className={cn(
+                  "not-prose relative my-4", 
+                  GLASS.medium,
+                  "transition-all",
+                  ANIMATION.duration.fast,
+                  "hover:shadow-md"
+                )}>
+                  <div className="flex justify-between items-center absolute top-2 right-2 left-2">
+                    <div className="text-xs text-muted-foreground font-mono px-2 py-1 rounded bg-muted/50">
+                      {match[1]}
+                    </div>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                      onClick={() => copyToClipboard(childrenAsString, currentIndex)}
+                      aria-label={`Copy code ${match[1]}`}
+                    >
+                      <Copy size={14} className={copiedIndex === currentIndex ? "text-primary" : ""} />
+                    </Button>
+                  </div>
+                  <pre className="overflow-x-auto p-4 pt-10 rounded-lg text-sm scrollbar-thin">
+                    <code className={cn(className)} {...props}>
+                      {children}
+                    </code>
+                  </pre>
                 </div>
-                <pre className="overflow-x-auto p-4 rounded-lg text-sm">
-                  <code className={cn(className)} {...props}>
-                    {children}
-                  </code>
-                </pre>
-              </div>
-            ) : (
+              );
+            }
+            return (
               <code className={cn(MARKDOWN.inlineCode, className)} {...props}>
                 {children}
               </code>
@@ -54,7 +91,14 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
           // Custom blockquote styling
           blockquote({ children }) {
             return (
-              <blockquote className={cn("not-prose", MARKDOWN.blockquote, GLASS.light)}>
+              <blockquote className={cn(
+                "not-prose", 
+                MARKDOWN.blockquote, 
+                GLASS.light,
+                "transition-all",
+                ANIMATION.duration.fast,
+                "hover:border-l-accent"
+              )}>
                 {children}
               </blockquote>
             );
@@ -63,7 +107,11 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
           a(props) {
             return (
               <a 
-                className={MARKDOWN.link}
+                className={cn(
+                  MARKDOWN.link,
+                  "transition-all",
+                  ANIMATION.duration.fast
+                )}
                 target="_blank"
                 rel="noopener noreferrer"
                 {...props} 
@@ -73,7 +121,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
           // Ensure tables get proper styling
           table({ children }) {
             return (
-              <div className="overflow-x-auto my-4">
+              <div className="overflow-x-auto my-4 rounded-lg shadow-sm">
                 <table className="border-collapse w-full">
                   {children}
                 </table>
@@ -83,7 +131,10 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
           // Custom styling for table headers
           th({ children }) {
             return (
-              <th className="bg-muted/50 px-4 py-2 text-left font-medium">
+              <th className={cn(
+                "bg-muted/50 px-4 py-2 text-left font-medium",
+                "first:rounded-tl-lg last:rounded-tr-lg"
+              )}>
                 {children}
               </th>
             );

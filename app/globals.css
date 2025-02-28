@@ -99,6 +99,60 @@
       @apply border-accent/70;
     }
   }
+
+  /* Custom scrollbar styling for glass morphism effect */
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--accent);
+    border-radius: 3px;
+    opacity: 0.5;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: var(--primary);
+  }
+  
+  /* Chat container scrollbar */
+  .chat-scrollable-container {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+  
+  .chat-scrollable-container::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .chat-scrollable-container::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .chat-scrollable-container::-webkit-scrollbar-thumb {
+    background-color: var(--muted);
+    border-radius: 4px;
+    opacity: 0.5;
+  }
+  
+  .chat-scrollable-container::-webkit-scrollbar-thumb:hover {
+    background-color: var(--accent);
+  }
+
+  /* Message transition animation */
+  .message-transition {
+    animation: var(--animate-fade-in), var(--animate-slide-in-bottom);
+  }
 }
 
 :root {
@@ -275,6 +329,15 @@
       opacity: 0.8;
     }
   }
+}
+
+/* Animation utilities */
+.animate-pulse-slow {
+  animation: pulse 15s ease-in-out infinite;
+}
+
+.animate-pulse-medium {
+  animation: pulse 8s ease-in-out infinite;
 }
 
 @layer base {
