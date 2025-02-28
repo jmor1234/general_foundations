@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
 import { ANIMATION, MESSAGE } from "./constants";
+import { MarkdownRenderer } from "./MarkdownRenderer";
 
 interface MessageBubbleProps {
   message: { id: string; role: string; content: string };
@@ -9,7 +10,7 @@ interface MessageBubbleProps {
 
 /**
  * Individual message bubble with different styling for user vs AI
- * Features glass morphism design and smooth animations
+ * Features glass morphism design, smooth animations, and markdown rendering
  */
 export function MessageBubble({ message, index }: MessageBubbleProps) {
   const isUser = message.role === "user";
@@ -32,12 +33,15 @@ export function MessageBubble({ message, index }: MessageBubbleProps) {
         className={cn(isUser && "order-last")}
       />
       
-      {/* Message bubble */}
+      {/* Message bubble with markdown rendering */}
       <div className={cn(
         `rounded-2xl px-6 py-4 max-w-[80%] shadow-lg border transition-shadow`,
         isUser ? MESSAGE.user : MESSAGE.bot
       )}>
-        {message.content}
+        <MarkdownRenderer 
+          content={message.content} 
+          className={cn(isUser && "text-primary-foreground")}
+        />
       </div>
     </div>
   );

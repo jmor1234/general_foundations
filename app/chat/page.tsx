@@ -20,6 +20,7 @@ import {
  * - Minimal, clean animations
  * - Glass-like UI elements
  * - Modular component architecture for maintainability
+ * - Markdown rendering for rich text formatting
  */
 export default function ChatPage() {
   const { messages, input, handleInputChange, handleSubmit, status } = useChat();

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./highlight.css";
 import { ThemeProvider } from "./_main-components/themeprovider";
 import { Header } from "./_main-components/header";
 

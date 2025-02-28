@@ -1,0 +1,107 @@
+/* Syntax highlighting styles that match our theme */
+
+code[class*="language-"],
+pre[class*="language-"] {
+  color: var(--foreground);
+  background: none;
+  font-family: var(--font-mono), Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
+  text-align: left;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  word-wrap: normal;
+  line-height: 1.5;
+  tab-size: 2;
+  hyphens: none;
+}
+
+/* Code blocks */
+pre[class*="language-"] {
+  padding: 1em;
+  margin: 0.5em 0;
+  overflow: auto;
+  border-radius: 0.5em;
+}
+
+/* Inline code */
+:not(pre) > code[class*="language-"] {
+  padding: 0.1em 0.3em;
+  border-radius: 0.3em;
+  white-space: normal;
+}
+
+/* Tokens */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--muted-foreground);
+}
+
+.token.punctuation {
+  color: var(--foreground);
+}
+
+.token.tag,
+.token.attr-name,
+.token.namespace,
+.token.deleted {
+  color: var(--destructive);
+}
+
+.token.function-name {
+  color: var(--primary);
+}
+
+.token.boolean,
+.token.number,
+.token.function {
+  color: var(--chart-1);
+}
+
+.token.property,
+.token.constant,
+.token.symbol,
+.token.builtin {
+  color: var(--chart-2);
+}
+
+.token.class-name,
+.token.selector,
+.token.important,
+.token.atrule,
+.token.keyword,
+.token.attribute {
+  color: var(--chart-3);
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.variable {
+  color: var(--chart-4);
+}
+
+.token.operator,
+.token.entity,
+.token.url {
+  color: var(--chart-5);
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+.token.inserted {
+  color: var(--primary);
+} 

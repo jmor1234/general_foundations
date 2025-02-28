@@ -23,6 +23,14 @@ export const MESSAGE = {
   bot: "bg-gradient-to-br from-accent/30 to-accent/10 rounded-tl-none border-accent/10"
 };
 
+// Markdown specific style presets
+export const MARKDOWN = {
+  codeBlock: "bg-muted/30 rounded-lg p-4 overflow-x-auto font-mono text-sm",
+  inlineCode: "bg-muted/50 px-1.5 py-0.5 rounded text-foreground/90 font-mono text-sm",
+  blockquote: "border-l-4 border-accent pl-4 py-1 italic",
+  link: "text-primary underline underline-offset-2 hover:text-primary/80 transition-colors",
+};
+
 // Animation timing constants
 export const ANIMATION = {
   duration: {

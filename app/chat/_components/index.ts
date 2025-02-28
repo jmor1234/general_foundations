@@ -6,4 +6,5 @@ export { ScrollToBottomButton } from './ScrollToBottomButton';
 export { ChatBackgroundEffects } from './ChatBackgroundEffects';
 export { GlassCard } from './GlassCard';
 export { ChatAvatar } from './ChatAvatar';
+export { MarkdownRenderer } from './MarkdownRenderer';
 export * from './constants'; 

@@ -9,6 +9,98 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/**
+ * Custom typography styles for markdown content
+ */
+@layer base {
+  .prose {
+    @apply text-foreground;
+    
+    :where(h1, h2, h3, h4) {
+      @apply text-foreground font-medium mb-2 mt-6;
+    }
+    
+    :where(h1) {
+      @apply text-2xl tracking-tight;
+    }
+    
+    :where(h2) {
+      @apply text-xl;
+    }
+    
+    :where(h3) {
+      @apply text-lg;
+    }
+    
+    :where(h4) {
+      @apply text-base;
+    }
+    
+    :where(p) {
+      @apply mb-4 leading-relaxed;
+    }
+    
+    :where(ul, ol) {
+      @apply my-4 pl-6;
+    }
+    
+    :where(li) {
+      @apply mb-1;
+    }
+    
+    :where(ul > li) {
+      @apply list-disc;
+    }
+    
+    :where(ol > li) {
+      @apply list-decimal;
+    }
+    
+    :where(blockquote) {
+      @apply border-l-4 border-accent pl-4 py-1 my-4 italic;
+    }
+    
+    :where(a) {
+      @apply text-primary underline underline-offset-2 hover:text-primary/80 transition-colors;
+    }
+    
+    :where(pre) {
+      @apply my-4 p-4 rounded-lg overflow-x-auto text-sm;
+    }
+    
+    :where(img) {
+      @apply my-4 rounded-lg max-w-full h-auto;
+    }
+    
+    :where(hr) {
+      @apply my-8 border-t border-border;
+    }
+    
+    :where(table) {
+      @apply w-full my-4 border-collapse;
+    }
+    
+    :where(th) {
+      @apply px-4 py-2 text-left font-medium bg-muted/50;
+    }
+    
+    :where(td) {
+      @apply px-4 py-2 border border-border/50;
+    }
+  }
+  
+  /* Make dark mode typography more readable */
+  .dark .prose {
+    :where(pre, code) {
+      @apply bg-muted/20;
+    }
+    
+    :where(blockquote) {
+      @apply border-accent/70;
+    }
+  }
+}
+
 :root {
   /* Light Mode - Warm Colors */
   --background: oklch(0.98 0.015 85);
