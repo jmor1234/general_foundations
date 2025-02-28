@@ -129,6 +129,7 @@
   .chat-scrollable-container {
     scrollbar-width: thin;
     scrollbar-color: var(--muted) transparent;
+    scrollbar-gutter: stable;
   }
   
   .chat-scrollable-container::-webkit-scrollbar {
@@ -140,13 +141,14 @@
   }
   
   .chat-scrollable-container::-webkit-scrollbar-thumb {
-    background-color: var(--muted);
+    background-color: var(--accent);
     border-radius: 4px;
-    opacity: 0.5;
+    opacity: 0.8;
   }
   
   .chat-scrollable-container::-webkit-scrollbar-thumb:hover {
-    background-color: var(--accent);
+    background-color: var(--primary);
+    opacity: 1;
   }
 
   /* Message transition animation */
@@ -442,9 +444,45 @@
   background-color: rgb(var(--color-accent) / 0.3);
 }
 
-/* Fix scrollbar positioning */
+/* Chat-specific scrollbar - prioritized over generic styles */
 .chat-scrollable-container {
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
   scrollbar-gutter: stable;
-  padding-right: calc(0.5rem + 6px); /* Adjust based on scrollbar width */
-  margin-right: -6px; /* Compensate for added padding */
+}
+
+.chat-scrollable-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-scrollable-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-scrollable-container::-webkit-scrollbar-thumb {
+  background-color: var(--accent);
+  border-radius: 4px;
+  opacity: 0.8;
+}
+
+.chat-scrollable-container::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary);
+  opacity: 1;
+}
+
+/* Body and HTML level control to prevent double scrollbars */
+html, body {
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+/* App layout helpers for header integration */
+.app-header {
+  height: 3.5rem; /* 56px, matching the h-14 in header.tsx */
+}
+
+.app-content {
+  height: calc(100vh - 3.5rem);
+  margin-top: 3.5rem; /* Ensures content starts below header */
 }

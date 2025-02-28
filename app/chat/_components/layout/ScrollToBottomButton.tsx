@@ -30,12 +30,13 @@ const scrollButtonVariants = cva(
  * Floating button that appears when user scrolls up
  * Features smooth animation, improved accessibility, and tooltip
  * Uses cva pattern for state management
+ * Positioned to work with the layout that accounts for header height
  */
 export function ScrollToBottomButton({ onClick, isVisible }: ScrollToBottomButtonProps) {
   return (
     <div 
       className={cn(
-        "absolute bottom-6 right-6 transition-all duration-300",
+        "absolute bottom-8 right-8 transition-all duration-300 z-20",
         ANIMATION.duration.medium
       )}
       aria-hidden={!isVisible}

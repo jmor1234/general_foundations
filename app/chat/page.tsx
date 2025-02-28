@@ -68,34 +68,50 @@ export default function ChatPage() {
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+  
+  // Prevent body scrolling when chat component is mounted
+  useEffect(() => {
+    // Save the original overflow style
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    // Prevent scrolling on the body
+    document.body.style.overflow = 'hidden';
+    
+    // Restore original style when component unmounts
+    return () => {
+      document.body.style.overflow = originalStyle;
+    };
+  }, []);
 
   return (
-    <div className="flex flex-col h-[calc(100vh-3.5rem)] max-w-4xl mx-auto pt-4 relative overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-3.5rem)] w-full relative mt-14">
       {/* Background decoration */}
       <ChatBackgroundEffects />
 
-      {/* Messages container with custom scrollbar */}
+      {/* Messages container with custom scrollbar - now full width */}
       <div 
         ref={scrollAreaRef}
-        className="flex-1 overflow-y-auto px-4 pb-6 scroll-smooth relative chat-scrollable-container"
+        className="flex-1 overflow-y-auto scroll-smooth relative chat-scrollable-container"
       >
-        <div className="space-y-8 py-8">
-          {/* Empty state with minimal animation */}
-          {messages.length === 0 && <EmptyStatePrompt />}
-          
-          {/* Message bubbles with clean transitions */}
-          {messages.map((message, index) => (
-            <MessageBubble 
-              key={message.id} 
-              message={message} 
-              index={index} 
-            />
-          ))}
-          
-          {/* Typing indicator */}
-          {status === "streaming" && <TypingIndicator />}
-          
-          <div ref={messagesEndRef} />
+        {/* Content container with max width */}
+        <div className="max-w-4xl mx-auto px-4 pb-6">
+          <div className="space-y-8 py-8">
+            {/* Empty state with minimal animation */}
+            {messages.length === 0 && <EmptyStatePrompt />}
+            
+            {/* Message bubbles with clean transitions */}
+            {messages.map((message, index) => (
+              <MessageBubble 
+                key={message.id} 
+                message={message} 
+                index={index} 
+              />
+            ))}
+            
+            {/* Typing indicator */}
+            {status === "streaming" && <TypingIndicator />}
+            
+            <div ref={messagesEndRef} />
+          </div>
         </div>
         
         {/* Scroll to bottom button */}
@@ -105,13 +121,17 @@ export default function ChatPage() {
         />
       </div>
       
-      {/* Input form with textarea support */}
-      <ChatInputForm 
-        input={input}
-        handleInputChange={handleInputChange}
-        handleSubmit={handleSubmit}
-        status={status}
-      />
+      {/* Input form with textarea support - contained in max width */}
+      <div className="w-full">
+        <div className="max-w-4xl mx-auto">
+          <ChatInputForm 
+            input={input}
+            handleInputChange={handleInputChange}
+            handleSubmit={handleSubmit}
+            status={status}
+          />
+        </div>
+      </div>
     </div>
   );
 }

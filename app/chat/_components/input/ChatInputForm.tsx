@@ -66,11 +66,11 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
   
   return (
     <Card className={cn(
-      "border-t-0 border-0 p-5 sticky bottom-0 z-10 rounded-none shadow-none", 
+      "border-t-0 border-0 p-5 sticky bottom-0 z-10 rounded-none shadow-none w-full", 
       GLASS.heavy,
       "transition-all duration-300"
     )}>
-      <CardContent className="p-0 max-w-3xl mx-auto relative">
+      <CardContent className="p-0 relative">
         {/* Subtle glow effect */}
         <div className={cn(
           "absolute inset-0 -z-10", 
