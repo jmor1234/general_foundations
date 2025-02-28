@@ -1,7 +1,7 @@
-// app/chat/_components/TypingIndicator.tsx
+// app/chat/_components/messages/TypingIndicator.tsx
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
-import { MESSAGE } from "./constants";
+import { MESSAGE } from "../constants";
 
 interface TypingIndicatorProps {
   className?: string;

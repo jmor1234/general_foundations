@@ -1,11 +1,11 @@
-// app/chat/_components/ChatInputForm.tsx
+// app/chat/_components/input/ChatInputForm.tsx
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Loader2, Send } from "lucide-react";
 import { FormEvent, ChangeEvent, KeyboardEvent, useRef, useEffect } from "react";
-import { GLASS, ANIMATION } from "./constants";
-import { GlassCard } from "./GlassCard";
+import { GLASS, ANIMATION } from "../constants";
+import { GlassCard } from "../ui/GlassCard";
 
 interface ChatInputFormProps {
   input: string;

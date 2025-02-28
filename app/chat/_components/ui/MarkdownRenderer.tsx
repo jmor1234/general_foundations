@@ -1,11 +1,11 @@
-// app/chat/_components/MarkdownRenderer.tsx
+// app/chat/_components/ui/MarkdownRenderer.tsx
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
 import { cn } from "@/lib/utils";
-import { GLASS, MARKDOWN } from "./constants";
+import { GLASS, MARKDOWN } from "../constants";
 
 interface MarkdownRendererProps {
   content: string;

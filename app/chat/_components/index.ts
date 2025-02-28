@@ -1,11 +1,11 @@
 // app/chat/_components/index.ts
-export { MessageBubble } from './MessageBubble';
-export { TypingIndicator } from './TypingIndicator';
-export { EmptyStatePrompt } from './EmptyStatePrompt';
-export { ChatInputForm } from './ChatInputForm';
-export { ScrollToBottomButton } from './ScrollToBottomButton';
-export { ChatBackgroundEffects } from './ChatBackgroundEffects';
-export { GlassCard } from './GlassCard';
-export { ChatAvatar } from './ChatAvatar';
-export { MarkdownRenderer } from './MarkdownRenderer';
+export { MessageBubble } from './messages/MessageBubble';
+export { TypingIndicator } from './messages/TypingIndicator';
+export { EmptyStatePrompt } from './messages/EmptyStatePrompt';
+export { ChatInputForm } from './input/ChatInputForm';
+export { ScrollToBottomButton } from './layout/ScrollToBottomButton';
+export { ChatBackgroundEffects } from './layout/ChatBackgroundEffects';
+export { GlassCard } from './ui/GlassCard';
+export { ChatAvatar } from './messages/ChatAvatar';
+export { MarkdownRenderer } from './ui/MarkdownRenderer';
 export * from './constants'; 

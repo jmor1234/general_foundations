@@ -1,8 +1,7 @@
-// app/chat/_components/ScrollToBottomButton.tsx
 import { Button } from "@/components/ui/button";
 import { ArrowDown } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { GLASS } from "./constants";
+import { GLASS } from "../constants";
 import { cn } from "@/lib/utils";
 
 interface ScrollToBottomButtonProps {

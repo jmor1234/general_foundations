@@ -1,6 +1,6 @@
-// app/chat/_components/GlassCard.tsx
+// app/chat/_components/ui/GlassCard.tsx
 import { cn } from "@/lib/utils";
-import { GLASS } from "./constants";
+import { GLASS } from "../constants";
 import React from "react";
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {

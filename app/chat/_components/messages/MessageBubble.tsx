@@ -1,8 +1,8 @@
-// app/chat/_components/MessageBubble.tsx
+// app/chat/_components/messages/MessageBubble.tsx
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
-import { ANIMATION, MESSAGE } from "./constants";
-import { MarkdownRenderer } from "./MarkdownRenderer";
+import { ANIMATION, MESSAGE } from "../constants";
+import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 
 interface MessageBubbleProps {
   message: { id: string; role: string; content: string };
