@@ -1,7 +1,7 @@
 // app/chat/_components/messages/TypingIndicator.tsx
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
-import { MESSAGE } from "../constants";
+import { MESSAGE, ANIMATION } from "../constants";
 
 interface TypingIndicatorProps {
   className?: string;
@@ -9,7 +9,8 @@ interface TypingIndicatorProps {
 
 /**
  * Animated typing indicator shown when AI is generating a response
- * Features bouncing dots animation and glass morphism styling
+ * Features subtle pulsing dots animation and glass morphism styling
+ * Uses animation constants for consistency
  */
 export function TypingIndicator({ className }: TypingIndicatorProps = {}) {
   return (
@@ -27,8 +28,14 @@ export function TypingIndicator({ className }: TypingIndicatorProps = {}) {
           {[0, 1, 2].map((i) => (
             <div 
               key={i}
-              className="w-2.5 h-2.5 rounded-full bg-foreground/60 animate-bounce" 
-              style={{ animationDuration: '1.3s', animationDelay: `${i * 0.2}s` }}
+              className={cn(
+                "w-2.5 h-2.5 rounded-full bg-foreground/60 typing-dot-pulse",
+                ANIMATION.duration.medium
+              )}
+              style={{ 
+                animationDelay: `${i * 0.15}s`,
+                animationFillMode: "both" 
+              }}
             ></div>
           ))}
         </div>

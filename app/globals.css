@@ -337,6 +337,22 @@
   }
 }
 
+/* Typing indicator animation */
+.typing-dot-pulse {
+  animation: typingDotPulse 1.5s cubic-bezier(0.4, 0.0, 0.2, 1) infinite;
+}
+
+@keyframes typingDotPulse {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* Custom Scrollbar Styling */
 * {
   scrollbar-width: thin;
