@@ -17,7 +17,7 @@ interface ChatInputFormProps {
 
 // Button variants using cva pattern
 const sendButtonVariants = cva(
-  "absolute right-2 top-1/2 -translate-y-1/2 rounded-full transition-all shadow-md w-12 h-12 border backdrop-blur-sm",
+  "absolute right-3 top-1/2 -translate-y-1/2 rounded-full transition-all shadow-md w-12 h-12 border backdrop-blur-sm",
   {
     variants: {
       state: {
@@ -60,7 +60,7 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
     textarea.style.height = 'auto';
     
     // Set new height based on scrollHeight, with min and max constraints
-    const newHeight = Math.min(Math.max(textarea.scrollHeight, 60), 200);
+    const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
     textarea.style.height = `${newHeight}px`;
   }, [input]);
   
@@ -91,9 +91,10 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
             onKeyDown={handleKeyDown}
             placeholder={isInputDisabled ? "Wait for response..." : "Type a message... (Shift+Enter for new line)"}
             className={cn(
-              "flex-1 transition-all rounded-2xl px-6 pr-14 py-4 shadow-md",
+              "flex-1 transition-all rounded-2xl px-7 pr-16 py-6 shadow-md",
               "border-accent/20 bg-card/50 backdrop-blur-md",
-              "min-h-[60px] max-h-[200px] resize-none overflow-hidden",
+              "min-h-[80px] max-h-[200px] resize-none overflow-hidden",
+              "leading-relaxed",
               ANIMATION.duration.fast,
               "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/40",
               "focus-visible:shadow-lg",
