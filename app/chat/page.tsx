@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, ChangeEvent } from "react";
 import { useChat } from "@ai-sdk/react";
 import {
   MessageBubble,
@@ -21,12 +21,18 @@ import {
  * - Glass-like UI elements
  * - Modular component architecture for maintainability
  * - Markdown rendering for rich text formatting
+ * - Multi-line input with Shift+Enter support
  */
 export default function ChatPage() {
-  const { messages, input, handleInputChange, handleSubmit, status } = useChat();
+  const { messages, input, handleSubmit, status, setInput } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
+  
+  // Custom input change handler for textarea
+  const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    setInput(e.target.value);
+  };
   
   // Check if should show scroll down button
   useEffect(() => {
@@ -98,7 +104,7 @@ export default function ChatPage() {
         />
       </div>
       
-      {/* Input form */}
+      {/* Input form with textarea support */}
       <ChatInputForm 
         input={input}
         handleInputChange={handleInputChange}

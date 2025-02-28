@@ -1,24 +1,48 @@
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Loader2, Send } from "lucide-react";
-import { FormEvent, ChangeEvent } from "react";
+import { FormEvent, ChangeEvent, KeyboardEvent, useRef, useEffect } from "react";
 import { GLASS, ANIMATION } from "./constants";
 import { GlassCard } from "./GlassCard";
 
 interface ChatInputFormProps {
   input: string;
-  handleInputChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  handleInputChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;
   handleSubmit: (e: FormEvent) => void;
   status: string;
 }
 
 /**
  * Chat input form with dynamic styling and states
- * Features glass morphism design and interactive send button
+ * Features glass morphism design, interactive send button, and multi-line input
+ * Supports Shift+Enter for new lines and auto-resizing based on content
  */
 export function ChatInputForm({ input, handleInputChange, handleSubmit, status }: ChatInputFormProps) {
   const isInputDisabled = status === "streaming" || status === "submitted";
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  // Handle key press events to allow Shift+Enter for new lines
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Submit on Enter (but not when Shift is pressed)
+    if (e.key === 'Enter' && !e.shiftKey && !isInputDisabled && input.trim()) {
+      e.preventDefault();
+      handleSubmit(e as unknown as FormEvent);
+    }
+  };
+
+  // Auto-resize textarea based on content
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    
+    // Reset height to calculate actual content height
+    textarea.style.height = 'auto';
+    
+    // Set new height based on scrollHeight, with min and max constraints
+    const newHeight = Math.min(Math.max(textarea.scrollHeight, 60), 200);
+    textarea.style.height = `${newHeight}px`;
+  }, [input]);
   
   return (
     <div className={cn("border-t p-5 sticky bottom-0 z-10", GLASS.heavy)}>
@@ -31,27 +55,28 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
           className="flex gap-3 relative"
           aria-label="Chat message form"
         >
-          <Input
+          <Textarea
+            ref={textareaRef}
             value={input}
             onChange={handleInputChange}
-            placeholder={isInputDisabled ? "Wait for response..." : "Type a message..."}
+            onKeyDown={handleKeyDown}
+            placeholder={isInputDisabled ? "Wait for response..." : "Type a message... (Shift+Enter for new line)"}
             className={cn(
-              "flex-1 transition-all rounded-full px-6 pr-14 py-6 h-auto shadow-md border-accent/20 bg-card/50 backdrop-blur-md",
+              "flex-1 transition-all rounded-2xl px-6 pr-14 py-4 shadow-md border-accent/20 bg-card/50 backdrop-blur-md min-h-[60px] max-h-[200px] resize-none overflow-hidden",
               ANIMATION.duration.fast,
               "focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary/40"
             )}
             disabled={isInputDisabled}
             aria-label="Chat message"
             aria-disabled={isInputDisabled}
-            role="textbox"
-            aria-autocomplete="list"
+            rows={1}
           />
           
           <Button 
             type="submit" 
             size="icon"
             className={cn(
-              "absolute right-2 top-2 bottom-2 rounded-full transition-all shadow-md w-12 h-12 border backdrop-blur-sm",
+              "absolute right-2 top-1/2 -translate-y-1/2 rounded-full transition-all shadow-md w-12 h-12 border backdrop-blur-sm",
               ANIMATION.duration.fast,
               input.trim() && !isInputDisabled 
                 ? "bg-gradient-to-br from-primary/90 to-primary/80 text-primary-foreground border-primary/30 shadow-primary/20" 
