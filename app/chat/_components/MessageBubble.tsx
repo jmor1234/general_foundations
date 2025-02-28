@@ -1,3 +1,4 @@
+// app/chat/_components/MessageBubble.tsx
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
 import { ANIMATION, MESSAGE } from "./constants";

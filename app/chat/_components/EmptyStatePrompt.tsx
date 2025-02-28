@@ -1,3 +1,4 @@
+// app/chat/_components/EmptyStatePrompt.tsx
 import { Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GlassCard } from "./GlassCard";

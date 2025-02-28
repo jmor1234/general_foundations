@@ -1,3 +1,4 @@
+// app/chat/_components/GlassCard.tsx
 import { cn } from "@/lib/utils";
 import { GLASS } from "./constants";
 import React from "react";

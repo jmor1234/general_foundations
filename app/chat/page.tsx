@@ -1,3 +1,4 @@
+// app/chat/page.tsx
 "use client";
 
 import { useRef, useEffect, useState, ChangeEvent } from "react";

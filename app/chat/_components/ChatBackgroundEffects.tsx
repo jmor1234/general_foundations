@@ -1,3 +1,4 @@
+// app/chat/_components/ChatBackgroundEffects.tsx
 import { cn } from "@/lib/utils";
 
 interface ChatBackgroundEffectsProps {

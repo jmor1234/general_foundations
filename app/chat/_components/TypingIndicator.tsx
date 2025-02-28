@@ -1,3 +1,4 @@
+// app/chat/_components/TypingIndicator.tsx
 import { cn } from "@/lib/utils";
 import { ChatAvatar } from "./ChatAvatar";
 import { MESSAGE } from "./constants";

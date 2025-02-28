@@ -1,3 +1,4 @@
+// app/chat/_components/MarkdownRenderer.tsx
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';

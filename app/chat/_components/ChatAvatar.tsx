@@ -1,3 +1,4 @@
+// app/chat/_components/ChatAvatar.tsx
 import { cn } from "@/lib/utils";
 import { AVATAR } from "./constants";
 import { Bot, User } from "lucide-react";

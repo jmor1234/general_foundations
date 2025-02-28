@@ -1,3 +1,4 @@
+// app/chat/_components/constants.ts
 /**
  * Shared constants for the chat interface
  * Centralizes styling values for consistency
