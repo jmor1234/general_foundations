@@ -66,7 +66,7 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
   
   return (
     <Card className={cn(
-      "border-t p-5 sticky bottom-0 z-10 rounded-none shadow-none", 
+      "border-t-0 border-0 p-5 sticky bottom-0 z-10 rounded-none shadow-none", 
       GLASS.heavy,
       "transition-all duration-300"
     )}>

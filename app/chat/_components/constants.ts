@@ -8,7 +8,7 @@
 export const GLASS = {
   light: "backdrop-blur-sm bg-background/30 border-accent/10 border",
   medium: "backdrop-blur-md bg-card/50 border-accent/20 border shadow-sm",
-  heavy: "backdrop-blur-xl bg-background/70 border-border/50 border shadow-md",
+  heavy: "backdrop-blur-xl bg-background/30 shadow-none",
   glow: "bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 rounded-full blur-xl opacity-80"
 };
 
