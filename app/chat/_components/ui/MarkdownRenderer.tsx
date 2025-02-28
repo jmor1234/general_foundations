@@ -18,11 +18,15 @@ interface MarkdownRendererProps {
  */
 export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
   return (
-    <div className={cn("prose prose-sm dark:prose-invert max-w-none break-words", className)}>
+    <div className={cn("prose prose-sm dark:prose-invert max-w-none break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeSanitize, rehypeHighlight]}
         components={{
+          // Custom paragraph styling with no margin
+          p({ children }) {
+            return <p className="my-1.5">{children}</p>;
+          },
           // Override default components for custom styling
           code({ className, children, node, ...props }) {
             const match = /language-(\w+)/.exec(className || '');

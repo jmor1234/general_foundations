@@ -19,7 +19,7 @@ export function MessageBubble({ message, index }: MessageBubbleProps) {
   return (
     <div
       className={cn(
-        "flex items-start gap-4 group opacity-0 message-transition",
+        "flex items-start gap-3 group opacity-0 message-transition",
         isUser ? "justify-end" : "justify-start"
       )}
       style={{ 
@@ -36,13 +36,20 @@ export function MessageBubble({ message, index }: MessageBubbleProps) {
       
       {/* Message bubble with markdown rendering */}
       <div className={cn(
-        `rounded-2xl px-6 py-4 max-w-[80%] shadow-lg border transition-shadow`,
-        isUser ? MESSAGE.user : MESSAGE.bot
+        `inline-block rounded-xl shadow-md border transition-shadow`,
+        isUser ? 
+          `px-3.5 py-1.5 max-w-[75%] ${MESSAGE.user}` : 
+          `px-5 py-2.5 max-w-[80%] ${MESSAGE.bot}`
       )}>
-        <MarkdownRenderer 
-          content={message.content} 
-          className={cn(isUser && "text-primary-foreground")}
-        />
+        <div className="leading-tight">
+          <MarkdownRenderer 
+            content={message.content} 
+            className={cn(
+              "prose-p:!m-0 prose-headings:!m-0 prose-ul:!m-0 prose-ol:!m-0 !space-y-0",
+              isUser && "text-primary-foreground text-sm"
+            )}
+          />
+        </div>
       </div>
     </div>
   );
