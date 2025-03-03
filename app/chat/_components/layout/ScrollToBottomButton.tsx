@@ -12,7 +12,7 @@ interface ScrollToBottomButtonProps {
 
 // Button variants using cva
 const scrollButtonVariants = cva(
-  "rounded-full shadow-lg h-12 w-12 transition-all border backdrop-blur-sm", 
+  "rounded-full shadow-lg h-10 w-10 transition-all border backdrop-blur-sm", 
   {
     variants: {
       state: {
@@ -27,16 +27,16 @@ const scrollButtonVariants = cva(
 );
 
 /**
- * Floating button that appears when user scrolls up
+ * Button that appears when there are unread messages below the visible area
  * Features smooth animation, improved accessibility, and tooltip
  * Uses cva pattern for state management
- * Positioned to work with the layout that accounts for header height
+ * Positioned between messages container and input area
  */
 export function ScrollToBottomButton({ onClick, isVisible }: ScrollToBottomButtonProps) {
   return (
     <div 
       className={cn(
-        "absolute bottom-8 right-8 transition-all duration-300 z-20",
+        "absolute top-0 transform -translate-y-1/2 transition-all duration-300 z-20",
         ANIMATION.duration.medium
       )}
       aria-hidden={!isVisible}
@@ -58,11 +58,11 @@ export function ScrollToBottomButton({ onClick, isVisible }: ScrollToBottomButto
               aria-label="Scroll to bottom of conversation"
               tabIndex={isVisible ? 0 : -1}
             >
-              <ArrowDown className="h-5 w-5" />
+              <ArrowDown className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
           <TooltipContent 
-            side="left"
+            side="bottom"
             className="rounded-full px-4 bg-popover/90 backdrop-blur-sm"
           >
             Scroll to bottom

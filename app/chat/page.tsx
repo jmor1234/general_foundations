@@ -17,7 +17,7 @@ import {
  * 
  * Features:
  * - Real-time message streaming with smooth transitions
- * - Auto-scrolling with manual override
+ * - No auto-scrolling, with manual scroll button control
  * - Minimal, clean animations
  * - Glass-like UI elements
  * - Modular component architecture for maintainability
@@ -29,20 +29,21 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
+  const [previousMessagesLength, setPreviousMessagesLength] = useState(0);
   
   // Custom input change handler for textarea
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
   };
   
-  // Check if should show scroll down button
+  // Check if should show scroll down button - now also checks for new messages
   useEffect(() => {
     const checkScrollPosition = () => {
       if (!scrollAreaRef.current) return;
       
       const { scrollTop, scrollHeight, clientHeight } = scrollAreaRef.current;
       const isScrollable = scrollHeight > clientHeight;
-      const isScrolledUp = scrollHeight - scrollTop - clientHeight > 100;
+      const isScrolledUp = scrollHeight - scrollTop - clientHeight > 20;
       
       setShowScrollButton(isScrollable && isScrolledUp);
     };
@@ -55,16 +56,25 @@ export default function ChatPage() {
       
       return () => scrollArea.removeEventListener("scroll", checkScrollPosition);
     }
-  }, [messages]);
+  }, []);
   
-  // Auto-scroll to the most recent message
+  // Check for new messages and show scroll button if needed
   useEffect(() => {
-    if (status !== "streaming") {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (messages.length > previousMessagesLength) {
+      const scrollArea = scrollAreaRef.current;
+      if (scrollArea) {
+        const { scrollTop, scrollHeight, clientHeight } = scrollArea;
+        const isScrolledUp = scrollHeight - scrollTop - clientHeight > 20;
+        
+        if (isScrolledUp) {
+          setShowScrollButton(true);
+        }
+      }
+      setPreviousMessagesLength(messages.length);
     }
-  }, [messages, status]);
+  }, [messages, previousMessagesLength]);
 
-  // Scroll to bottom function
+  // Scroll to bottom function - called only when button is clicked
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -113,8 +123,10 @@ export default function ChatPage() {
             <div ref={messagesEndRef} />
           </div>
         </div>
-        
-        {/* Scroll to bottom button */}
+      </div>
+      
+      {/* Scroll to bottom button - moved outside the scroll area and positioned above input */}
+      <div className="relative w-full flex justify-center my-1">
         <ScrollToBottomButton 
           onClick={scrollToBottom} 
           isVisible={showScrollButton} 
