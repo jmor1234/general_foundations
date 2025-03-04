@@ -56,12 +56,15 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
     const textarea = textareaRef.current;
     if (!textarea) return;
     
-    // Reset height to calculate actual content height
+    // Reset height to auto for accurate measurement
     textarea.style.height = 'auto';
     
-    // Set new height based on scrollHeight, with min and max constraints
-    const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
-    textarea.style.height = `${newHeight}px`;
+    // Throttle the height calculation slightly for performance
+    requestAnimationFrame(() => {
+      // Set new height based on scrollHeight, with min and max constraints
+      const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
+      textarea.style.height = `${newHeight}px`;
+    });
   }, [input]);
   
   return (

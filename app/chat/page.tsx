@@ -1,7 +1,7 @@
 // app/chat/page.tsx
 "use client";
 
-import { useRef, useEffect, useState, ChangeEvent } from "react";
+import { useRef, useEffect, useState, ChangeEvent, useMemo } from "react";
 import { useChat } from "@ai-sdk/react";
 import {
   MessageBubble,
@@ -47,8 +47,8 @@ export default function ChatPage() {
     }
   };
   
-  // Determine which messages to show
-  const getVisibleMessages = () => {
+  // Memoized calculation of visible messages to prevent unnecessary recalculations
+  const visibleMessages = useMemo(() => {
     if (messages.length === 0) return [];
     if (showPreviousMessages) return messages;
     
@@ -63,9 +63,14 @@ export default function ChatPage() {
     
     // Return only the last exchange (user message and subsequent AI responses)
     return messages.slice(lastUserMessageIndex);
-  };
+  }, [messages, showPreviousMessages]);
   
-  // Check if should show scroll down button
+  // Memoize this derived value as well
+  const hasPreviousMessages = useMemo(() => 
+    messages.length > visibleMessages.length,
+  [messages.length, visibleMessages.length]);
+  
+  // Check if should show scroll down button - with throttling for performance
   useEffect(() => {
     const checkScrollPosition = () => {
       if (!scrollAreaRef.current) return;
@@ -77,13 +82,27 @@ export default function ChatPage() {
       setShowScrollButton(isScrollable && isScrolledUp);
     };
     
+    // Throttle scroll event for better performance
+    let scrollTimeout: NodeJS.Timeout | null = null;
+    const throttledCheckScroll = () => {
+      if (scrollTimeout === null) {
+        scrollTimeout = setTimeout(() => {
+          checkScrollPosition();
+          scrollTimeout = null;
+        }, 100); // 100ms throttle
+      }
+    };
+    
     const scrollArea = scrollAreaRef.current;
     if (scrollArea) {
-      scrollArea.addEventListener("scroll", checkScrollPosition);
+      scrollArea.addEventListener("scroll", throttledCheckScroll);
       // Check initial position
       checkScrollPosition();
       
-      return () => scrollArea.removeEventListener("scroll", checkScrollPosition);
+      return () => {
+        if (scrollTimeout) clearTimeout(scrollTimeout);
+        scrollArea.removeEventListener("scroll", throttledCheckScroll);
+      };
     }
   }, []);
   
@@ -115,11 +134,6 @@ export default function ChatPage() {
       document.body.style.overflow = originalStyle;
     };
   }, []);
-
-  // Get only the messages that should be visible
-  const visibleMessages = getVisibleMessages();
-  // Check if there are previous messages to show
-  const hasPreviousMessages = messages.length > visibleMessages.length;
 
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] w-full relative mt-14">

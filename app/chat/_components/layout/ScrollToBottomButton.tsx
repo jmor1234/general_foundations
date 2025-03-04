@@ -4,6 +4,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { GLASS, ANIMATION } from "../constants";
 import { cn } from "@/lib/utils";
 import { cva } from "class-variance-authority";
+import React from "react";
 
 interface ScrollToBottomButtonProps {
   onClick: () => void;
@@ -31,8 +32,12 @@ const scrollButtonVariants = cva(
  * Features smooth animation, improved accessibility, and tooltip
  * Uses cva pattern for state management
  * Positioned between messages container and input area
+ * Memoized to prevent unnecessary re-renders
  */
-export function ScrollToBottomButton({ onClick, isVisible }: ScrollToBottomButtonProps) {
+export const ScrollToBottomButton = React.memo(function ScrollToBottomButton({ 
+  onClick, 
+  isVisible 
+}: ScrollToBottomButtonProps) {
   return (
     <div 
       className={cn(
@@ -71,4 +76,4 @@ export function ScrollToBottomButton({ onClick, isVisible }: ScrollToBottomButto
       </TooltipProvider>
     </div>
   );
-} 
+}); 

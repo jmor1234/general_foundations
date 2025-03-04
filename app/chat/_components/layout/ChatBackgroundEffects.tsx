@@ -1,6 +1,7 @@
 // app/chat/_components/layout/ChatBackgroundEffects.tsx
 import { cn } from "@/lib/utils";
 import { ANIMATION } from "../constants";
+import React from "react";
 
 interface GradientData {
   position: string;
@@ -16,42 +17,46 @@ interface ChatBackgroundEffectsProps {
   className?: string;
 }
 
+// Define gradients outside component to prevent recreation on each render
+const gradients: GradientData[] = [
+  {
+    position: "absolute top-0 left-1/4 w-[500px] h-[500px]",
+    color: "bg-primary/5",
+    blur: "blur-3xl",
+    opacity: "opacity-50",
+    animation: "animate-pulse-slow",
+    duration: "15s",
+    delay: "0s"
+  },
+  {
+    position: "absolute bottom-1/4 right-1/3 w-[400px] h-[400px]",
+    color: "bg-accent/10",
+    blur: "blur-3xl",
+    opacity: "opacity-60",
+    animation: "animate-pulse-medium",
+    duration: "20s",
+    delay: "2s"
+  },
+  {
+    position: "absolute top-1/3 right-1/4 w-[300px] h-[300px]",
+    color: "bg-secondary/5",
+    blur: "blur-2xl",
+    opacity: "opacity-40",
+    animation: "animate-pulse-medium",
+    duration: "18s",
+    delay: "1s"
+  }
+];
+
 /**
  * Decorative gradient backgrounds for the chat interface
  * Features subtle animated gradients with blur effects
  * Optimized for performance with will-change and hardware acceleration
+ * Memoized to prevent unnecessary re-renders
  */
-export function ChatBackgroundEffects({ className }: ChatBackgroundEffectsProps = {}) {
-  const gradients: GradientData[] = [
-    {
-      position: "absolute top-0 left-1/4 w-[500px] h-[500px]",
-      color: "bg-primary/5",
-      blur: "blur-3xl",
-      opacity: "opacity-50",
-      animation: "animate-pulse-slow",
-      duration: "15s",
-      delay: "0s"
-    },
-    {
-      position: "absolute bottom-1/4 right-1/3 w-[400px] h-[400px]",
-      color: "bg-accent/10",
-      blur: "blur-3xl",
-      opacity: "opacity-60",
-      animation: "animate-pulse-medium",
-      duration: "20s",
-      delay: "2s"
-    },
-    {
-      position: "absolute top-1/3 right-1/4 w-[300px] h-[300px]",
-      color: "bg-secondary/5",
-      blur: "blur-2xl",
-      opacity: "opacity-40",
-      animation: "animate-pulse-medium",
-      duration: "18s",
-      delay: "1s"
-    }
-  ];
-
+export const ChatBackgroundEffects = React.memo(function ChatBackgroundEffects(
+  { className }: ChatBackgroundEffectsProps = {}
+) {
   return (
     <div 
       className={cn(
@@ -80,4 +85,4 @@ export function ChatBackgroundEffects({ className }: ChatBackgroundEffectsProps 
       ))}
     </div>
   );
-} 
+}); 
