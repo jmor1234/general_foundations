@@ -120,13 +120,17 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
           
           <div className={cn(
             "leading-tight",
-            isExtendedContent && "leading-normal"
+            isExtendedContent && "leading-normal",
+            "font-medium"
           )}>
             <MarkdownRenderer 
               content={displayContent} 
               variant={isUser ? 'user' : 'assistant'}
               density={isExtendedContent ? 'spacious' : 'compact'}
-              className={isUser ? "text-primary-foreground" : ""}
+              className={cn(
+                isUser ? "text-primary-foreground" : "text-foreground/90",
+                "font-medium"
+              )}
             />
           </div>
         </div>

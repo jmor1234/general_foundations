@@ -129,7 +129,8 @@ export function MarkdownRenderer({
       <p className={cn(
         effectiveDensity === 'compact' ? "my-1.5" : 
         effectiveDensity === 'spacious' ? "my-4" : "my-2.5",
-        isExtendedContent && "leading-7"
+        isExtendedContent && "leading-7",
+        "font-medium"
       )}>
         {children}
       </p>
@@ -186,7 +187,8 @@ export function MarkdownRenderer({
         "list-disc pl-6",
         effectiveDensity === 'compact' ? "my-1.5" : 
         effectiveDensity === 'spacious' ? "my-4 pl-8" : "my-2.5",
-        isExtendedContent && "pl-8"
+        isExtendedContent && "pl-8",
+        "font-medium"
       )}>
         {children}
       </ul>
@@ -197,7 +199,8 @@ export function MarkdownRenderer({
         "list-decimal pl-6",
         effectiveDensity === 'compact' ? "my-1.5" : 
         effectiveDensity === 'spacious' ? "my-4 pl-8" : "my-2.5",
-        isExtendedContent && "pl-8"
+        isExtendedContent && "pl-8",
+        "font-medium"
       )}>
         {children}
       </ol>
@@ -208,7 +211,8 @@ export function MarkdownRenderer({
         effectiveDensity === 'compact' ? "mb-1" : 
         effectiveDensity === 'spacious' ? "mb-2.5" : "mb-1.5",
         variant === 'user' && "text-primary-foreground",
-        isExtendedContent && "mb-2 leading-7"
+        isExtendedContent && "mb-2 leading-7",
+        "font-medium"
       )}>
         {children}
       </li>
@@ -372,6 +376,8 @@ export function MarkdownRenderer({
         variant === 'assistant' && "text-foreground",
         // Apply extended content classes
         isExtendedContent && "prose-headings:text-foreground/90 text-foreground/80 prose-strong:text-foreground/90",
+        // Apply font-medium to enhance readability
+        "font-medium",
         className
       )}
       data-variant={variant}

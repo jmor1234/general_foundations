@@ -10,7 +10,7 @@
    * Uses uniform spacing, font weights and responsive type scaling
    */
   .prose {
-    @apply text-foreground;
+    @apply text-foreground font-medium;
     
     /* Headings with consistent spacing and weight */
     :where(h1, h2, h3, h4) {
@@ -23,9 +23,9 @@
     :where(h4) { @apply text-base font-medium; }
     
     /* Paragraph and list styling */
-    :where(p) { @apply mb-4 leading-7; }
+    :where(p) { @apply mb-4 leading-7 font-medium; }
     :where(ul, ol) { @apply my-4 pl-8; }
-    :where(li) { @apply mb-2; }
+    :where(li) { @apply mb-2 font-medium; }
     :where(ul > li) { @apply list-disc; }
     :where(ol > li) { @apply list-decimal; }
     
@@ -36,12 +36,12 @@
     :where(hr) { @apply my-8 border-t border-border; }
     
     /* Links with consistent hover states */
-    :where(a) { @apply text-primary underline underline-offset-2 hover:text-primary/80 transition-colors; }
+    :where(a) { @apply text-primary underline underline-offset-2 hover:text-primary/80 transition-colors font-medium; }
     
     /* Tables with consistent styling */
     :where(table) { @apply w-full my-5 border-collapse; }
     :where(th) { @apply px-4 py-2 text-left font-medium bg-muted/50; }
-    :where(td) { @apply px-4 py-2 border border-border/50; }
+    :where(td) { @apply px-4 py-2 border border-border/50 font-medium; }
   }
   
   /* Dark mode enhancements for better contrast and readability */
@@ -60,7 +60,7 @@
     --md-spacing-block: 1rem;
     --md-spacing-inline: 0;
     --md-heading-weight: 500;
-    --md-text-weight: 400;
+    --md-text-weight: 500;
     --md-list-indent: 1.5rem;
     --md-block-radius: 0.5rem;
     --md-line-height: 1.6;
@@ -75,7 +75,7 @@
       --md-text-base-size: 0.875rem;
       --md-spacing-block: 0.5rem;
       --md-heading-weight: 500;
-      --md-text-weight: 400;
+      --md-text-weight: 500;
       --md-line-height: 1.5;
       
       /* Override default styles for user messages */
@@ -94,7 +94,7 @@
       --md-text-base-size: 1rem;
       --md-spacing-block: 0.75rem;
       --md-heading-weight: 500;
-      --md-text-weight: 400;
+      --md-text-weight: 500;
       --md-line-height: 1.6;
     }
     
@@ -103,13 +103,13 @@
       --md-text-base-size: 1.05rem;
       --md-spacing-block: 1.25rem;
       --md-heading-weight: 600;
-      --md-text-weight: 400;
+      --md-text-weight: 500;
       --md-list-indent: 2rem;
       --md-line-height: 1.7;
       
       /* Override specific elements for better readability */
       :where(p) {
-        @apply text-foreground/85 leading-7;
+        @apply text-foreground/85 leading-7 font-medium;
         margin-bottom: 1.25rem;
       }
       
@@ -141,6 +141,7 @@
       :where(li) {
         margin-bottom: 0.75rem;
         line-height: 1.7;
+        @apply font-medium;
       }
       
       /* Add subtle indication for list items */
