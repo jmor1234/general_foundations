@@ -24,7 +24,7 @@ const sendButtonVariants = cva(
   {
     variants: {
       state: {
-        active: "bg-gradient-to-br from-primary/90 to-primary/80 text-primary-foreground border-primary/30 shadow-primary/20",
+        active: "bg-gradient-to-br from-primary to-primary/90 text-primary-foreground border-primary/30 shadow-primary/30",
         inactive: "bg-gradient-to-br from-secondary/90 to-secondary/80 border-secondary/30 opacity-80"
       }
     },

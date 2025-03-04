@@ -58,14 +58,14 @@ export const GLASS: GlassStyle = {
 export const STYLES = {
   // Avatar styling presets
   AVATAR: {
-    user: "bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground border-primary/30",
-    bot: "bg-gradient-to-br from-accent/60 to-accent/40 border-accent/20"
+    user: "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground border-primary/30",
+    bot: "bg-gradient-to-br from-accent to-accent/80 border-accent/20"
   } as StylePreset,
 
   // Message bubble styling presets
   MESSAGE: {
-    user: "bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground rounded-tr-none border-primary/30",
-    bot: "bg-gradient-to-br from-accent/30 to-accent/10 rounded-tl-none border-accent/10"
+    user: "bg-gradient-to-br from-primary to-primary/80 text-primary-foreground rounded-tr-none border-primary/30",
+    bot: "bg-gradient-to-br from-accent/40 to-accent/20 rounded-tl-none border-accent/10"
   } as StylePreset
 };
 

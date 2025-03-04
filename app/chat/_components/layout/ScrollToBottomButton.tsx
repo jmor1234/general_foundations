@@ -17,7 +17,7 @@ interface ScrollToBottomButtonProps {
 const BASE_BUTTON_CLASSES = cn(
   "rounded-full shadow-lg h-10 w-10 transition-all border backdrop-blur-sm",
   GLASS.light,
-  "hover:bg-accent/10 active:scale-95"
+  "hover:bg-accent/20 hover:border-accent/30 active:scale-95"
 );
 
 /**

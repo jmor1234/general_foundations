@@ -26,27 +26,27 @@ interface ChatBackgroundEffectsProps {
 const createGradients = (): GradientData[] => [
   {
     position: "absolute top-0 left-1/4 w-[500px] h-[500px]",
-    color: "bg-primary/5",
+    color: "bg-primary/10",
     blur: "blur-3xl",
-    opacity: "opacity-50",
+    opacity: "opacity-60",
     animation: "animate-pulse-slow",
     duration: "15s",
     delay: "0s"
   },
   {
     position: "absolute bottom-1/4 right-1/3 w-[400px] h-[400px]",
-    color: "bg-accent/10",
+    color: "bg-accent/15",
     blur: "blur-3xl",
-    opacity: "opacity-60",
+    opacity: "opacity-70",
     animation: "animate-pulse-medium",
     duration: "20s",
     delay: "2s"
   },
   {
     position: "absolute top-1/3 right-1/4 w-[300px] h-[300px]",
-    color: "bg-secondary/5",
+    color: "bg-secondary/10",
     blur: "blur-2xl",
-    opacity: "opacity-40",
+    opacity: "opacity-50",
     animation: "animate-pulse-medium",
     duration: "18s",
     delay: "1s"
