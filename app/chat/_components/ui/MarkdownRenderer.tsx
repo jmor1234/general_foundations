@@ -4,24 +4,36 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
+import rehypeSlug from 'rehype-slug';
 import { cn } from "@/lib/utils";
-import { GLASS, MARKDOWN, ANIMATION } from "../constants";
-import { Copy } from 'lucide-react';
+import { GLASS, ANIMATION } from "../constants";
+import { Copy, Check } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card } from '@/components/ui/card';
 import type { Components } from 'react-markdown';
+import type { PluggableList } from 'unified';
 
 interface MarkdownRendererProps {
   content: string;
+  variant?: 'default' | 'user' | 'assistant';
+  density?: 'compact' | 'normal' | 'spacious';
   className?: string;
 }
 
 // Initialize markdown plugins once to prevent recreation
-const remarkPlugins = [remarkGfm];
-const rehypePlugins = [rehypeRaw, rehypeSanitize, rehypeHighlight];
+const remarkPlugins: PluggableList = [remarkGfm];
+const rehypePlugins: PluggableList = [
+  rehypeRaw, 
+  rehypeSanitize, 
+  [rehypeHighlight, { ignoreMissing: true }],
+  rehypeSlug
+];
 
 /**
  * Renders code blocks with syntax highlighting and copy functionality
+ * Enhanced with shadcn/ui components for better visual consistency
  */
 function CodeBlock({ 
   className, 
@@ -29,7 +41,8 @@ function CodeBlock({
   language, 
   codeBlockIndex, 
   onCopy, 
-  isCopied 
+  isCopied,
+  variant
 }: { 
   className?: string; 
   children: string; 
@@ -37,45 +50,61 @@ function CodeBlock({
   codeBlockIndex: number;
   onCopy: (text: string, index: number) => void;
   isCopied: boolean;
+  variant: 'default' | 'user' | 'assistant';
 }) {
   const childrenAsString = String(children).replace(/\n$/, '');
+  const isUserMessage = variant === 'user';
   
   return (
-    <div className={cn(
-      "not-prose relative my-4", 
-      GLASS.medium,
-      "transition-all",
+    <Card className={cn(
+      "not-prose relative my-4",
+      isUserMessage ? "bg-primary/30 border-primary/30" : "bg-card/50 border-accent/20",
+      "transition-all shadow-sm",
       ANIMATION.duration.fast,
       "hover:shadow-md"
     )}>
-      <div className="flex justify-between items-center absolute top-2 right-2 left-2">
-        <div className="text-xs text-muted-foreground font-mono px-2 py-1 rounded bg-muted/50">
+      <div className="flex justify-between items-center py-2 px-3 border-b border-border/20">
+        <Badge variant={isUserMessage ? "default" : "outline"} className="text-xs font-mono">
           {language}
-        </div>
+        </Badge>
         <Button 
           variant="ghost" 
           size="icon" 
-          className="h-6 w-6 text-muted-foreground hover:text-foreground"
+          className={cn(
+            "h-6 w-6", 
+            isUserMessage 
+              ? "text-primary-foreground hover:text-primary-foreground/80" 
+              : "text-muted-foreground hover:text-foreground"
+          )}
           onClick={() => onCopy(childrenAsString, codeBlockIndex)}
           aria-label={`Copy code ${language}`}
         >
-          <Copy size={14} className={isCopied ? "text-primary" : ""} />
+          {isCopied ? <Check size={14} /> : <Copy size={14} />}
         </Button>
       </div>
-      <pre className="overflow-x-auto p-4 pt-10 rounded-lg text-sm scrollbar-thin">
+      <pre className={cn(
+        "overflow-x-auto p-3 text-sm scrollbar-thin",
+        isUserMessage && "text-primary-foreground/90"
+      )}>
         <code className={cn(className)}>
           {children}
         </code>
       </pre>
-    </div>
+    </Card>
   );
 }
 
 /**
- * Renders markdown content with syntax highlighting, code blocks,
- * and custom styling for all markdown elements
+ * Enhanced markdown renderer with context-aware styling
+ * Provides variant options for different message types
+ * Supports different content density settings
  */
-export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
+export function MarkdownRenderer({ 
+  content, 
+  variant = 'default',
+  density = 'normal',
+  className 
+}: MarkdownRendererProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   
   // Handle copy to clipboard with visual feedback
@@ -85,10 +114,105 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     setTimeout(() => setCopiedIndex(null), 2000);
   }, []);
 
+  // Determine if content contains extended text like an article/essay
+  const isExtendedContent = content.length > 250 && 
+                            (content.includes('# ') || content.includes('## ')) &&
+                            variant === 'assistant';
+
+  // Adjust density based on content length for AI messages with extended content
+  const effectiveDensity = isExtendedContent ? 'spacious' : density;
+
   // Define custom components for markdown rendering
   const markdownComponents: Components = {
-    // Custom paragraph with minimal margins
-    p: ({ children }) => <p className="my-1.5">{children}</p>,
+    // Paragraphs with density-aware spacing
+    p: ({ children }) => (
+      <p className={cn(
+        effectiveDensity === 'compact' ? "my-1.5" : 
+        effectiveDensity === 'spacious' ? "my-4" : "my-2.5",
+        isExtendedContent && "leading-7"
+      )}>
+        {children}
+      </p>
+    ),
+    
+    // Headings with proper hierarchy and spacing
+    h1: ({ children }) => (
+      <h1 className={cn(
+        "text-2xl font-semibold tracking-tight",
+        effectiveDensity === 'compact' ? "mt-3 mb-2" : 
+        effectiveDensity === 'spacious' ? "mt-6 mb-3" : "mt-4 mb-2",
+        isExtendedContent && "text-foreground/90"
+      )}>
+        {children}
+      </h1>
+    ),
+    
+    h2: ({ children }) => (
+      <h2 className={cn(
+        "text-xl font-medium",
+        effectiveDensity === 'compact' ? "mt-3 mb-1.5" : 
+        effectiveDensity === 'spacious' ? "mt-5 mb-2.5" : "mt-4 mb-2",
+        isExtendedContent && "text-foreground/90"
+      )}>
+        {children}
+      </h2>
+    ),
+    
+    h3: ({ children }) => (
+      <h3 className={cn(
+        "text-lg font-medium",
+        effectiveDensity === 'compact' ? "mt-2.5 mb-1" : 
+        effectiveDensity === 'spacious' ? "mt-4 mb-2" : "mt-3 mb-1.5",
+        isExtendedContent && "text-foreground/90"
+      )}>
+        {children}
+      </h3>
+    ),
+    
+    h4: ({ children }) => (
+      <h4 className={cn(
+        "text-base font-medium",
+        effectiveDensity === 'compact' ? "mt-2 mb-1" : 
+        effectiveDensity === 'spacious' ? "mt-3 mb-1.5" : "mt-2.5 mb-1",
+        isExtendedContent && "text-foreground/90"
+      )}>
+        {children}
+      </h4>
+    ),
+    
+    // Lists with proper spacing and bullets
+    ul: ({ children }) => (
+      <ul className={cn(
+        "list-disc pl-6",
+        effectiveDensity === 'compact' ? "my-1.5" : 
+        effectiveDensity === 'spacious' ? "my-4 pl-8" : "my-2.5",
+        isExtendedContent && "pl-8"
+      )}>
+        {children}
+      </ul>
+    ),
+    
+    ol: ({ children }) => (
+      <ol className={cn(
+        "list-decimal pl-6",
+        effectiveDensity === 'compact' ? "my-1.5" : 
+        effectiveDensity === 'spacious' ? "my-4 pl-8" : "my-2.5",
+        isExtendedContent && "pl-8"
+      )}>
+        {children}
+      </ol>
+    ),
+    
+    li: ({ children }) => (
+      <li className={cn(
+        effectiveDensity === 'compact' ? "mb-1" : 
+        effectiveDensity === 'spacious' ? "mb-2.5" : "mb-1.5",
+        variant === 'user' && "text-primary-foreground",
+        isExtendedContent && "mb-2 leading-7"
+      )}>
+        {children}
+      </li>
+    ),
     
     // Handle both code blocks and inline code
     code: ({ className, children, node, ...props }: any) => {
@@ -110,15 +234,22 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
             codeBlockIndex={index}
             onCopy={copyToClipboard}
             isCopied={copiedIndex === index}
+            variant={variant}
           >
             {String(children).replace(/\n$/, '')}
           </CodeBlock>
         );
       }
       
-      // Inline code styling
+      // Inline code styling with variant support
       return (
-        <code className={cn(MARKDOWN.inlineCode, className)} {...props}>
+        <code className={cn(
+          "px-1.5 py-0.5 rounded font-mono text-sm",
+          variant === 'user' 
+            ? "bg-primary/40 text-primary-foreground/90" 
+            : "bg-muted/50 text-foreground/90",
+          className
+        )} {...props}>
           {children}
         </code>
       );
@@ -127,34 +258,47 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     // Blockquote with left border accent
     blockquote: ({ children }) => (
       <blockquote className={cn(
-        "not-prose", 
-        MARKDOWN.blockquote, 
+        "not-prose border-l-4 pl-4 py-1 italic",
+        effectiveDensity === 'compact' ? "my-2" : 
+        effectiveDensity === 'spacious' ? "my-4 py-2" : "my-3",
+        variant === 'user' 
+          ? "border-primary/40 text-primary-foreground/90" 
+          : "border-accent hover:border-accent/80",
         GLASS.light,
         "transition-all",
-        ANIMATION.duration.fast,
-        "hover:border-l-accent"
+        ANIMATION.duration.fast
       )}>
         {children}
       </blockquote>
     ),
     
     // Links with hover effect
-    a: (props) => (
+    a: ({ children, href, ...props }) => (
       <a 
         className={cn(
-          MARKDOWN.link,
-          "transition-all",
+          "underline underline-offset-2 transition-colors",
+          variant === 'user' 
+            ? "text-primary-foreground hover:text-primary-foreground/80" 
+            : "text-primary hover:text-primary/80",
           ANIMATION.duration.fast
         )}
+        href={href}
         target="_blank"
         rel="noopener noreferrer"
         {...props} 
-      />
+      >
+        {children}
+      </a>
     ),
     
     // Tables with overflow handling
     table: ({ children }) => (
-      <div className="overflow-x-auto my-4 rounded-lg shadow-sm">
+      <div className={cn(
+        "overflow-x-auto",
+        effectiveDensity === 'compact' ? "my-2" : 
+        effectiveDensity === 'spacious' ? "my-5" : "my-3",
+        "rounded-lg shadow-sm"
+      )}>
         <table className="border-collapse w-full">
           {children}
         </table>
@@ -164,7 +308,10 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     // Table headers with rounded corners
     th: ({ children }) => (
       <th className={cn(
-        "bg-muted/50 px-4 py-2 text-left font-medium",
+        "px-3 py-2 text-left font-medium",
+        variant === 'user' 
+          ? "bg-primary/30 text-primary-foreground" 
+          : "bg-muted/50",
         "first:rounded-tl-lg last:rounded-tr-lg"
       )}>
         {children}
@@ -173,9 +320,38 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     
     // Table cells with borders
     td: ({ children }) => (
-      <td className="border border-border/50 px-4 py-2">
+      <td className={cn(
+        "px-3 py-2",
+        variant === 'user' 
+          ? "border border-primary/30 text-primary-foreground" 
+          : "border border-border/50"
+      )}>
         {children}
       </td>
+    ),
+    
+    // Images with proper sizing and rounded corners
+    img: ({ src, alt, ...props }) => (
+      <img 
+        src={src} 
+        alt={alt || ''} 
+        className={cn(
+          "max-w-full h-auto rounded-lg",
+          effectiveDensity === 'compact' ? "my-2" : 
+          effectiveDensity === 'spacious' ? "my-4" : "my-3"
+        )}
+        {...props} 
+      />
+    ),
+    
+    // Horizontal rule
+    hr: () => (
+      <hr className={cn(
+        "border-t",
+        variant === 'user' ? "border-primary/30" : "border-border",
+        effectiveDensity === 'compact' ? "my-3" : 
+        effectiveDensity === 'spacious' ? "my-6" : "my-4"
+      )} />
     )
   };
 
@@ -183,7 +359,25 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
   MarkdownRenderer.codeBlockIndex = 0;
 
   return (
-    <div className={cn("prose prose-sm dark:prose-invert max-w-none break-words [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}>
+    <div 
+      className={cn(
+        "markdown-renderer prose prose-sm dark:prose-invert max-w-none break-words",
+        // Set minimum base line height to ensure consistent spacing
+        isExtendedContent ? "leading-relaxed" : "leading-normal",
+        // Ensure first and last elements have no margin
+        "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+        // Set font size based on variant
+        variant === 'user' && "text-sm",
+        // Apply variant-specific classes
+        variant === 'assistant' && "text-foreground",
+        // Apply extended content classes
+        isExtendedContent && "prose-headings:text-foreground/90 text-foreground/80 prose-strong:text-foreground/90",
+        className
+      )}
+      data-variant={variant}
+      data-density={effectiveDensity}
+      data-extended={isExtendedContent ? "true" : "false"}
+    >
       <ReactMarkdown
         remarkPlugins={remarkPlugins}
         rehypePlugins={rehypePlugins}

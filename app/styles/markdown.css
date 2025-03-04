@@ -10,36 +10,36 @@
    * Uses uniform spacing, font weights and responsive type scaling
    */
   .prose {
-    @apply text-foreground font-medium;
+    @apply text-foreground;
     
     /* Headings with consistent spacing and weight */
     :where(h1, h2, h3, h4) {
-      @apply text-foreground font-medium mb-2 mt-6;
+      @apply text-foreground font-medium mb-3 mt-6;
     }
     
-    :where(h1) { @apply text-2xl tracking-tight; }
-    :where(h2) { @apply text-xl; }
-    :where(h3) { @apply text-lg; }
-    :where(h4) { @apply text-base; }
+    :where(h1) { @apply text-2xl tracking-tight font-semibold; }
+    :where(h2) { @apply text-xl font-medium; }
+    :where(h3) { @apply text-lg font-medium; }
+    :where(h4) { @apply text-base font-medium; }
     
     /* Paragraph and list styling */
-    :where(p) { @apply mb-4 leading-relaxed font-medium; }
-    :where(ul, ol) { @apply my-4 pl-6; }
-    :where(li) { @apply mb-1 font-medium; }
+    :where(p) { @apply mb-4 leading-7; }
+    :where(ul, ol) { @apply my-4 pl-8; }
+    :where(li) { @apply mb-2; }
     :where(ul > li) { @apply list-disc; }
     :where(ol > li) { @apply list-decimal; }
     
     /* Block elements */
-    :where(blockquote) { @apply border-l-4 border-accent pl-4 py-1 my-4 italic; }
-    :where(pre) { @apply my-4 p-4 rounded-lg overflow-x-auto text-sm; }
-    :where(img) { @apply my-4 rounded-lg max-w-full h-auto; }
+    :where(blockquote) { @apply border-l-4 border-accent pl-4 py-2 my-4 italic; }
+    :where(pre) { @apply my-5 p-4 rounded-lg overflow-x-auto text-sm; }
+    :where(img) { @apply my-5 rounded-lg max-w-full h-auto; }
     :where(hr) { @apply my-8 border-t border-border; }
     
     /* Links with consistent hover states */
     :where(a) { @apply text-primary underline underline-offset-2 hover:text-primary/80 transition-colors; }
     
     /* Tables with consistent styling */
-    :where(table) { @apply w-full my-4 border-collapse; }
+    :where(table) { @apply w-full my-5 border-collapse; }
     :where(th) { @apply px-4 py-2 text-left font-medium bg-muted/50; }
     :where(td) { @apply px-4 py-2 border border-border/50; }
   }
@@ -51,11 +51,186 @@
   }
   
   /* 
-   * Custom modifiers for chat message formatting
-   * These override default margin/spacing in chat context
+   * Enhanced markdown renderer with CSS variables for customization
+   * Supports different variants and density settings
    */
+  .markdown-renderer {
+    /* Base variables */
+    --md-text-base-size: 1rem;
+    --md-spacing-block: 1rem;
+    --md-spacing-inline: 0;
+    --md-heading-weight: 500;
+    --md-text-weight: 400;
+    --md-list-indent: 1.5rem;
+    --md-block-radius: 0.5rem;
+    --md-line-height: 1.6;
+    
+    /* Font sizing */
+    font-size: var(--md-text-base-size);
+    font-weight: var(--md-text-weight);
+    line-height: var(--md-line-height);
+    
+    /* Variant-specific overrides via data attributes */
+    &[data-variant="user"] {
+      --md-text-base-size: 0.875rem;
+      --md-spacing-block: 0.5rem;
+      --md-heading-weight: 500;
+      --md-text-weight: 400;
+      --md-line-height: 1.5;
+      
+      /* Override default styles for user messages */
+      color: var(--primary-foreground);
+      
+      :where(h1, h2, h3, h4) {
+        @apply text-primary-foreground;
+      }
+      
+      :where(code:not(pre code)) {
+        @apply bg-primary/20 text-primary-foreground/90;
+      }
+    }
+    
+    &[data-variant="assistant"] {
+      --md-text-base-size: 1rem;
+      --md-spacing-block: 0.75rem;
+      --md-heading-weight: 500;
+      --md-text-weight: 400;
+      --md-line-height: 1.6;
+    }
+    
+    /* Extended content adjustments for long-form text like essays */
+    &[data-extended="true"] {
+      --md-text-base-size: 1.05rem;
+      --md-spacing-block: 1.25rem;
+      --md-heading-weight: 600;
+      --md-text-weight: 400;
+      --md-list-indent: 2rem;
+      --md-line-height: 1.7;
+      
+      /* Override specific elements for better readability */
+      :where(p) {
+        @apply text-foreground/85 leading-7;
+        margin-bottom: 1.25rem;
+      }
+      
+      :where(h1) {
+        @apply text-2xl font-semibold tracking-tight border-b border-border/30 pb-2;
+        margin-top: 2rem;
+        margin-bottom: 1.25rem;
+      }
+      
+      :where(h2) {
+        @apply text-xl font-medium;
+        margin-top: 1.75rem;
+        margin-bottom: 1rem;
+      }
+      
+      :where(h3) {
+        @apply text-lg font-medium;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+      }
+      
+      /* Enhanced list styling for articles */
+      :where(ul, ol) {
+        padding-left: var(--md-list-indent);
+        margin-top: 1rem;
+        margin-bottom: 1.25rem;
+      }
+      
+      :where(li) {
+        margin-bottom: 0.75rem;
+        line-height: 1.7;
+      }
+      
+      /* Add subtle indication for list items */
+      :where(ul > li) {
+        @apply list-disc;
+        
+        &::marker {
+          @apply text-foreground/70;
+        }
+      }
+      
+      :where(ol > li) {
+        @apply list-decimal;
+        
+        &::marker {
+          @apply text-foreground/70;
+        }
+      }
+      
+      /* Make code blocks stand out more */
+      :where(pre) {
+        @apply shadow-sm my-5;
+      }
+      
+      /* Add subtle dividers between major sections */
+      :where(h1) + :where(p),
+      :where(h2) + :where(p) {
+        margin-top: 0.75rem;
+      }
+    }
+    
+    /* Density-specific overrides */
+    &[data-density="compact"] {
+      --md-spacing-block: 0.5rem;
+      --md-line-height: 1.5;
+      
+      :where(p, blockquote, ul, ol, pre) {
+        margin-top: calc(var(--md-spacing-block) / 2);
+        margin-bottom: calc(var(--md-spacing-block) / 2);
+      }
+      
+      :where(h1, h2, h3, h4) {
+        margin-top: var(--md-spacing-block);
+        margin-bottom: calc(var(--md-spacing-block) / 3);
+      }
+      
+      :where(li) {
+        margin-bottom: calc(var(--md-spacing-block) / 3);
+      }
+    }
+    
+    &[data-density="spacious"] {
+      --md-spacing-block: 1.5rem;
+      --md-text-base-size: 1.05rem;
+      --md-line-height: 1.7;
+      
+      :where(p, blockquote, ul, ol, pre) {
+        margin-top: var(--md-spacing-block);
+        margin-bottom: var(--md-spacing-block);
+      }
+      
+      :where(h1, h2, h3, h4) {
+        margin-top: calc(var(--md-spacing-block) * 1.5);
+        margin-bottom: calc(var(--md-spacing-block) / 1.5);
+      }
+      
+      :where(li) {
+        margin-bottom: calc(var(--md-spacing-block) / 2);
+      }
+    }
+    
+    /* Enhanced list styling */
+    ol, ul {
+      padding-left: var(--md-list-indent);
+    }
+    
+    /* Enhanced code styling */
+    :where(pre) {
+      border-radius: var(--md-block-radius);
+      font-size: 0.9em;
+    }
+    
+    :where(code:not(pre code)) {
+      font-size: 0.9em;
+      padding: 0.15em 0.3em;
+      border-radius: 0.25rem;
+    }
+  }
   
-  /* Zero-margin modifiers for compact chat messages */
+  /* Backward compatibility */
   .prose-p\:\!m-0 p,
   .prose-headings\:\!m-0 h1,
   .prose-headings\:\!m-0 h2,
@@ -66,7 +241,6 @@
     margin: 0 !important;
   }
   
-  /* Zero vertical spacing between elements */
   .\!space-y-0 > * + * {
     margin-top: 0 !important;
   }

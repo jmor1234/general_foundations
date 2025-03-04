@@ -198,7 +198,9 @@ export function ReasoningDisplay({ reasoningPart, isStreaming, index }: Reasonin
               ) : (
                 <MarkdownRenderer 
                   content={reasoningText} 
-                  className="prose-sm text-muted-foreground/90 max-w-none"
+                  variant="default"
+                  density="compact"
+                  className="text-muted-foreground/90 max-w-none"
                 />
               )}
             </CardContent>

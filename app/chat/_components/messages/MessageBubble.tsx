@@ -6,6 +6,7 @@ import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 import { ReasoningDisplay } from "./ReasoningDisplay";
 import { ExtendedMessage, ReasoningPart, TextPart } from "@/app/chat/types";
 import { cva } from "class-variance-authority";
+import { useMemo } from "react";
 
 interface MessageBubbleProps {
   message: ExtendedMessage;
@@ -19,12 +20,17 @@ const messageBubbleVariants = cva(
   {
     variants: {
       role: {
-        user: cn("px-3.5 py-1.5 max-w-[75%]", MESSAGE.user, "rounded-tr-none"),
-        assistant: cn("px-5 py-2.5 max-w-[80%]", MESSAGE.bot, "rounded-tl-none"),
+        user: cn("px-3.5 py-2 max-w-[75%]", MESSAGE.user, "rounded-tr-none"),
+        assistant: cn("px-5 py-3 max-w-[85%]", MESSAGE.bot, "rounded-tl-none"),
+      },
+      contentType: {
+        default: "",
+        extended: cn("w-full max-w-[90%] px-6 py-4")
       }
     },
     defaultVariants: {
-      role: "assistant"
+      role: "assistant",
+      contentType: "default"
     }
   }
 );
@@ -33,6 +39,7 @@ const messageBubbleVariants = cva(
  * Individual message bubble with different styling for user vs AI
  * Features glass morphism design, smooth animations, and markdown rendering
  * Now supports displaying Claude's reasoning parts above the message
+ * Enhanced to handle extended content with better spacing
  */
 export function MessageBubble({ message, index, isStreaming = false }: MessageBubbleProps) {
   const isUser = message.role === "user";
@@ -52,6 +59,14 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
   const displayContent = !isUser && textParts.length > 0 
     ? textParts.map(part => part.text).join('') 
     : message.content;
+  
+  // Detect if this is extended content (like an article/essay)
+  const isExtendedContent = useMemo(() => {
+    if (isUser) return false;
+    
+    return displayContent.length > 250 && 
+      (displayContent.includes('# ') || displayContent.includes('## '));
+  }, [isUser, displayContent]);
   
   return (
     <div className="flex flex-col gap-5">
@@ -74,7 +89,8 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
         className={cn(
           "flex items-start gap-3 group opacity-0 message-transition",
           isUser ? "justify-end" : "justify-start",
-          !isUser && reasoningParts.length > 0 && "mt-1" // Add spacing when reasoning is present
+          !isUser && reasoningParts.length > 0 && "mt-1", // Add spacing when reasoning is present
+          isExtendedContent && "w-full justify-center" // Center extended content
         )}
         style={{ 
           animationDelay: ANIMATION.delay.staggered(index), 
@@ -83,20 +99,34 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
         aria-label={`${isUser ? "Your" : "AI"} message`}
       >
         {/* Avatar component with appropriate positioning */}
-        <ChatAvatar 
-          role={message.role} 
-          className={cn(isUser && "order-last")}
-        />
+        {!isExtendedContent && (
+          <ChatAvatar 
+            role={message.role} 
+            className={cn(isUser && "order-last")}
+          />
+        )}
         
-        {/* Message bubble with markdown rendering */}
-        <div className={messageBubbleVariants({ role })}>
-          <div className="leading-tight">
+        {/* Message bubble with enhanced markdown rendering */}
+        <div className={messageBubbleVariants({ 
+          role, 
+          contentType: isExtendedContent ? "extended" : "default" 
+        })}>
+          {isExtendedContent && (
+            <div className="flex items-center mb-3 pb-2 border-b border-border/20">
+              <ChatAvatar role={message.role} className="mr-2 h-5 w-5" />
+              <span className="text-sm text-muted-foreground">AI Assistant</span>
+            </div>
+          )}
+          
+          <div className={cn(
+            "leading-tight",
+            isExtendedContent && "leading-normal"
+          )}>
             <MarkdownRenderer 
               content={displayContent} 
-              className={cn(
-                "prose-p:!m-0 prose-headings:!m-0 prose-ul:!m-0 prose-ol:!m-0 !space-y-0",
-                isUser && "text-primary-foreground text-sm"
-              )}
+              variant={isUser ? 'user' : 'assistant'}
+              density={isExtendedContent ? 'spacious' : 'compact'}
+              className={isUser ? "text-primary-foreground" : ""}
             />
           </div>
         </div>
