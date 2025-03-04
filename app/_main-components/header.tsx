@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ModeToggle } from "./mode-toggle";
 import { cn } from "@/lib/utils";
 import { Bot, MessageSquare } from "lucide-react";
@@ -40,7 +41,13 @@ export function Header({ className }: HeaderProps) {
         <div className="flex items-center gap-2">
           <Link href="/" className={`flex items-center gap-2 ${ANIMATION.hover} hover:opacity-80`}>
             <div className={`rounded-full ${GLASS.logo} p-1.5`}>
-              <Bot className="h-5 w-5 text-primary" />
+              <Image 
+                src="/vercel.svg" 
+                alt="Vercel logo"
+                width={20}
+                height={20}
+                className="invert dark:invert-0"
+              />
             </div>
             <span className="font-medium text-sm sm:text-base">AI Chat Assistant</span>
           </Link>

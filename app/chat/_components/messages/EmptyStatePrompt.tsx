@@ -1,4 +1,5 @@
 import { Bot } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { ANIMATION, GLASS } from "../constants";
@@ -9,6 +10,7 @@ interface EmptyStatePromptProps {
 
 /**
  * Welcome message shown when the chat has no messages
+ * Displays the Vercel logo in a glass-like card
  * Features centered layout, subtle animations, and accessibility improvements
  * Uses shadcn/ui Card component for consistency
  */
@@ -22,7 +24,7 @@ export function EmptyStatePrompt({ className }: EmptyStatePromptProps = {}) {
       aria-label="Welcome to chat interface"
       role="status"
     >
-      {/* Bot icon with subtle hover animation */}
+      {/* Vercel logo with subtle hover animation */}
       <div 
         className={cn(
           "p-6 rounded-full shadow-xl border border-primary/20",
@@ -31,9 +33,12 @@ export function EmptyStatePrompt({ className }: EmptyStatePromptProps = {}) {
           ANIMATION.duration.medium
         )}
       >
-        <Bot 
-          className="h-12 w-12 text-primary transition-all hover:text-primary/90" 
-          aria-hidden="true"
+        <Image 
+          src="/vercel.svg" 
+          alt="Vercel logo"
+          width={40}
+          height={40}
+          className="invert dark:invert-0"
         />
       </div>
       
