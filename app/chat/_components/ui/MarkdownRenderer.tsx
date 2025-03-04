@@ -16,12 +16,12 @@ interface MarkdownRendererProps {
   className?: string;
 }
 
-// Markdown plugins only need to be initialized once
+// Initialize markdown plugins once to prevent recreation
 const remarkPlugins = [remarkGfm];
 const rehypePlugins = [rehypeRaw, rehypeSanitize, rehypeHighlight];
 
 /**
- * Renders a code block with syntax highlighting and copy functionality
+ * Renders code blocks with syntax highlighting and copy functionality
  */
 function CodeBlock({ 
   className, 
@@ -72,33 +72,31 @@ function CodeBlock({
 }
 
 /**
- * Renders markdown content with syntax highlighting and GitHub-flavored markdown
- * Features custom styling that maintains glass morphism design
- * Enhanced with copy functionality and improved code block styling
+ * Renders markdown content with syntax highlighting, code blocks,
+ * and custom styling for all markdown elements
  */
 export function MarkdownRenderer({ content, className }: MarkdownRendererProps) {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   
-  // Handle copy to clipboard
+  // Handle copy to clipboard with visual feedback
   const copyToClipboard = useCallback((text: string, index: number) => {
     navigator.clipboard.writeText(text);
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
   }, []);
 
-  // Create markdown components object
+  // Define custom components for markdown rendering
   const markdownComponents: Components = {
-    // Custom paragraph styling with no margin
+    // Custom paragraph with minimal margins
     p: ({ children }) => <p className="my-1.5">{children}</p>,
     
-    // Code block and inline code rendering
+    // Handle both code blocks and inline code
     code: ({ className, children, node, ...props }: any) => {
       const match = /language-(\w+)/.exec(className || '');
-      // Determine if this is a code block or inline code
       const isCodeBlock = node?.tagName === 'code' && 
                           node?.position?.start.line !== node?.position?.end.line;
       
-      // Static counter for code blocks
+      // Initialize counter if needed
       if (!MarkdownRenderer.codeBlockIndex) {
         MarkdownRenderer.codeBlockIndex = 0;
       }
@@ -118,7 +116,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
         );
       }
       
-      // Inline code
+      // Inline code styling
       return (
         <code className={cn(MARKDOWN.inlineCode, className)} {...props}>
           {children}
@@ -126,7 +124,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
       );
     },
     
-    // Custom blockquote styling
+    // Blockquote with left border accent
     blockquote: ({ children }) => (
       <blockquote className={cn(
         "not-prose", 
@@ -140,7 +138,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
       </blockquote>
     ),
     
-    // Custom link styling
+    // Links with hover effect
     a: (props) => (
       <a 
         className={cn(
@@ -154,7 +152,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
       />
     ),
     
-    // Table styling
+    // Tables with overflow handling
     table: ({ children }) => (
       <div className="overflow-x-auto my-4 rounded-lg shadow-sm">
         <table className="border-collapse w-full">
@@ -163,7 +161,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
       </div>
     ),
     
-    // Table header styling
+    // Table headers with rounded corners
     th: ({ children }) => (
       <th className={cn(
         "bg-muted/50 px-4 py-2 text-left font-medium",
@@ -173,7 +171,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
       </th>
     ),
     
-    // Table cell styling
+    // Table cells with borders
     td: ({ children }) => (
       <td className="border border-border/50 px-4 py-2">
         {children}
@@ -181,7 +179,7 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
     )
   };
 
-  // Reset code block counter before rendering
+  // Reset code block counter before each render
   MarkdownRenderer.codeBlockIndex = 0;
 
   return (
@@ -197,5 +195,5 @@ export function MarkdownRenderer({ content, className }: MarkdownRendererProps) 
   );
 }
 
-// Static property to track code block indices
+// Static counter to track code blocks across renders
 MarkdownRenderer.codeBlockIndex = 0; 

@@ -5,12 +5,15 @@ import { GLASS, ANIMATION } from "../constants";
 import { cn } from "@/lib/utils";
 import React from "react";
 
+/**
+ * Props for the ScrollToBottomButton component
+ */
 interface ScrollToBottomButtonProps {
-  onClick: () => void;
-  isVisible: boolean;
+  onClick: () => void;   // Function to call when button is clicked
+  isVisible: boolean;    // Whether the button should be visible
 }
 
-// Define base classes to avoid repetition
+// Common button styling to avoid repetition
 const BASE_BUTTON_CLASSES = cn(
   "rounded-full shadow-lg h-10 w-10 transition-all border backdrop-blur-sm",
   GLASS.light,
@@ -18,15 +21,14 @@ const BASE_BUTTON_CLASSES = cn(
 );
 
 /**
- * Button that appears when there are unread messages below the visible area
- * Features smooth animation, improved accessibility, and tooltip
- * Positioned between messages container and input area
+ * Button that appears when user has scrolled up in the chat
+ * Provides a quick way to jump to the latest messages
  */
 export const ScrollToBottomButton = React.memo(function ScrollToBottomButton({ 
   onClick, 
   isVisible 
 }: ScrollToBottomButtonProps) {
-  // No need to render the button at all if it's not visible
+  // Only render when visible to improve performance
   if (!isVisible) return null;
   
   return (

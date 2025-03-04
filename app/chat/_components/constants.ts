@@ -1,36 +1,48 @@
 // app/chat/_components/constants.ts
 /**
- * Shared constants for the chat interface
- * Centralizes styling values for consistency
+ * Shared styling constants for the chat interface
+ * These values ensure consistent styling throughout all components
  */
 
+/**
+ * Glass morphism effect variants with different intensities
+ */
 type GlassStyle = {
-  light: string;
-  medium: string;
-  heavy: string;
-  glow: string;
+  light: string;   // Minimal blur with transparency
+  medium: string;  // Moderate blur with border
+  heavy: string;   // Maximum blur for backgrounds
+  glow: string;    // Decorative glow effect
 };
 
+/**
+ * Style variants for user vs. bot elements
+ */
 type StylePreset = {
-  user: string;
-  bot: string;
+  user: string;  // User message/avatar styling
+  bot: string;   // Bot message/avatar styling
 };
 
+/**
+ * Style presets for different markdown elements
+ */
 type MarkdownStyle = {
-  codeBlock: string;
-  inlineCode: string;
-  blockquote: string;
-  link: string;
+  codeBlock: string;   // Code block containers
+  inlineCode: string;  // Inline code elements
+  blockquote: string;  // Quote blocks
+  link: string;        // Hyperlinks
 };
 
+/**
+ * Animation timing and delay configurations
+ */
 type AnimationConfig = {
   duration: {
-    fast: string;
-    medium: string;
-    slow: string;
+    fast: string;    // Quick transitions (300ms)
+    medium: string;  // Standard transitions (500ms)
+    slow: string;    // Slow transitions (700ms)
   };
   delay: {
-    staggered: (index: number) => string;
+    staggered: (index: number) => string;  // Sequential delays based on index
   }
 };
 
@@ -44,24 +56,24 @@ export const GLASS: GlassStyle = {
 
 // Component-specific style presets
 export const STYLES = {
-  // Avatar style presets
+  // Avatar styling presets
   AVATAR: {
     user: "bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground border-primary/30",
     bot: "bg-gradient-to-br from-accent/60 to-accent/40 border-accent/20"
   } as StylePreset,
 
-  // Message bubble style presets
+  // Message bubble styling presets
   MESSAGE: {
     user: "bg-gradient-to-br from-primary/90 to-primary/70 text-primary-foreground rounded-tr-none border-primary/30",
     bot: "bg-gradient-to-br from-accent/30 to-accent/10 rounded-tl-none border-accent/10"
   } as StylePreset
 };
 
-// For backward compatibility
+// Legacy exports for backward compatibility
 export const AVATAR = STYLES.AVATAR;
 export const MESSAGE = STYLES.MESSAGE;
 
-// Markdown specific style presets
+// Markdown element styling presets
 export const MARKDOWN: MarkdownStyle = {
   codeBlock: "bg-muted/30 rounded-lg p-4 overflow-x-auto font-mono text-sm",
   inlineCode: "bg-muted/50 px-1.5 py-0.5 rounded text-foreground/90 font-mono text-sm",

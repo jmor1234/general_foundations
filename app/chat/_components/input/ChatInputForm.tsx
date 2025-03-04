@@ -8,14 +8,17 @@ import { FormEvent, ChangeEvent, KeyboardEvent, useRef, useEffect } from "react"
 import { GLASS, ANIMATION } from "../constants";
 import { cva } from "class-variance-authority";
 
+/**
+ * Props for the ChatInputForm component
+ */
 interface ChatInputFormProps {
-  input: string;
-  handleInputChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;
-  handleSubmit: (e: FormEvent) => void;
-  status: string;
+  input: string;                                            // Current input value
+  handleInputChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;  // Input change handler
+  handleSubmit: (e: FormEvent) => void;                     // Form submit handler
+  status: string;                                           // Current chat status
 }
 
-// Button variants using cva pattern
+// Send button styling based on active/inactive state
 const sendButtonVariants = cva(
   "absolute right-3 top-1/2 -translate-y-1/2 rounded-full transition-all shadow-md w-12 h-12 border backdrop-blur-sm",
   {
@@ -32,7 +35,7 @@ const sendButtonVariants = cva(
 );
 
 /**
- * Custom hook to auto-resize textarea based on content
+ * Custom hook to dynamically adjust textarea height based on content
  */
 function useAutoResizeTextarea(content: string) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -41,10 +44,10 @@ function useAutoResizeTextarea(content: string) {
     const textarea = textareaRef.current;
     if (!textarea) return;
     
-    // Reset height to auto for accurate measurement
+    // Reset height before measuring
     textarea.style.height = 'auto';
     
-    // Calculate new height based on scrollHeight, with min and max constraints
+    // Set height based on content with min/max constraints
     const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
     textarea.style.height = `${newHeight}px`;
   }, [content]);
@@ -53,18 +56,16 @@ function useAutoResizeTextarea(content: string) {
 }
 
 /**
- * Chat input form with dynamic styling and states
- * Features glass morphism design, interactive send button, and multi-line input
- * Supports Shift+Enter for new lines and auto-resizing based on content
+ * Input form for sending chat messages
+ * Features auto-resizing textarea and state-aware send button
  */
 export function ChatInputForm({ input, handleInputChange, handleSubmit, status }: ChatInputFormProps) {
   const isInputDisabled = status === "streaming" || status === "submitted";
   const isEmpty = !input.trim();
   const textareaRef = useAutoResizeTextarea(input);
   
-  // Handle key press events to allow Shift+Enter for new lines
+  // Handle Enter key to submit (but allow Shift+Enter for new lines)
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    // Submit on Enter (but not when Shift is pressed)
     if (e.key === 'Enter' && !e.shiftKey && !isInputDisabled && !isEmpty) {
       e.preventDefault();
       handleSubmit(e as unknown as FormEvent);
@@ -78,7 +79,7 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
       "transition-all duration-300"
     )}>
       <CardContent className="p-0 relative">
-        {/* Subtle glow effect */}
+        {/* Background glow effect */}
         <div className={cn(
           "absolute inset-0 -z-10", 
           GLASS.glow, 

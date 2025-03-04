@@ -3,21 +3,26 @@ import { cn } from "@/lib/utils";
 import { ANIMATION } from "../constants";
 import React from "react";
 
+/**
+ * Properties that define a background gradient blob
+ */
 interface GradientData {
-  position: string;
-  color: string;
-  blur: string;
-  opacity: string;
-  animation: string;
-  duration: string;
-  delay?: string;
+  position: string;  // Positioning classes
+  color: string;     // Background color with opacity
+  blur: string;      // Blur intensity
+  opacity: string;   // Opacity level
+  animation: string; // Animation type
+  duration: string;  // Animation duration
+  delay?: string;    // Optional animation delay
 }
 
 interface ChatBackgroundEffectsProps {
   className?: string;
 }
 
-// Define a function to generate the gradients rather than hardcoding them
+/**
+ * Creates an array of gradient configurations for the background effects
+ */
 const createGradients = (): GradientData[] => [
   {
     position: "absolute top-0 left-1/4 w-[500px] h-[500px]",
@@ -48,13 +53,12 @@ const createGradients = (): GradientData[] => [
   }
 ];
 
-// Memoize the gradients so they're only created once
+// Create gradients once to prevent recreation on each render
 const gradients = createGradients();
 
 /**
- * Decorative gradient backgrounds for the chat interface
- * Features subtle animated gradients with blur effects
- * Optimized for performance with will-change and hardware acceleration
+ * Renders decorative gradient blobs in the background
+ * Uses hardware acceleration and memoization for performance
  */
 export const ChatBackgroundEffects = React.memo(function ChatBackgroundEffects(
   { className }: ChatBackgroundEffectsProps = {}
@@ -89,5 +93,4 @@ export const ChatBackgroundEffects = React.memo(function ChatBackgroundEffects(
   );
 });
 
-// Explicitly set display name for better debugging
 ChatBackgroundEffects.displayName = "ChatBackgroundEffects"; 

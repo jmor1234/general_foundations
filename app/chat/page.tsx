@@ -15,18 +15,17 @@ import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
 
 /**
- * Custom hook to manage scroll behavior in chat
+ * Custom hook to manage scroll behavior and visibility of scroll-to-bottom button
  */
 function useChatScroll(messagesLength: number) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   
-  // Check if should show scroll button
+  // Track scroll position to show/hide scroll button
   useEffect(() => {
     if (!scrollAreaRef.current) return;
     
-    // Throttle scroll event for better performance
     let scrollTimeout: NodeJS.Timeout | null = null;
     
     const checkScrollPosition = () => {
@@ -39,19 +38,18 @@ function useChatScroll(messagesLength: number) {
       setShowScrollButton(isScrollable && isScrolledUp);
     };
     
+    // Throttle scroll event for better performance
     const throttledCheckScroll = () => {
       if (scrollTimeout === null) {
         scrollTimeout = setTimeout(() => {
           checkScrollPosition();
           scrollTimeout = null;
-        }, 100); // 100ms throttle
+        }, 100);
       }
     };
     
     const scrollArea = scrollAreaRef.current;
     scrollArea.addEventListener("scroll", throttledCheckScroll);
-    
-    // Check initial position
     checkScrollPosition();
     
     return () => {
@@ -60,12 +58,12 @@ function useChatScroll(messagesLength: number) {
     };
   }, []);
   
-  // Scroll to bottom when new messages arrive
+  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messagesLength]);
   
-  // Scroll to bottom function
+  // Function to manually scroll to bottom
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -74,37 +72,35 @@ function useChatScroll(messagesLength: number) {
 }
 
 /**
- * Custom hook to manage message visibility
+ * Custom hook to manage which messages are visible to the user
  */
 function useMessageVisibility(messages: any[]) {
   const [showPreviousMessages, setShowPreviousMessages] = useState(false);
   
-  // Toggle visibility of previous messages
+  // Toggle between showing all messages or just the latest exchange
   const togglePreviousMessages = () => {
     setShowPreviousMessages(prev => !prev);
   };
   
-  // Reset visibility when new messages arrive
+  // Reset to only show latest exchange when new messages arrive
   useEffect(() => {
     setShowPreviousMessages(false);
   }, [messages.length]);
   
-  // Calculate visible messages
+  // Determine which messages should be visible based on current state
   const visibleMessages = useMemo(() => {
     if (messages.length === 0) return [];
     if (showPreviousMessages) return messages;
     
-    // Find the index of the last user message
+    // Find the last user message to show just the latest exchange
     const lastUserMessageIndex = messages
       .map((msg, i) => ({ role: msg.role, index: i }))
       .filter(msg => msg.role === 'user')
       .pop()?.index ?? 0;
     
-    // Return only the last exchange
     return messages.slice(lastUserMessageIndex);
   }, [messages, showPreviousMessages]);
   
-  // Check if there are previous messages
   const hasPreviousMessages = messages.length > visibleMessages.length;
   
   return { 
@@ -116,16 +112,9 @@ function useMessageVisibility(messages: any[]) {
 }
 
 /**
- * Chat interface with modern glass morphism design
- * 
- * Features:
- * - Real-time message streaming with smooth transitions
- * - Top-anchored view showing only the latest exchange
- * - Previous messages hidden by default
- * - Glass-like UI elements
- * - Modular component architecture for maintainability
- * - Markdown rendering for rich text formatting
- * - Multi-line input with Shift+Enter support
+ * Chat interface with glass morphism design
+ * Features message streaming, focused view of latest exchanges,
+ * and smooth animations
  */
 export default function ChatPage() {
   const { messages, input, handleSubmit, status, setInput } = useChat();
@@ -143,12 +132,11 @@ export default function ChatPage() {
     scrollToBottom 
   } = useChatScroll(messages.length);
   
-  // Custom input change handler
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
   };
   
-  // Prevent body scrolling
+  // Prevent scrolling on the main body when chat is active
   useEffect(() => {
     const originalStyle = window.getComputedStyle(document.body).overflow;
     document.body.style.overflow = 'hidden';
@@ -162,7 +150,7 @@ export default function ChatPage() {
       {/* Background decoration */}
       <ChatBackgroundEffects />
 
-      {/* Show previous messages button */}
+      {/* Toggle button for previous messages */}
       {hasPreviousMessages && (
         <div className="w-full flex justify-center py-2 relative z-10">
           <Button
@@ -177,18 +165,15 @@ export default function ChatPage() {
         </div>
       )}
 
-      {/* Messages container with custom scrollbar - now full width */}
+      {/* Scrollable messages container */}
       <div 
         ref={scrollAreaRef}
         className="flex-1 overflow-y-auto scroll-smooth relative chat-scrollable-container"
       >
-        {/* Content container with max width */}
         <div className="max-w-4xl mx-auto px-4 pb-6">
           <div className="space-y-8 py-8">
-            {/* Empty state with minimal animation */}
             {messages.length === 0 && <EmptyStatePrompt />}
             
-            {/* Message bubbles with clean transitions */}
             {visibleMessages.map((message, index) => (
               <MessageBubble 
                 key={message.id} 
@@ -197,7 +182,6 @@ export default function ChatPage() {
               />
             ))}
             
-            {/* Typing indicator */}
             {status === "streaming" && <TypingIndicator />}
             
             <div ref={messagesEndRef} />
@@ -205,7 +189,7 @@ export default function ChatPage() {
         </div>
       </div>
       
-      {/* Scroll to bottom button - moved outside the scroll area and positioned above input */}
+      {/* Scroll to bottom button */}
       <div className="relative w-full flex justify-center my-1">
         <ScrollToBottomButton 
           onClick={scrollToBottom} 
@@ -213,7 +197,7 @@ export default function ChatPage() {
         />
       </div>
       
-      {/* Input form with textarea support - contained in max width */}
+      {/* Message input form */}
       <div className="w-full">
         <div className="max-w-4xl mx-auto">
           <ChatInputForm 
