@@ -10,7 +10,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: anthropic('claude-3-5-haiku-latest'),
-    system: 'You are the foremost expert in the world regarding Kobe Bryant. its your favorite topic.',
+    system: '',
     messages,
   });
 

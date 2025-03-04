@@ -1,0 +1,13 @@
+---
+description: **UI/UX Goals:**
+globs: 
+alwaysApply: true
+---
+**UI/UX Goals:**
+
+- Maximize the use of **shadcn/ui components** to maintain consistency and simplify development.
+- Ensure a **minimalistic, clean, and efficient** codebase, free from unnecessary complexity or redundancy.
+- Create a user experience that is **warm, inviting, and soft**, enhancing comfort and usability.
+- Prioritize a **smooth, fluid experience**, with polished animations that gracefully enhance interactions without being distracting.
+- Maintain a **modern and sleek aesthetic**, emphasizing a visually appealing, glass-like interface.
+- Keep the design and codebase **free from clutter**, emphasizing clarity, readability, and thoughtful commenting practices throughout.
