@@ -17,8 +17,8 @@ interface ChatBackgroundEffectsProps {
   className?: string;
 }
 
-// Define gradients outside component to prevent recreation on each render
-const gradients: GradientData[] = [
+// Define a function to generate the gradients rather than hardcoding them
+const createGradients = (): GradientData[] => [
   {
     position: "absolute top-0 left-1/4 w-[500px] h-[500px]",
     color: "bg-primary/5",
@@ -48,11 +48,13 @@ const gradients: GradientData[] = [
   }
 ];
 
+// Memoize the gradients so they're only created once
+const gradients = createGradients();
+
 /**
  * Decorative gradient backgrounds for the chat interface
  * Features subtle animated gradients with blur effects
  * Optimized for performance with will-change and hardware acceleration
- * Memoized to prevent unnecessary re-renders
  */
 export const ChatBackgroundEffects = React.memo(function ChatBackgroundEffects(
   { className }: ChatBackgroundEffectsProps = {}
@@ -85,4 +87,7 @@ export const ChatBackgroundEffects = React.memo(function ChatBackgroundEffects(
       ))}
     </div>
   );
-}); 
+});
+
+// Explicitly set display name for better debugging
+ChatBackgroundEffects.displayName = "ChatBackgroundEffects"; 

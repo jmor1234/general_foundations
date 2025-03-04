@@ -15,6 +15,107 @@ import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
 
 /**
+ * Custom hook to manage scroll behavior in chat
+ */
+function useChatScroll(messagesLength: number) {
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
+  
+  // Check if should show scroll button
+  useEffect(() => {
+    if (!scrollAreaRef.current) return;
+    
+    // Throttle scroll event for better performance
+    let scrollTimeout: NodeJS.Timeout | null = null;
+    
+    const checkScrollPosition = () => {
+      if (!scrollAreaRef.current) return;
+      
+      const { scrollTop, scrollHeight, clientHeight } = scrollAreaRef.current;
+      const isScrollable = scrollHeight > clientHeight;
+      const isScrolledUp = scrollHeight - scrollTop - clientHeight > 20;
+      
+      setShowScrollButton(isScrollable && isScrolledUp);
+    };
+    
+    const throttledCheckScroll = () => {
+      if (scrollTimeout === null) {
+        scrollTimeout = setTimeout(() => {
+          checkScrollPosition();
+          scrollTimeout = null;
+        }, 100); // 100ms throttle
+      }
+    };
+    
+    const scrollArea = scrollAreaRef.current;
+    scrollArea.addEventListener("scroll", throttledCheckScroll);
+    
+    // Check initial position
+    checkScrollPosition();
+    
+    return () => {
+      if (scrollTimeout) clearTimeout(scrollTimeout);
+      scrollArea.removeEventListener("scroll", throttledCheckScroll);
+    };
+  }, []);
+  
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messagesLength]);
+  
+  // Scroll to bottom function
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+  
+  return { messagesEndRef, scrollAreaRef, showScrollButton, scrollToBottom };
+}
+
+/**
+ * Custom hook to manage message visibility
+ */
+function useMessageVisibility(messages: any[]) {
+  const [showPreviousMessages, setShowPreviousMessages] = useState(false);
+  
+  // Toggle visibility of previous messages
+  const togglePreviousMessages = () => {
+    setShowPreviousMessages(prev => !prev);
+  };
+  
+  // Reset visibility when new messages arrive
+  useEffect(() => {
+    setShowPreviousMessages(false);
+  }, [messages.length]);
+  
+  // Calculate visible messages
+  const visibleMessages = useMemo(() => {
+    if (messages.length === 0) return [];
+    if (showPreviousMessages) return messages;
+    
+    // Find the index of the last user message
+    const lastUserMessageIndex = messages
+      .map((msg, i) => ({ role: msg.role, index: i }))
+      .filter(msg => msg.role === 'user')
+      .pop()?.index ?? 0;
+    
+    // Return only the last exchange
+    return messages.slice(lastUserMessageIndex);
+  }, [messages, showPreviousMessages]);
+  
+  // Check if there are previous messages
+  const hasPreviousMessages = messages.length > visibleMessages.length;
+  
+  return { 
+    visibleMessages, 
+    hasPreviousMessages, 
+    showPreviousMessages, 
+    togglePreviousMessages 
+  };
+}
+
+/**
  * Chat interface with modern glass morphism design
  * 
  * Features:
@@ -28,108 +129,29 @@ import { ChevronUp } from "lucide-react";
  */
 export default function ChatPage() {
   const { messages, input, handleSubmit, status, setInput } = useChat();
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
-  const [showScrollButton, setShowScrollButton] = useState(false);
-  const [showPreviousMessages, setShowPreviousMessages] = useState(false);
+  const { 
+    visibleMessages, 
+    hasPreviousMessages, 
+    showPreviousMessages, 
+    togglePreviousMessages 
+  } = useMessageVisibility(messages);
   
-  // Custom input change handler for textarea
+  const { 
+    messagesEndRef, 
+    scrollAreaRef, 
+    showScrollButton, 
+    scrollToBottom 
+  } = useChatScroll(messages.length);
+  
+  // Custom input change handler
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
   };
   
-  // Toggle visibility of previous messages
-  const togglePreviousMessages = () => {
-    setShowPreviousMessages(!showPreviousMessages);
-    // If hiding messages, scroll back to latest
-    if (showPreviousMessages && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-  
-  // Memoized calculation of visible messages to prevent unnecessary recalculations
-  const visibleMessages = useMemo(() => {
-    if (messages.length === 0) return [];
-    if (showPreviousMessages) return messages;
-    
-    // Find the index of the last user message
-    let lastUserMessageIndex = messages.length - 1;
-    for (let i = messages.length - 1; i >= 0; i--) {
-      if (messages[i].role === 'user') {
-        lastUserMessageIndex = i;
-        break;
-      }
-    }
-    
-    // Return only the last exchange (user message and subsequent AI responses)
-    return messages.slice(lastUserMessageIndex);
-  }, [messages, showPreviousMessages]);
-  
-  // Memoize this derived value as well
-  const hasPreviousMessages = useMemo(() => 
-    messages.length > visibleMessages.length,
-  [messages.length, visibleMessages.length]);
-  
-  // Check if should show scroll down button - with throttling for performance
+  // Prevent body scrolling
   useEffect(() => {
-    const checkScrollPosition = () => {
-      if (!scrollAreaRef.current) return;
-      
-      const { scrollTop, scrollHeight, clientHeight } = scrollAreaRef.current;
-      const isScrollable = scrollHeight > clientHeight;
-      const isScrolledUp = scrollHeight - scrollTop - clientHeight > 20;
-      
-      setShowScrollButton(isScrollable && isScrolledUp);
-    };
-    
-    // Throttle scroll event for better performance
-    let scrollTimeout: NodeJS.Timeout | null = null;
-    const throttledCheckScroll = () => {
-      if (scrollTimeout === null) {
-        scrollTimeout = setTimeout(() => {
-          checkScrollPosition();
-          scrollTimeout = null;
-        }, 100); // 100ms throttle
-      }
-    };
-    
-    const scrollArea = scrollAreaRef.current;
-    if (scrollArea) {
-      scrollArea.addEventListener("scroll", throttledCheckScroll);
-      // Check initial position
-      checkScrollPosition();
-      
-      return () => {
-        if (scrollTimeout) clearTimeout(scrollTimeout);
-        scrollArea.removeEventListener("scroll", throttledCheckScroll);
-      };
-    }
-  }, []);
-  
-  // Reset to only show latest message when a new message is sent
-  useEffect(() => {
-    // Hide previous messages when new exchange starts
-    setShowPreviousMessages(false);
-    
-    // Scroll to the latest message
-    if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [messages.length]);
-
-  // Scroll to bottom function - called only when button is clicked
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-  
-  // Prevent body scrolling when chat component is mounted
-  useEffect(() => {
-    // Save the original overflow style
     const originalStyle = window.getComputedStyle(document.body).overflow;
-    // Prevent scrolling on the body
     document.body.style.overflow = 'hidden';
-    
-    // Restore original style when component unmounts
     return () => {
       document.body.style.overflow = originalStyle;
     };

@@ -32,15 +32,35 @@ const sendButtonVariants = cva(
 );
 
 /**
+ * Custom hook to auto-resize textarea based on content
+ */
+function useAutoResizeTextarea(content: string) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    
+    // Reset height to auto for accurate measurement
+    textarea.style.height = 'auto';
+    
+    // Calculate new height based on scrollHeight, with min and max constraints
+    const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
+    textarea.style.height = `${newHeight}px`;
+  }, [content]);
+  
+  return textareaRef;
+}
+
+/**
  * Chat input form with dynamic styling and states
  * Features glass morphism design, interactive send button, and multi-line input
  * Supports Shift+Enter for new lines and auto-resizing based on content
- * Uses shadcn/ui components and the cva pattern for consistent styling
  */
 export function ChatInputForm({ input, handleInputChange, handleSubmit, status }: ChatInputFormProps) {
   const isInputDisabled = status === "streaming" || status === "submitted";
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const isEmpty = !input.trim();
+  const textareaRef = useAutoResizeTextarea(input);
   
   // Handle key press events to allow Shift+Enter for new lines
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -51,22 +71,6 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
     }
   };
 
-  // Auto-resize textarea based on content
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (!textarea) return;
-    
-    // Reset height to auto for accurate measurement
-    textarea.style.height = 'auto';
-    
-    // Throttle the height calculation slightly for performance
-    requestAnimationFrame(() => {
-      // Set new height based on scrollHeight, with min and max constraints
-      const newHeight = Math.min(Math.max(textarea.scrollHeight, 80), 200);
-      textarea.style.height = `${newHeight}px`;
-    });
-  }, [input]);
-  
   return (
     <Card className={cn(
       "border-t-0 border-0 p-5 sticky bottom-0 z-10 rounded-none shadow-none w-full", 
@@ -106,7 +110,6 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
             disabled={isInputDisabled}
             aria-label="Chat message input"
             aria-disabled={isInputDisabled}
-            aria-placeholder="Type your message here"
             rows={1}
           />
           
