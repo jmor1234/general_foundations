@@ -4,7 +4,9 @@ import { ChatAvatar } from "./ChatAvatar";
 import { ANIMATION, MESSAGE } from "../constants";
 import { MarkdownRenderer } from "../ui/MarkdownRenderer";
 import { ReasoningDisplay } from "./ReasoningDisplay";
+import { SourcesDisplay } from "./SourcesDisplay";
 import { ExtendedMessage, ReasoningPart, TextPart } from "@/app/chat/types";
+import { parseMessage, cleanSourceReferences } from "../utils/message-parser";
 import { cva } from "class-variance-authority";
 import { useMemo } from "react";
 
@@ -38,8 +40,8 @@ const messageBubbleVariants = cva(
 /**
  * Individual message bubble with different styling for user vs AI
  * Features glass morphism design, smooth animations, and markdown rendering
- * Now supports displaying Claude's reasoning parts above the message
- * Enhanced to handle extended content with better spacing
+ * Supports displaying Claude's reasoning parts above the message
+ * Now supports displaying source citations below AI messages
  */
 export function MessageBubble({ message, index, isStreaming = false }: MessageBubbleProps) {
   const isUser = message.role === "user";
@@ -55,10 +57,24 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
     ? message.parts.filter(part => part.type === 'text') as TextPart[]
     : [];
   
-  // Use the main content or text parts content
-  const displayContent = !isUser && textParts.length > 0 
-    ? textParts.map(part => part.text).join('') 
-    : message.content;
+  // Parse sources from AI messages
+  const { content: parsedContent, sources } = useMemo(() => {
+    if (isUser) return { content: message.content, sources: [] };
+    
+    // Start with either text parts content or main content
+    const initialContent = textParts.length > 0 
+      ? textParts.map(part => part.text).join('') 
+      : message.content;
+    
+    // Parse sources and get cleaned content
+    return parseMessage(initialContent);
+  }, [isUser, message.content, textParts]);
+  
+  // Clean content by removing citation references like [1]
+  const displayContent = useMemo(() => {
+    if (isUser) return message.content;
+    return cleanSourceReferences(parsedContent);
+  }, [isUser, parsedContent, message.content]);
   
   // Detect if this is extended content (like an article/essay)
   const isExtendedContent = useMemo(() => {
@@ -135,6 +151,16 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
           </div>
         </div>
       </div>
+      
+      {/* Source citations - only show for AI messages with sources */}
+      {!isUser && sources.length > 0 && (
+        <div className="ml-6 w-[90%] flex flex-col space-y-2 mt-3">
+          <SourcesDisplay
+            sources={sources}
+            index={index}
+          />
+        </div>
+      )}
     </div>
   );
 } 
