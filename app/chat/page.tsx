@@ -13,6 +13,7 @@ import {
 } from "./_components";
 import { Button } from "@/components/ui/button";
 import { ChevronUp } from "lucide-react";
+import { ExtendedMessage } from "./types";
 
 /**
  * Custom hook to manage scroll behavior and visibility of scroll-to-bottom button
@@ -74,7 +75,7 @@ function useChatScroll(messagesLength: number) {
 /**
  * Custom hook to manage which messages are visible to the user
  */
-function useMessageVisibility(messages: any[]) {
+function useMessageVisibility(messages: ExtendedMessage[]) {
   const [showPreviousMessages, setShowPreviousMessages] = useState(false);
   
   // Toggle between showing all messages or just the latest exchange
@@ -114,16 +115,18 @@ function useMessageVisibility(messages: any[]) {
 /**
  * Chat interface with glass morphism design
  * Features message streaming, focused view of latest exchanges,
- * and smooth animations
+ * Claude's reasoning display, and smooth animations
  */
 export default function ChatPage() {
   const { messages, input, handleSubmit, status, setInput } = useChat();
+  const typedMessages = messages as ExtendedMessage[];
+  
   const { 
     visibleMessages, 
     hasPreviousMessages, 
     showPreviousMessages, 
     togglePreviousMessages 
-  } = useMessageVisibility(messages);
+  } = useMessageVisibility(typedMessages);
   
   const { 
     messagesEndRef, 
@@ -179,6 +182,11 @@ export default function ChatPage() {
                 key={message.id} 
                 message={message} 
                 index={index}
+                isStreaming={
+                  status === "streaming" && 
+                  index === visibleMessages.length - 1 && 
+                  message.role === "assistant"
+                }
               />
             ))}
             
