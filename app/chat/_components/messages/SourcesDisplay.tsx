@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { Source } from "../utils/message-parser";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,11 @@ import {
 interface SourcesDisplayProps {
   sources: Source[];
   index: number;
+}
+
+// Domain group type for TypeScript type checking
+interface DomainGroups {
+  [domain: string]: Source[];
 }
 
 /**
@@ -42,9 +47,34 @@ export function SourcesDisplay({ sources, index }: SourcesDisplayProps) {
     return url;
   };
   
+  // Group sources by domain for better organization (optional enhancement)
+  const domainGroups = useMemo<DomainGroups>(() => {
+    const groups: DomainGroups = {};
+    sources.forEach(source => {
+      try {
+        const url = new URL(ensureExternalUrl(source.url));
+        const domain = url.hostname.replace('www.', '');
+        
+        if (!groups[domain]) {
+          groups[domain] = [];
+        }
+        
+        groups[domain].push(source);
+      } catch (e) {
+        if (!groups['Other']) {
+          groups['Other'] = [];
+        }
+        groups['Other'].push(source);
+      }
+    });
+    return groups;
+  }, [sources]);
+  
+  const hasDomainGroups = Object.keys(domainGroups).length > 1;
+  
   return (
-    <div className="relative w-full">
-      {/* Subtle glow effect that appears on hover when collapsed */}
+    <div className="relative w-full group">
+      {/* Enhanced hover effect */}
       {!isOpen && (
         <div className="absolute inset-0 -z-10 opacity-0 group-hover:opacity-40 transition-opacity duration-500 bg-gradient-to-r from-primary/5 via-secondary/10 to-primary/5 blur-xl rounded-xl" />
       )}
@@ -73,17 +103,19 @@ export function SourcesDisplay({ sources, index }: SourcesDisplayProps) {
             className={cn(
               "flex flex-row items-center justify-between py-2 px-4",
               // Special padding and transition when collapsed
-              !isOpen && "pb-2.5 pt-2.5 transition-padding duration-200"
+              !isOpen && "pb-2.5 pt-2.5 transition-padding duration-200",
+              // Add border when open
+              isOpen && "border-b border-border/10"
             )}
             onClick={!isOpen ? handleToggle : undefined}
           >
-            <div className="flex items-center gap-3">
+            <div className="flex flex-col gap-1.5 overflow-hidden">
               <Badge 
                 variant="outline" 
                 className={cn(
                   "text-xs font-normal flex items-center gap-1.5 py-1 px-2.5",
                   "bg-background/40 hover:bg-background/60 border-primary/10",
-                  "text-primary/90 hover:text-primary transition-colors",
+                  "text-primary/90 hover:text-primary transition-colors self-start",
                   GLASS.light,
                   "shadow-sm"
                 )}
@@ -96,14 +128,14 @@ export function SourcesDisplay({ sources, index }: SourcesDisplayProps) {
                 Sources ({sources.length})
               </Badge>
               
-              {/* Brief preview when collapsed */}
-              {!isOpen && (
-                <div className="hidden sm:flex items-center text-xs text-muted-foreground/70 transition-opacity group-hover:text-muted-foreground overflow-hidden">
-                  <span className="line-clamp-1 max-w-[240px] transition-all duration-300 opacity-70 group-hover:opacity-90">
-                    {sources.length === 1 
-                      ? "1 citation" 
-                      : `${sources.length} citations`}
-                  </span>
+              {/* Enhanced preview with first source */}
+              {!isOpen && sources.length > 0 && (
+                <div className="ml-2 text-xs text-muted-foreground truncate max-w-[85%] flex items-center gap-1.5">
+                  <span className="font-mono bg-muted/30 px-1 py-0.5 rounded">1</span>
+                  <span className="truncate">{sources[0]?.title || sources[0]?.url}</span>
+                  {sources.length > 1 && 
+                    <span className="text-xs opacity-60">+{sources.length - 1} more</span>
+                  }
                 </div>
               )}
             </div>
@@ -140,28 +172,81 @@ export function SourcesDisplay({ sources, index }: SourcesDisplayProps) {
               "rounded-b-xl"
             )}
           >
-            <CardContent className="p-4 pt-1 text-sm text-muted-foreground">
-              <ul className="space-y-2.5">
-                {sources.map((source) => (
-                  <li key={source.number} className="flex items-start gap-2">
-                    <span className="font-mono text-xs bg-muted/50 px-1.5 py-0.5 rounded mt-0.5">
-                      {source.number}
-                    </span>
-                    <a 
-                      href={ensureExternalUrl(source.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
-                    >
-                      {source.title || source.url}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <CardContent className="p-4 pt-2 text-sm text-muted-foreground">
+              {hasDomainGroups ? (
+                // Grouped by domain display
+                <div className="space-y-4">
+                  {Object.entries(domainGroups).map(([domain, domainSources]) => (
+                    <div key={domain} className="space-y-2">
+                      <div className="text-xs uppercase tracking-wide font-medium opacity-70 pl-1">
+                        {domain}
+                      </div>
+                      <ul className="space-y-2">
+                        {domainSources.map((source: Source) => (
+                          <SourceItem 
+                            key={source.number}
+                            source={source}
+                            ensureExternalUrl={ensureExternalUrl}
+                          />
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                // Standard list display
+                <ul className="space-y-2.5">
+                  {sources.map((source) => (
+                    <SourceItem 
+                      key={source.number}
+                      source={source}
+                      ensureExternalUrl={ensureExternalUrl}
+                    />
+                  ))}
+                </ul>
+              )}
             </CardContent>
           </CollapsibleContent>
         </Collapsible>
       </Card>
     </div>
+  );
+}
+
+// Extract source item into its own component for better organization
+interface SourceItemProps {
+  source: Source;
+  ensureExternalUrl: (url: string) => string;
+}
+
+function SourceItem({ source, ensureExternalUrl }: SourceItemProps) {
+  return (
+    <li 
+      className="group flex items-start gap-2 hover:bg-muted/20 p-1.5 -mx-1.5 rounded-md transition-colors"
+      style={{
+        animation: 'fadeIn 300ms both',
+        animationDelay: `${source.number * 50}ms`,
+      }}
+    >
+      <span className="font-mono text-xs bg-muted/50 px-1.5 py-0.5 rounded mt-0.5 text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+        {source.number}
+      </span>
+      <div className="flex flex-col overflow-hidden">
+        <a 
+          href={ensureExternalUrl(source.url)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:text-primary/80 hover:underline underline-offset-2 transition-colors truncate"
+          title={source.title || source.url}
+        >
+          {source.title || source.url}
+        </a>
+        {source.title && (
+          <span className="text-xs text-muted-foreground truncate mt-0.5 max-w-md opacity-75">
+            {source.url}
+          </span>
+        )}
+      </div>
+    </li>
   );
 } 
