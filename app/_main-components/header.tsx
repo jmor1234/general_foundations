@@ -49,7 +49,7 @@ export function Header({ className }: HeaderProps) {
                 className="invert dark:invert-0"
               />
             </div>
-            <span className="font-medium text-sm sm:text-base">AI Chat Assistant</span>
+            <span className="font-medium text-sm sm:text-base">Claude 3.7 with thinking and contextual Exa Search</span>
           </Link>
         </div>
         <nav className="flex items-center gap-2 sm:gap-4">

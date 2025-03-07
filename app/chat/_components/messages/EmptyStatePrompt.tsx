@@ -47,7 +47,16 @@ export function EmptyStatePrompt({ className }: EmptyStatePromptProps = {}) {
         "py-0"
       )}>
         <CardContent className="px-6 py-2">
-          <h2 className="text-2xl font-medium mb-3 tracking-tight">How can I help you today?</h2>
+          <h2 className="text-2xl font-medium mb-3 tracking-tight">
+            The best model in the world
+            <br />
+            <span className="text-primary">Claude 3.7</span>
+            <br />
+            <br />
+            With the best LLM search API
+            <br />
+            <span className="text-primary font-bold">Exa</span>
+          </h2>
           <p className="text-muted-foreground text-lg">
             Send a message to start the conversation.
           </p>
