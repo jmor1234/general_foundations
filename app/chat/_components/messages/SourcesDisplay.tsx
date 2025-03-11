@@ -60,7 +60,7 @@ export function SourcesDisplay({ sources, index }: SourcesDisplayProps) {
         }
         
         groups[domain].push(source);
-      } catch (e) {
+      } catch {
         if (!groups['Other']) {
           groups['Other'] = [];
         }

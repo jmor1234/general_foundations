@@ -52,14 +52,14 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
     ? message.parts.filter(part => part.type === 'reasoning') as ReasoningPart[]
     : [];
   
-  // Extract text parts if they exist
-  const textParts = !isUser && message.parts
-    ? message.parts.filter(part => part.type === 'text') as TextPart[]
-    : [];
-  
   // Parse sources from AI messages
   const { content: parsedContent, sources } = useMemo(() => {
     if (isUser) return { content: message.content, sources: [] };
+    
+    // Extract text parts if they exist
+    const textParts = message.parts
+      ? message.parts.filter(part => part.type === 'text') as TextPart[]
+      : [];
     
     // Start with either text parts content or main content
     const initialContent = textParts.length > 0 
@@ -68,7 +68,7 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
     
     // Parse sources and get cleaned content
     return parseMessage(initialContent);
-  }, [isUser, message.content, textParts]);
+  }, [isUser, message.content, message.parts]);
   
   // Clean content by removing citation references like [1]
   const displayContent = useMemo(() => {

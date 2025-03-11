@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import type { Components } from 'react-markdown';
 import type { PluggableList } from 'unified';
+import Image from 'next/image';
 
 interface MarkdownRendererProps {
   content: string;
@@ -219,7 +220,15 @@ export function MarkdownRenderer({
     ),
     
     // Handle both code blocks and inline code
-    code: ({ className, children, node, ...props }: any) => {
+    code: ({ className, children, node, ...props }: React.ComponentPropsWithRef<'code'> & {
+      node?: {
+        tagName?: string;
+        position?: {
+          start: { line: number };
+          end: { line: number };
+        };
+      };
+    }) => {
       const match = /language-(\w+)/.exec(className || '');
       const isCodeBlock = node?.tagName === 'code' && 
                           node?.position?.start.line !== node?.position?.end.line;
@@ -335,18 +344,35 @@ export function MarkdownRenderer({
     ),
     
     // Images with proper sizing and rounded corners
-    img: ({ src, alt, ...props }) => (
-      <img 
-        src={src} 
-        alt={alt || ''} 
-        className={cn(
-          "max-w-full h-auto rounded-lg",
-          effectiveDensity === 'compact' ? "my-2" : 
-          effectiveDensity === 'spacious' ? "my-4" : "my-3"
-        )}
-        {...props} 
-      />
-    ),
+    img: ({ src, alt }) => {
+      if (!src) return null;
+      
+      try {
+        // Validate and normalize the URL
+        const imageUrl = String(src);
+        
+        return (
+          <Image 
+            src={imageUrl}
+            alt={alt ? String(alt) : ''}
+            className={cn(
+              "max-w-full h-auto rounded-lg",
+              effectiveDensity === 'compact' ? "my-2" : 
+              effectiveDensity === 'spacious' ? "my-4" : "my-3"
+            )}
+            style={{ objectFit: 'contain' }}
+            width={0}
+            height={0}
+            sizes="100vw"
+            quality={80}
+            unoptimized
+          />
+        );
+      } catch (error) {
+        console.error("Failed to render image:", error);
+        return null;
+      }
+    },
     
     // Horizontal rule
     hr: () => (

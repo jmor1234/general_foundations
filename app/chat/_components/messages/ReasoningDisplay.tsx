@@ -24,7 +24,7 @@ interface ReasoningDisplayProps {
 }
 
 /**
- * Displays Claude's reasoning process
+ * Displays Claude&apos;s reasoning process
  * Automatically expands while streaming and collapses when done
  * Respects user interaction to keep it open if manually toggled
  * Features refined glass morphism styling with shadcn/ui components
@@ -77,7 +77,7 @@ export function ReasoningDisplay({ reasoningPart, isStreaming, index }: Reasonin
       
       <Card
         role="region"
-        aria-label="Claude's reasoning process"
+        aria-label="Claude&apos;s reasoning process"
         className={cn(
           "reasoning-container opacity-0 w-full",
           "border border-primary/10",
@@ -141,7 +141,7 @@ export function ReasoningDisplay({ reasoningPart, isStreaming, index }: Reasonin
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-primary/80"></span>
                   </span>
                 )}
-                Claude's thinking
+                Claude&apos;s thinking
               </Badge>
               
               {/* Content preview when collapsed */}

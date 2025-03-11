@@ -1,5 +1,4 @@
 // app/api/chat/route.ts
-import { openai } from '@ai-sdk/openai';
 import { smoothStream, streamText } from 'ai';
 import { contextualWebSearch } from './tools/contextualWebSearch';
 import { SYSTEM_PROMPT } from './systemPrompt';

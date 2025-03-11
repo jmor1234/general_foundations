@@ -1,6 +1,5 @@
 // app/chat/_components/layout/ChatBackgroundEffects.tsx
 import { cn } from "@/lib/utils";
-import { ANIMATION } from "../constants";
 import React from "react";
 
 /**

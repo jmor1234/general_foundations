@@ -1,6 +1,5 @@
 // app/api/chat/tools/contextualWebSearch.ts
 
-import { openai } from '@ai-sdk/openai';
 import { tool, generateObject } from 'ai';
 import { z } from 'zod';
 import Exa from 'exa-js';

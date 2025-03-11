@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { ModeToggle } from "./mode-toggle";
 import { cn } from "@/lib/utils";
-import { Bot, MessageSquare } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface HeaderProps {
