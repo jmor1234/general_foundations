@@ -118,7 +118,13 @@ function useMessageVisibility(messages: ExtendedMessage[]) {
  * Claude's reasoning display, and smooth animations
  */
 export default function ChatPage() {
-  const { messages, input, handleSubmit, status, setInput } = useChat();
+  // Create a chat ID state to reset chat
+  const [chatId, setChatId] = useState<string>(`chat-${Date.now()}`);
+  
+  const { messages, input, handleSubmit, status, setInput } = useChat({
+    id: chatId
+  });
+  
   const typedMessages = messages as ExtendedMessage[];
   
   const { 
@@ -137,6 +143,14 @@ export default function ChatPage() {
   
   const handleInputChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
+  };
+  
+  // Function to clear chat and start a new one
+  const resetChat = () => {
+    // Generate a new unique chat ID to reset the conversation
+    setChatId(`chat-${Date.now()}`);
+    // Clear the input field
+    setInput('');
   };
   
   // Prevent scrolling on the main body when chat is active
@@ -213,6 +227,7 @@ export default function ChatPage() {
             handleInputChange={handleInputChange}
             handleSubmit={handleSubmit}
             status={status}
+            resetChat={resetChat}
           />
         </div>
       </div>

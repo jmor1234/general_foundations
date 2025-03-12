@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, Send } from "lucide-react";
+import { Loader2, Send, RotateCcw } from "lucide-react";
 import { FormEvent, ChangeEvent, KeyboardEvent, useRef, useEffect } from "react";
 import { GLASS, ANIMATION } from "../constants";
 import { cva } from "class-variance-authority";
@@ -16,6 +16,7 @@ interface ChatInputFormProps {
   handleInputChange: (e: ChangeEvent<HTMLTextAreaElement>) => void;  // Input change handler
   handleSubmit: (e: FormEvent) => void;                     // Form submit handler
   status: string;                                           // Current chat status
+  resetChat?: () => void;                                   // Optional function to clear/reset the chat
 }
 
 // Send button styling based on active/inactive state
@@ -30,6 +31,22 @@ const sendButtonVariants = cva(
     },
     defaultVariants: {
       state: "inactive"
+    }
+  }
+);
+
+// Action button styling for reset/clear button
+const actionButtonVariants = cva(
+  "transition-all shadow-md border backdrop-blur-sm flex items-center justify-center",
+  {
+    variants: {
+      state: {
+        active: "bg-gradient-to-br from-secondary/90 to-secondary/80 text-secondary-foreground border-secondary/30 shadow-secondary/30 hover:bg-secondary/90",
+        disabled: "bg-gradient-to-br from-secondary/60 to-secondary/50 border-secondary/20 opacity-60"
+      }
+    },
+    defaultVariants: {
+      state: "active"
     }
   }
 );
@@ -59,7 +76,7 @@ function useAutoResizeTextarea(content: string) {
  * Input form for sending chat messages
  * Features auto-resizing textarea and state-aware send button
  */
-export function ChatInputForm({ input, handleInputChange, handleSubmit, status }: ChatInputFormProps) {
+export function ChatInputForm({ input, handleInputChange, handleSubmit, status, resetChat }: ChatInputFormProps) {
   const isInputDisabled = status === "streaming" || status === "submitted";
   const isEmpty = !input.trim();
   const textareaRef = useAutoResizeTextarea(input);
@@ -92,6 +109,48 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status }
           className="flex gap-3 relative"
           aria-label="Chat message form"
         >
+          {/* New Chat/Clear Button */}
+          {resetChat && (
+            <>
+              {/* Small screen icon-only button */}
+              <Button
+                type="button"
+                size="icon"
+                onClick={resetChat}
+                className={cn(
+                  actionButtonVariants({
+                    state: isInputDisabled ? "disabled" : "active"
+                  }),
+                  "self-center flex-shrink-0 rounded-full w-10 h-10 sm:hidden"
+                )}
+                disabled={isInputDisabled}
+                aria-label="New chat"
+                title="Start a new chat"
+              >
+                <RotateCcw className="h-4 w-4" />
+              </Button>
+              
+              {/* Larger screen button with text */}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={resetChat}
+                className={cn(
+                  actionButtonVariants({
+                    state: isInputDisabled ? "disabled" : "active"
+                  }),
+                  "self-center flex-shrink-0 hidden sm:flex items-center gap-2 px-4 py-2 h-10 rounded-full"
+                )}
+                disabled={isInputDisabled}
+                aria-label="New chat"
+                title="Start a new chat"
+              >
+                <RotateCcw className="h-4 w-4 mr-1" />
+                <span>Clear/Start New Chat</span>
+              </Button>
+            </>
+          )}
+          
           <Textarea
             ref={textareaRef}
             value={input}
