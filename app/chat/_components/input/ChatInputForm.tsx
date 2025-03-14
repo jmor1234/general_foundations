@@ -146,7 +146,7 @@ export function ChatInputForm({ input, handleInputChange, handleSubmit, status, 
                 title="Start a new chat"
               >
                 <RotateCcw className="h-4 w-4 mr-1" />
-                <span>Clear/Start New Chat</span>
+                <span>New Chat</span>
               </Button>
             </>
           )}
