@@ -63,7 +63,25 @@ export function MessageBubble({ message, index, isStreaming = false }: MessageBu
     
     // Start with either text parts content or main content
     const initialContent = textParts.length > 0 
-      ? textParts.map(part => part.text).join('') 
+      ? textParts.map(part => {
+          // Safely ensure text is a string
+          if (typeof part.text === 'string') {
+            return part.text;
+          }
+          // Handle null or undefined
+          if (part.text == null) {
+            return '';
+          }
+          // For primitive types
+          if (typeof part.text === 'number' || typeof part.text === 'boolean') {
+            return String(part.text);
+          }
+          // For objects, prevent circular references
+          if (typeof part.text === 'object') {
+            return '[Complex content]';
+          }
+          return '';
+        }).join('') 
       : message.content;
     
     // Parse sources and get cleaned content

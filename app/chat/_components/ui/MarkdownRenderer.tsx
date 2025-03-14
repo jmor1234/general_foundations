@@ -46,14 +46,67 @@ function CodeBlock({
   variant
 }: { 
   className?: string; 
-  children: string; 
+  children: React.ReactNode; 
   language: string;
   codeBlockIndex: number;
   onCopy: (text: string, index: number) => void;
   isCopied: boolean;
   variant: 'default' | 'user' | 'assistant';
 }) {
-  const childrenAsString = String(children).replace(/\n$/, '');
+  // Safely convert children to string, handling objects and React elements
+  const safelyStringifyChildren = (children: React.ReactNode): string => {
+    try {
+      // If it's already a string, just return it
+      if (typeof children === 'string') return children.replace(/\n$/, '');
+      
+      // If it's a number or boolean, convert to string
+      if (typeof children === 'number' || typeof children === 'boolean') 
+        return String(children);
+      
+      // If it's an array, try to join elements as strings
+      if (Array.isArray(children)) {
+        return children
+          .map(child => safelyStringifyChildren(child))
+          .join('');
+      }
+      
+      // For objects (including DOM elements or React elements), 
+      // return a representation that won't cause errors
+      if (children && typeof children === 'object') {
+        // Check for React element-like objects with props and children
+        // Use type predicates to narrow down the type
+        const hasProps = (obj: object): obj is { props: unknown } => 
+          'props' in obj;
+        
+        const hasChildrenProp = (obj: { props: unknown }): obj is { props: { children: React.ReactNode } } => 
+          obj.props !== null && 
+          typeof obj.props === 'object' && 
+          'children' in (obj.props as object);
+        
+        if (hasProps(children) && hasChildrenProp(children)) {
+          return safelyStringifyChildren(children.props.children);
+        }
+        
+        // Check for toString method that gives meaningful output
+        if ('toString' in children && typeof (children as any).toString === 'function') {
+          const stringValue = (children as any).toString();
+          // Only use toString if it doesn't return the default object representation
+          if (stringValue !== '[object Object]') return stringValue;
+        }
+        
+        // For security and to avoid circular references, don't try to JSON.stringify
+        return '[Code content unavailable]';
+      }
+      
+      // Fallback for null, undefined or other types
+      return '';
+    } catch (error) {
+      console.error('Error stringifying code block content:', error);
+      return '[Error processing code content]';
+    }
+  };
+
+  const childrenAsString = safelyStringifyChildren(children);
   const isUserMessage = variant === 'user';
   
   return (
@@ -88,7 +141,7 @@ function CodeBlock({
         isUserMessage && "text-primary-foreground/90"
       )}>
         <code className={cn(className)}>
-          {children}
+          {childrenAsString}
         </code>
       </pre>
     </Card>
@@ -249,7 +302,7 @@ export function MarkdownRenderer({
             isCopied={copiedIndex === index}
             variant={variant}
           >
-            {String(children).replace(/\n$/, '')}
+            {children}
           </CodeBlock>
         );
       }

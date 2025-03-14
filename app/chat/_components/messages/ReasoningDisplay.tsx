@@ -65,7 +65,38 @@ export function ReasoningDisplay({ reasoningPart, isStreaming, index }: Reasonin
   
   // Join all text details into a single string for rendering
   const reasoningText = useMemo(() => {
-    return textDetails.map((detail: ReasoningDetail) => detail.text as string).join('\n\n');
+    try {
+      // Safely convert each detail to string
+      return textDetails.map((detail: ReasoningDetail) => {
+        // Ensure text is a string
+        if (typeof detail.text === 'string') {
+          return detail.text;
+        }
+        // If it's already null or undefined
+        if (detail.text == null) {
+          return '';
+        }
+        // Try to safely convert non-string values
+        try {
+          // For primitive types like numbers
+          if (typeof detail.text === 'number' || typeof detail.text === 'boolean') {
+            return String(detail.text);
+          }
+          // For objects, avoid JSON.stringify which can cause circular reference errors
+          if (typeof detail.text === 'object') {
+            return '[Complex content]';
+          }
+          // Fallback
+          return '';
+        } catch (e) {
+          console.error('Error converting reasoning detail to string:', e);
+          return '';
+        }
+      }).join('\n\n');
+    } catch (error) {
+      console.error('Error processing reasoning details:', error);
+      return '';
+    }
   }, [textDetails]);
   
   return (
