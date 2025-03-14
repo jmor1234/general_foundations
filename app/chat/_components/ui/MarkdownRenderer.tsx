@@ -88,8 +88,17 @@ function CodeBlock({
         }
         
         // Check for toString method that gives meaningful output
-        if ('toString' in children && typeof (children as any).toString === 'function') {
-          const stringValue = (children as any).toString();
+        // Define a type for objects with toString method
+        type WithToString = {
+          toString(): string;
+        };
+        
+        // Check if object has toString method
+        const hasToString = (obj: object): obj is WithToString => 
+          'toString' in obj && typeof (obj as WithToString).toString === 'function';
+        
+        if (hasToString(children)) {
+          const stringValue = children.toString();
           // Only use toString if it doesn't return the default object representation
           if (stringValue !== '[object Object]') return stringValue;
         }
