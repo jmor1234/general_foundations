@@ -1,4 +1,5 @@
 // app/api/chat/tools/researchAgent.ts
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { tool, generateObject, generateText } from 'ai';
 import { z } from 'zod';
@@ -23,10 +24,10 @@ interface ResearchContext {
   }>;
   currentClarificationRound: number;
   searchQueries: Array<{query: string; searchType: string; reasoning: string}>;
-  searchResults: any[];
+  searchResults: SearchResult[];
   searchRounds: Array<{
     queries: Array<{query: string; searchType: string; reasoning: string}>;
-    results: any[];
+    results: SearchResult[];
     reasoning: string;
     contentSummary?: string;
   }>;
@@ -34,6 +35,32 @@ interface ResearchContext {
   additionalSearchNeeded: boolean;
   additionalSearchReasoning: string;
   recommendedSearchCount?: number;
+}
+
+// Define more specific types for search results
+interface SearchResult {
+  query: string;
+  reasoning: string;
+  searchType: string;
+  dateRange?: {
+    startPublishedDate?: string;
+    endPublishedDate?: string;
+  };
+  results: {
+    results?: ResultItem[];
+    filteredCount?: number;
+    autopromptString?: string;
+    error?: string;
+    [key: string]: any; // Allow for additional properties from Exa API
+  };
+}
+
+interface ResultItem {
+  title?: string | null;
+  url?: string;
+  highlights?: string[];
+  summary?: string;
+  [key: string]: any; // Allow for additional properties from Exa API
 }
 
 export const researchAgent = tool({
@@ -439,12 +466,10 @@ async function filterSearchResults(context: ResearchContext): Promise<ResearchCo
     console.log(`  Filtering ${searchResult.results.results.length} results from query: "${query}"`);
     
     // Variables to count kept and removed results
-    let keptCount = 0, removedCount = 0;
-    let keptExamples = [], removedExamples = [];
+    let keptCount = 0;
     
     // Prepare for parallel processing with staggered starts
     const evaluationPromises = [];
-    const evaluationResults = [];
     
     // Prepare clarification context from all rounds
     const clarificationContext = context.clarificationRounds.length > 0 
@@ -570,14 +595,11 @@ Be selective - only keep truly relevant information. Evaluate ONLY this specific
           // Log just the current search and that it's relevant
           console.log(`    "${evalResult.result.title || ''}" - Relevant`);
         } else {
-          removedCount++;
-          
           // Log just the current search and that it's not relevant
           console.log(`    "${evalResult.result.title || ''}" - Not relevant`);
         }
       }
       
-      // Remove the logging of examples
       // Log only the summary of how many results were kept for this query
       console.log(`  Query "${query}": Kept ${keptCount}/${searchResult.results.results.length} results`);
       
@@ -1206,7 +1228,7 @@ Format the response as a complete, polished research summary that directly addre
 }
 
 // Add function to extract content summary from search results
-async function extractContentSummaryFromResults(results: any[]): Promise<string> {
+async function extractContentSummaryFromResults(results: SearchResult[]): Promise<string> {
   // Skip if no results
   if (results.length === 0) return "No results found";
   
@@ -1217,7 +1239,7 @@ async function extractContentSummaryFromResults(results: any[]): Promise<string>
   // Extract highlights and summaries from results
   results.forEach(searchResult => {
     if (searchResult.results && searchResult.results.results) {
-      searchResult.results.results.forEach((result: any) => {
+      searchResult.results.results.forEach((result: ResultItem) => {
         // Add highlights
         if (result.highlights && result.highlights.length > 0) {
           allHighlights = [...allHighlights, ...result.highlights.slice(0, 3)];
@@ -1243,10 +1265,10 @@ async function extractContentSummaryFromResults(results: any[]): Promise<string>
   if (allHighlights.length <= 3 && allSummaries.length <= 2) {
     return `
 Key highlights:
-${allHighlights.map((h, i) => `- ${h}`).join('\n')}
+${allHighlights.map(h => `- ${h}`).join('\n')}
 
 Summaries:
-${allSummaries.map((s, i) => `- ${s.slice(0, 200)}...`).join('\n')}
+${allSummaries.map(s => `- ${s.slice(0, 200)}...`).join('\n')}
 `;
   }
   
@@ -1259,10 +1281,10 @@ ${allSummaries.map((s, i) => `- ${s.slice(0, 200)}...`).join('\n')}
       prompt: `Condense the following information extracted from web search results into a concise summary of key facts and insights. Focus on extracting the most important and unique information.
 
 Highlights from search results:
-${allHighlights.map((h, i) => `[${i+1}] ${h}`).join('\n\n')}
+${allHighlights.map((h, index) => `[${index+1}] ${h}`).join('\n\n')}
 
 Summaries from search results:
-${allSummaries.map((s, i) => `[${i+1}] ${s.slice(0, 300)}...`).join('\n\n')}
+${allSummaries.map((s, index) => `[${index+1}] ${s.slice(0, 300)}...`).join('\n\n')}
 
 Provide a bullet-point summary of the key facts and insights from this information. Avoid repetition and focus on the most substantive information. Limit to 6-8 bullet points.`,
     });
@@ -1274,10 +1296,10 @@ Provide a bullet-point summary of the key facts and insights from this informati
     // Fallback to simpler format if condensing fails
     return `
 Key highlights (sample):
-${allHighlights.slice(0, 4).map((h, i) => `- ${h}`).join('\n')}
+${allHighlights.slice(0, 4).map(h => `- ${h}`).join('\n')}
 
 Summaries (sample):
-${allSummaries.slice(0, 2).map((s, i) => `- ${s.slice(0, 200)}...`).join('\n')}
+${allSummaries.slice(0, 2).map(s => `- ${s.slice(0, 200)}...`).join('\n')}
 `;
   }
 } 
