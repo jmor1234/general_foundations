@@ -1,6 +1,6 @@
 // app/api/chat/route.ts
 import { smoothStream, streamText } from 'ai';
-import { contextualWebSearch } from './tools/contextualWebSearch';
+import { researchAgent } from './tools/researchAgent';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
 
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
       console.log('------------------------');
     },
     tools: {
-      contextualWebSearch
+      researchAgent
     }
   });
 
