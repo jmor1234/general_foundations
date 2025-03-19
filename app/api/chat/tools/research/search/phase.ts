@@ -138,8 +138,8 @@ export async function generateAndExecuteSearches(
     for (let i = 0; i < generatedQueries.queries.length; i++) {
       const queryObj = generatedQueries.queries[i];
       
-      // Stagger the start of each search by 1 second
-      const staggerDelay = i * 1000;
+      // Stagger the start of each search by 0.5 seconds
+      const staggerDelay = i * 500;
       
       const searchPromise = (async () => {
         // Wait for the stagger delay before starting this search
