@@ -1,4 +1,4 @@
-// app/api/chat/tools/types/researchTypes.ts
+// app/api/chat/tools/research/shared/types.ts
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 /**

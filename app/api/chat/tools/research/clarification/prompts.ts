@@ -1,5 +1,4 @@
-// app/api/chat/tools/prompts/clarification.ts
-import { formatCurrentDateTime } from '../utils/dateUtils';
+import { formatCurrentDateTime } from '../shared/utils';
 
 /**
  * Determines if clarification questions are needed for the user's initial query

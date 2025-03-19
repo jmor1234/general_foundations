@@ -1,9 +1,8 @@
-// app/api/chat/tools/phases/clarificationPhase.ts
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { z } from 'zod';
-import { ResearchContext } from '../types/researchTypes';
-import { initialClarificationPrompt, furtherClarificationPrompt } from '../prompts/clarification';
+import { ResearchContext } from '../shared/types';
+import { initialClarificationPrompt, furtherClarificationPrompt } from './prompts';
 
 /**
  * Determines if the user's initial query needs clarification before searching

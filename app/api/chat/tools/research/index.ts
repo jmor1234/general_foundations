@@ -1,26 +1,26 @@
-// app/api/chat/tools/researchAgent.ts
 import { tool } from 'ai';
 import { z } from 'zod';
-import { formatCurrentDateTime } from './utils/dateUtils';
-
-// Import types
-import { 
-  ResearchContext, 
-  ResearchAgentResult
-} from './types/researchTypes';
+import { formatCurrentDateTime } from './shared/utils';
+import { ResearchContext, ResearchAgentResult } from './shared/types';
 
 // Import phase modules
 import { 
   assessClarificationNeeded, 
   processClarificationResponses 
-} from './phases/clarificationPhase';
+} from './clarification/phase';
 import { 
   processSearchRound 
-} from './phases/searchPhase';
+} from './search/phase';
 import { 
   createFinalResearchResult 
-} from './phases/summaryPhase';
+} from './summary/phase';
 
+/**
+ * Research Agent Tool
+ * 
+ * A comprehensive research tool that handles the full research workflow
+ * including clarification questions, web searches, and evaluation.
+ */
 export const researchAgent = tool({
   description: `A comprehensive research tool that handles the full research workflow including clarification questions, web searches, and evaluation. Can execute multiple targeted web searches based on context. Current date is ${formatCurrentDateTime()}`,
   

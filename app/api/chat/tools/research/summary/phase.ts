@@ -1,12 +1,11 @@
-// app/api/chat/tools/phases/summaryPhase.ts
 import { generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { anthropic } from '@ai-sdk/anthropic';
-import { ResearchContext, FinalResearchResult } from '../types/researchTypes';
+import { ResearchContext, FinalResearchResult } from '../shared/types';
 import { 
   knowledgeOutlinePrompt,
   finalResearchSummaryPrompt
-} from '../prompts/summary';
+} from './prompts';
 
 /**
  * Generates a comprehensive research summary from all collected information

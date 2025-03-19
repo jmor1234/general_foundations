@@ -1,21 +1,25 @@
-// app/api/chat/tools/phases/searchPhase.ts
+// app/api/chat/tools/research/search/phase.ts
 import { generateObject, generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
-import Exa from 'exa-js';
-import { ResearchContext } from '../types/researchTypes';
-import { filterSearchResults } from '../evaluators/resultFilter';
-import { evaluateSearchResults, reassessSearchNeeds, createMissingInformationSummary, determineAdditionalSearchCount } from '../evaluators/resultEvaluator';
-import { cumulativeKnowledgePrompt } from '../prompts/summary';
-import {
+import { ResearchContext } from '../shared/types';
+import { delay } from '../shared/utils';
+import { performSearch, SearchConfig } from './service';
+import { 
   searchDepthPrompt,
-  initialSearchQueryPrompt,
-  followupSearchQueryPrompt
-} from '../prompts/search';
-
-// Create Exa client
-const exa = new Exa(process.env.EXA_API_KEY);
+  initialSearchQueryPrompt, 
+  followupSearchQueryPrompt 
+} from './prompts';
+import { 
+  filterSearchResults, 
+  evaluateSearchResults, 
+  reassessSearchNeeds,
+  createMissingInformationSummary,
+  determineAdditionalSearchCount,
+  extractContentSummaryFromResults,
+  cumulativeKnowledgePrompt
+} from './evaluators';
 
 /**
  * Determines the optimal search depth based on question complexity
@@ -128,7 +132,6 @@ export async function generateAndExecuteSearches(
     });
 
     // Execute searches in parallel with a small staggered delay
-    const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
     const searchPromises = [];
     
     // Launch searches with a small delay between each to avoid rate limits
@@ -142,15 +145,15 @@ export async function generateAndExecuteSearches(
         // Wait for the stagger delay before starting this search
         await delay(staggerDelay);
         
-        const searchConfig = {
+        const searchConfig: SearchConfig = {
           numResults: 4,
           type: queryObj.searchType,
           useAutoprompt: true,
           highlights: {
             numSentences: 4,
             highlightsPerUrl: 4
-          } as const,
-          summary: true as const,
+          },
+          summary: true,
           ...(queryObj.dateRange?.startPublishedDate && {
             startPublishedDate: queryObj.dateRange.startPublishedDate
           }),
@@ -161,10 +164,11 @@ export async function generateAndExecuteSearches(
 
         try {
           console.log(`Starting search ${i+1}: "${queryObj.query}"`);
-          const result = await exa.searchAndContents(queryObj.query, searchConfig);
+          // Use the search service instead of direct Exa API call
+          const result = await performSearch(queryObj.query, searchConfig);
           
           // Log autoprompt if available
-          if (result.autopromptString) {
+          if (result && 'autopromptString' in result && result.autopromptString) {
             console.log(`  🔍 Autoprompt for "${queryObj.query}":`);
             console.log(`     ${result.autopromptString}`);
           }
@@ -254,10 +258,15 @@ export async function processSearchRound(
       const roundResults = context.searchResults.slice(startIndex);
       
       if (roundQueries.length > 0) {
+        // Extract content summary from the results
+        const contentSummary = await extractContentSummaryFromResults(roundResults);
+        
+        // Create a search round record
         context.searchRounds.push({
           queries: roundQueries,
           results: roundResults,
-          reasoning: "Initial search round" // Will be updated after evaluation
+          reasoning: "Initial search round", // Will be updated after evaluation
+          contentSummary
         });
         
         console.log(`\n📝 Stored search round ${context.currentSearchRound}:`);

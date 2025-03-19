@@ -1,12 +1,14 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 import { generateObject, generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
-import { ResearchContext } from '../types/researchTypes';
-import { searchResultEvaluationPrompt, searchReassessmentPrompt } from '../prompts/evaluation';
-import { cumulativeKnowledgePrompt, missingInformationPrompt } from '../prompts/summary';
+import { ResearchContext, ResultItem } from '../../shared/types';
+import { 
+  searchResultEvaluationPrompt, 
+  searchReassessmentPrompt, 
+  missingInformationPrompt,
+  cumulativeKnowledgePrompt
+} from './prompts';
 
 /**
  * Evaluates search results to determine if additional searches are needed
@@ -27,7 +29,7 @@ export async function evaluateSearchResults(context: ResearchContext): Promise<R
     summary += `\n- Found ${resultCount} results`;
     
     // Add some example titles
-    const titles = searchResult.results.results.slice(0, 3).map((r: any) => r.title).filter(Boolean);
+    const titles = searchResult.results.results.slice(0, 3).map((r: ResultItem) => r.title).filter(Boolean);
     if (titles.length > 0) {
       summary += `\n- Example results: ${titles.join(', ')}`;
     }
@@ -35,7 +37,7 @@ export async function evaluateSearchResults(context: ResearchContext): Promise<R
     // Add some example highlights
     const highlights = searchResult.results.results
       .slice(0, 2)
-      .flatMap((r: any) => r.highlights?.slice(0, 1) || [])
+      .flatMap((r: ResultItem) => r.highlights?.slice(0, 1) || [])
       .filter(Boolean);
       
     if (highlights.length > 0) {

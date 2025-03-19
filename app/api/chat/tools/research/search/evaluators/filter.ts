@@ -1,25 +1,21 @@
-// app/api/chat/tools/evaluators/resultFilter.ts
+// app/api/chat/tools/research/search/evaluators/filter.ts
 import { generateObject, generateText } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { openai } from '@ai-sdk/openai';
 import { z } from 'zod';
-import { ResearchContext, SearchResult, ResultItem } from '../types/researchTypes';
-import { contentSummaryPrompt } from '../prompts/summary';
-import { relevanceEvaluationPrompt } from '../prompts/evaluation';
+import { ResearchContext, SearchResult, ResultItem } from '../../shared/types';
+import { executeWithStaggeredDelays } from '../../shared/utils';
+import { relevanceEvaluationPrompt, contentSummaryPrompt } from './prompts';
 
 /**
  * Filters search results for relevance using LLM evaluation
  * Evaluates each result individually to determine if it directly addresses the user's query
- * Uses staggered parallel processing to manage API rate limits
  */
 export async function filterSearchResults(context: ResearchContext): Promise<ResearchContext> {
   if (context.searchResults.length === 0) return context;
   
   console.log('🔍 Filtering search results for relevance...');
   const filteredResults = [];
-  
-  // Helper function for delayed execution
-  const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
   
   // Process each search query's results
   for (let i = 0; i < context.searchResults.length; i++) {
@@ -35,7 +31,6 @@ export async function filterSearchResults(context: ResearchContext): Promise<Res
     console.log(`  Filtering ${searchResult.results.results.length} results from query: "${query}"`);
     
     let keptCount = 0;
-    const evaluationPromises = [];
     
     // Prepare context for relevance evaluation
     const clarificationContext = context.clarificationRounds.length > 0 
@@ -56,67 +51,61 @@ ${context.searchRounds.map((round, idx) =>
 ).join('\n\n')}`
       : '';
     
-    // Evaluate each result with staggered starts to manage API rate limits
-    for (let j = 0; j < searchResult.results.results.length; j++) {
-      const result = searchResult.results.results[j];
-      const resultIndex = j;
-      const staggerDelay = j * 100;
-      
-      const evaluationPromise = (async () => {
-        await delay(staggerDelay);
+    // Use staggered execution to evaluate each result
+    const processFn = async (result: ResultItem, resultIndex: number) => {
+      try {
+        // Extract content for evaluation
+        const title = result.title || '';
+        const highlights = result.highlights?.join('\n') || '';
+        const summary = result.summary || '';
+        const url = result.url || '';
         
-        try {
-          // Extract content for evaluation
-          const title = result.title || '';
-          const highlights = result.highlights?.join('\n') || '';
-          const summary = result.summary || '';
-          const url = result.url || '';
-          
-          // Evaluate relevance with smaller, faster model
-          const { object: relevanceDecision } = await generateObject({
-            model: anthropic("claude-3-5-haiku-latest"),
-            schema: z.object({
-              isRelevant: z.boolean(),
-              rationale: z.string().describe("Briefly explain why this result is relevant or not")
-            }),
-            prompt: relevanceEvaluationPrompt(
-              context,
-              query,
-              title,
-              url,
-              highlights,
-              summary,
-              clarificationContext,
-              previousSearchContext
-            )
-          });
-          
-          return {
-            result,
-            isRelevant: relevanceDecision.isRelevant,
-            rationale: relevanceDecision.rationale,
-            resultIndex,
-            error: null
-          };
-        } catch (error) {
-          console.error(`    ⚠️ Error filtering result "${result.title || 'unknown'}":`, error);
-          // Fail open on error (keep the result)
-          return {
-            result,
-            isRelevant: true,
-            rationale: "Error during evaluation",
-            resultIndex,
-            error
-          };
-        }
-      })();
-      
-      evaluationPromises.push(evaluationPromise);
-    }
+        // Evaluate relevance with smaller, faster model
+        const { object: relevanceDecision } = await generateObject({
+          model: anthropic("claude-3-5-haiku-latest"),
+          schema: z.object({
+            isRelevant: z.boolean(),
+            rationale: z.string().describe("Briefly explain why this result is relevant or not")
+          }),
+          prompt: relevanceEvaluationPrompt(
+            context,
+            query,
+            title,
+            url,
+            highlights,
+            summary,
+            clarificationContext,
+            previousSearchContext
+          )
+        });
+        
+        return {
+          result,
+          isRelevant: relevanceDecision.isRelevant,
+          rationale: relevanceDecision.rationale,
+          resultIndex,
+          error: null
+        };
+      } catch (error) {
+        console.error(`    ⚠️ Error filtering result "${result.title || 'unknown'}":`, error);
+        // Fail open on error (keep the result)
+        return {
+          result,
+          isRelevant: true,
+          rationale: "Error during evaluation",
+          resultIndex,
+          error
+        };
+      }
+    };
     
-    // Wait for all evaluations to complete
+    // Evaluate all results with staggered execution
     try {
-      const results = await Promise.all(evaluationPromises);
+      const results = await executeWithStaggeredDelays(
+        searchResult.results.results, 
+        processFn,
+        100
+      );
       
       // Preserve original result order
       results.sort((a, b) => a.resultIndex - b.resultIndex);

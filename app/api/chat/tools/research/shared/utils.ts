@@ -1,5 +1,6 @@
-// app/api/chat/tools/utils/dateUtils.ts
-
+/**
+ * Date formatting utilities
+ */
 export const formatCurrentDateTime = () => {
   const now = new Date();
   
@@ -28,4 +29,29 @@ function getTimeZoneAbbreviation(timeZone: string): string {
     // Fallback if there's an error getting the abbreviation
     return timeZone.split('/').pop() || '';
   }
+}
+
+/**
+ * Promise utilities
+ */
+export const delay = (ms: number): Promise<void> => 
+  new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * Execute an array of items with staggered delays between each execution
+ * Useful for API rate limiting
+ */
+export async function executeWithStaggeredDelays<T, R>(
+  items: T[], 
+  processFn: (item: T, index: number) => Promise<R>, 
+  delayMs = 100
+): Promise<R[]> {
+  const promises = items.map((item, index) => {
+    return (async () => {
+      await delay(index * delayMs);
+      return processFn(item, index);
+    })();
+  });
+  
+  return Promise.all(promises);
 } 

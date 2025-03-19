@@ -1,6 +1,5 @@
-// app/api/chat/tools/prompts/search.ts
-import { ResearchContext } from '../types/researchTypes';
-import { formatCurrentDateTime } from '../utils/dateUtils';
+import { ResearchContext } from '../shared/types';
+import { formatCurrentDateTime } from '../shared/utils';
 
 /**
  * Determines appropriate number of initial web searches based on query complexity
