@@ -116,13 +116,13 @@ export const researchAgent = tool({
             if (context.clarificationNeeded) {
               trackProgress(context, "Clarification needed, returning questions to user");
               log(LogLevel.INFO, "Clarification needed, returning questions", {
-                questions: context.clarificationQuestions,
+                questions: context.clarificationQuestions || [],
                 round: context.currentClarificationRound
               });
               
               return {
                 status: 'needs_clarification',
-                questions: context.clarificationQuestions,
+                questions: context.clarificationQuestions || [],
                 clarificationRound: context.currentClarificationRound,
                 totalRounds: context.clarificationRounds.length,
                 researchState: JSON.stringify(context)
@@ -135,13 +135,13 @@ export const researchAgent = tool({
           } else {
             trackProgress(context, "Returning clarification questions to user");
             log(LogLevel.INFO, "Returning clarification questions", {
-              questions: context.clarificationQuestions,
+              questions: context.clarificationQuestions || [],
               round: context.currentClarificationRound
             });
             
             return {
               status: 'needs_clarification',
-              questions: context.clarificationQuestions,
+              questions: context.clarificationQuestions || [],
               clarificationRound: context.currentClarificationRound,
               totalRounds: context.clarificationRounds.length,
               researchState: JSON.stringify(context)
@@ -158,13 +158,13 @@ export const researchAgent = tool({
           if (context.clarificationNeeded) {
             trackProgress(context, "Clarification needed, returning questions to user");
             log(LogLevel.INFO, "Clarification needed, returning questions", {
-              questions: context.clarificationQuestions,
+              questions: context.clarificationQuestions || [],
               round: context.currentClarificationRound
             });
             
             return {
               status: 'needs_clarification',
-              questions: context.clarificationQuestions,
+              questions: context.clarificationQuestions || [],
               clarificationRound: context.currentClarificationRound,
               totalRounds: context.clarificationRounds.length,
               researchState: JSON.stringify(context)
@@ -177,13 +177,13 @@ export const researchAgent = tool({
         } else {
           trackProgress(context, "Returning clarification questions to user");
           log(LogLevel.INFO, "Returning clarification questions", {
-            questions: context.clarificationQuestions,
+            questions: context.clarificationQuestions || [],
             round: context.currentClarificationRound
           });
           
           return {
             status: 'needs_clarification',
-            questions: context.clarificationQuestions,
+            questions: context.clarificationQuestions || [],
             clarificationRound: context.currentClarificationRound,
             totalRounds: context.clarificationRounds.length,
             researchState: JSON.stringify(context)

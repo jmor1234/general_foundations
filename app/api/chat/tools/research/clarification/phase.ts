@@ -16,7 +16,7 @@ export async function assessClarificationNeeded(context: ResearchContext): Promi
     schema: z.object({
       clarificationNeeded: z.boolean(),
       reasoning: z.string(),
-      questions: z.array(z.string()).max(3).optional(),
+      questions: z.union([z.array(z.string()).max(3), z.null()]).optional(),
     }),
     prompt: initialClarificationPrompt(context.conversationContext, context.currentIntent),
   });
@@ -54,7 +54,7 @@ export async function assessFurtherClarificationNeeded(context: ResearchContext)
     schema: z.object({
       clarificationNeeded: z.boolean(),
       reasoning: z.string(),
-      questions: z.array(z.string()).max(3).optional(),
+      questions: z.union([z.array(z.string()).max(3), z.null()]).optional(),
     }),
     prompt: furtherClarificationPrompt(
       context.conversationContext, 
@@ -91,7 +91,7 @@ export async function processClarificationResponses(
   context.clarificationResponses = clarificationResponses;
   
   // Record this round in history
-  if (context.clarificationQuestions.length > 0) {
+  if (context.clarificationQuestions && context.clarificationQuestions.length > 0) {
     context.clarificationRounds.push({
       questions: [...context.clarificationQuestions],
       responses: [...clarificationResponses]

@@ -9,7 +9,7 @@ export interface ResearchContext {
   currentIntent: string;        // The user's current question or intent
   phase: 'clarification' | 'search' | 'complete'; // Current phase of research
   clarificationNeeded: boolean;
-  clarificationQuestions: string[];
+  clarificationQuestions: string[] | null;
   clarificationResponses: string[];
   clarificationRounds: Array<{
     questions: string[];
@@ -66,7 +66,7 @@ export interface ResultItem {
  */
 export interface ClarificationResult {
   status: 'needs_clarification';
-  questions: string[];
+  questions: string[] | null;
   clarificationRound: number;
   totalRounds: number;
   researchState: string; // Serialized state to restore context
