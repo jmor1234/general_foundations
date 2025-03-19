@@ -101,9 +101,53 @@ export const researchAgent = tool({
           context = await timed("Process clarification responses", 
             () => processClarificationResponses(context, clarificationResponses)
           );
-        }
-
-        if (!context.clarificationNeeded) {
+          
+          // Skip remaining clarification logic if phase has changed
+          if (context.phase !== 'clarification') {
+            log(LogLevel.INFO, "Phase changed to search during response processing, skipping clarification assessment");
+          } else if (!context.clarificationNeeded) {
+            logSubPhase("Assessing Clarification Need");
+            trackProgress(context, "Determining if clarification is needed");
+            
+            context = await timed("Assess clarification need", 
+              () => assessClarificationNeeded(context)
+            );
+            
+            if (context.clarificationNeeded) {
+              trackProgress(context, "Clarification needed, returning questions to user");
+              log(LogLevel.INFO, "Clarification needed, returning questions", {
+                questions: context.clarificationQuestions,
+                round: context.currentClarificationRound
+              });
+              
+              return {
+                status: 'needs_clarification',
+                questions: context.clarificationQuestions,
+                clarificationRound: context.currentClarificationRound,
+                totalRounds: context.clarificationRounds.length,
+                researchState: JSON.stringify(context)
+              };
+            }
+            
+            context.phase = 'search';
+            logPhaseHeader("Search");
+            trackProgress(context, "No clarification needed, proceeding to search");
+          } else {
+            trackProgress(context, "Returning clarification questions to user");
+            log(LogLevel.INFO, "Returning clarification questions", {
+              questions: context.clarificationQuestions,
+              round: context.currentClarificationRound
+            });
+            
+            return {
+              status: 'needs_clarification',
+              questions: context.clarificationQuestions,
+              clarificationRound: context.currentClarificationRound,
+              totalRounds: context.clarificationRounds.length,
+              researchState: JSON.stringify(context)
+            };
+          }
+        } else if (!context.clarificationNeeded) {
           logSubPhase("Assessing Clarification Need");
           trackProgress(context, "Determining if clarification is needed");
           
