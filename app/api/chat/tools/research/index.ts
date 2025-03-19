@@ -193,9 +193,8 @@ export const researchAgent = tool({
       
       // PHASE 2: Search - conduct web searches and evaluate results
       if (context.phase === 'search') {
-        if (!context.phase.startsWith('search')) {
-          logPhaseHeader("Search");
-        }
+        // Always log the search header for consistency
+        logPhaseHeader("Search");
         
         // Determine if this is an initial or follow-up search round
         const isInitialRound = context.searchQueries.length === 0;
