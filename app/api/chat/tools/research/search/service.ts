@@ -1,3 +1,5 @@
+// app/api/chat/tools/research/search/service.ts
+
 import Exa from 'exa-js';
 
 // Create Exa client

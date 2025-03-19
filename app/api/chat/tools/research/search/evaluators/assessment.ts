@@ -1,3 +1,5 @@
+// app/api/chat/tools/research/search/evaluators/assessment.ts
+
 import { generateObject, generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { anthropic } from '@ai-sdk/anthropic';

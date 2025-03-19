@@ -1,3 +1,5 @@
+// app/api/chat/tools/research/index.ts
+
 import { tool } from 'ai';
 import { z } from 'zod';
 import { formatCurrentDateTime } from './shared/utils';

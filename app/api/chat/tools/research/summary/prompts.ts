@@ -1,3 +1,5 @@
+// app/api/chat/tools/research/summary/prompts.ts
+
 import { ResearchContext } from '../shared/types';
 
 /**
