@@ -5,6 +5,14 @@ import { openai } from '@ai-sdk/openai';
 import { z } from 'zod';
 import { ResearchContext, SearchResult, ResultItem } from '../../shared/types';
 import { executeWithStaggeredDelays } from '../../shared/utils';
+import { 
+  log,
+  LogLevel,
+  logSubPhase,
+  logError,
+  timed,
+  logSearchResults
+} from '../../shared/logging';
 import { relevanceEvaluationPrompt, contentSummaryPrompt } from './prompts';
 
 /**
@@ -14,7 +22,9 @@ import { relevanceEvaluationPrompt, contentSummaryPrompt } from './prompts';
 export async function filterSearchResults(context: ResearchContext): Promise<ResearchContext> {
   if (context.searchResults.length === 0) return context;
   
-  console.log('🔍 Filtering search results for relevance...');
+  logSubPhase("Filtering Search Results");
+  log(LogLevel.INFO, `Filtering ${context.searchResults.length} sets of search results`);
+  
   const filteredResults = [];
   
   // Process each search query's results
@@ -24,11 +34,12 @@ export async function filterSearchResults(context: ResearchContext): Promise<Res
     
     // Skip empty result sets
     if (!searchResult.results || !searchResult.results.results || searchResult.results.results.length === 0) {
+      log(LogLevel.WARN, `No results to filter for query: "${query}"`);
       filteredResults.push(searchResult);
       continue;
     }
     
-    console.log(`  Filtering ${searchResult.results.results.length} results from query: "${query}"`);
+    log(LogLevel.INFO, `Filtering ${searchResult.results.results.length} results from query: "${query}"`);
     
     let keptCount = 0;
     
@@ -112,18 +123,25 @@ ${context.searchRounds.map((round, idx) =>
       
       // Collect only relevant results
       const filteredSearchResults = [];
+      const relevantEvaluations = [];
       
       for (const evalResult of results) {
         if (evalResult.isRelevant) {
           filteredSearchResults.push(evalResult.result);
+          relevantEvaluations.push(evalResult);
           keptCount++;
-          console.log(`    "${evalResult.result.title || ''}" - Relevant`);
-        } else {
-          console.log(`    "${evalResult.result.title || ''}" - Not relevant`);
         }
       }
       
-      console.log(`  Query "${query}": Kept ${keptCount}/${searchResult.results.results.length} results`);
+      // Log search results in a structured format
+      logSearchResults(query, 
+        filteredSearchResults.map(r => ({
+          title: r.title || '[No title]',
+          url: r.url,
+          highlights: r.highlights || []
+        })), 
+        searchResult.results.results.length
+      );
       
       // Update the search result with filtered items
       filteredResults.push({
@@ -135,7 +153,8 @@ ${context.searchRounds.map((round, idx) =>
         }
       });
     } catch (error) {
-      console.error(`Error processing evaluations for query "${query}":`, error);
+      logError(`Filter Processing for "${query}"`, error as Error);
+      log(LogLevel.WARN, `Error processing evaluations, keeping all results as fallback`);
       // Keep all results on error (fail open)
       filteredResults.push(searchResult);
     }

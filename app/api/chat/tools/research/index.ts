@@ -4,6 +4,15 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import { formatCurrentDateTime } from './shared/utils';
 import { ResearchContext, ResearchAgentResult } from './shared/types';
+import { 
+  log, 
+  LogLevel, 
+  logPhaseHeader, 
+  logSubPhase, 
+  logError,
+  timed,
+  trackProgress 
+} from './shared/logging';
 
 // Import phase modules
 import { 
@@ -41,12 +50,25 @@ export const researchAgent = tool({
   
   execute: async ({ conversationContext, currentIntent, clarificationResponses = [], previousResearchState }): Promise<ResearchAgentResult> => {
     try {
+      log(LogLevel.INFO, "Research agent execution started", { 
+        conversationContext, 
+        currentIntent,
+        hasClarificationResponses: clarificationResponses.length > 0,
+        hasPreviousState: !!previousResearchState
+      });
+      
       // Initialize or restore research context
       let context: ResearchContext;
       
       if (previousResearchState) {
         try {
           context = JSON.parse(previousResearchState);
+          
+          log(LogLevel.INFO, "Restored previous research state", { 
+            phase: context.phase,
+            clarificationRounds: context.clarificationRounds?.length || 0,
+            searchRounds: context.searchRounds?.length || 0
+          });
           
           // Handle backward compatibility 
           if (!context.clarificationRounds) {
@@ -59,23 +81,62 @@ export const researchAgent = tool({
             context.currentSearchRound = 1;
           }
         } catch (error) {
-          console.error("Error parsing previousResearchState:", error);
+          logError("State Restoration", error as Error);
+          log(LogLevel.WARN, "Failed to parse previous state, initializing new context");
           context = initializeNewContext(conversationContext, currentIntent);
         }
       } else {
         context = initializeNewContext(conversationContext, currentIntent);
+        log(LogLevel.INFO, "Initialized new research context");
       }
       
       // PHASE 1: Clarification - determine if we need more information from the user
-      if (clarificationResponses.length > 0) {
-        context = await processClarificationResponses(context, clarificationResponses);
-      }
-
-      if (context.phase === 'clarification' && !context.clarificationNeeded) {
-        console.log(`\n📍 Research Phase Change: ${context.phase.toUpperCase()}`);
-        context = await assessClarificationNeeded(context);
+      if (context.phase === 'clarification') {
+        logPhaseHeader("Clarification");
         
-        if (context.clarificationNeeded) {
+        if (clarificationResponses.length > 0) {
+          logSubPhase("Processing Clarification Responses");
+          trackProgress(context, "Processing user responses to clarification questions");
+          
+          context = await timed("Process clarification responses", 
+            () => processClarificationResponses(context, clarificationResponses)
+          );
+        }
+
+        if (!context.clarificationNeeded) {
+          logSubPhase("Assessing Clarification Need");
+          trackProgress(context, "Determining if clarification is needed");
+          
+          context = await timed("Assess clarification need", 
+            () => assessClarificationNeeded(context)
+          );
+          
+          if (context.clarificationNeeded) {
+            trackProgress(context, "Clarification needed, returning questions to user");
+            log(LogLevel.INFO, "Clarification needed, returning questions", {
+              questions: context.clarificationQuestions,
+              round: context.currentClarificationRound
+            });
+            
+            return {
+              status: 'needs_clarification',
+              questions: context.clarificationQuestions,
+              clarificationRound: context.currentClarificationRound,
+              totalRounds: context.clarificationRounds.length,
+              researchState: JSON.stringify(context)
+            };
+          }
+          
+          context.phase = 'search';
+          logPhaseHeader("Search");
+          trackProgress(context, "No clarification needed, proceeding to search");
+        } else {
+          trackProgress(context, "Returning clarification questions to user");
+          log(LogLevel.INFO, "Returning clarification questions", {
+            questions: context.clarificationQuestions,
+            round: context.currentClarificationRound
+          });
+          
           return {
             status: 'needs_clarification',
             questions: context.clarificationQuestions,
@@ -84,51 +145,66 @@ export const researchAgent = tool({
             researchState: JSON.stringify(context)
           };
         }
-        
-        context.phase = 'search';
-        console.log(`\n📍 Research Phase Change: ${context.phase.toUpperCase()} (no clarification needed)`);
-      } else if (context.phase === 'clarification' && context.clarificationNeeded) {
-        return {
-          status: 'needs_clarification',
-          questions: context.clarificationQuestions,
-          clarificationRound: context.currentClarificationRound,
-          totalRounds: context.clarificationRounds.length,
-          researchState: JSON.stringify(context)
-        };
       }
       
       // PHASE 2: Search - conduct web searches and evaluate results
       if (context.phase === 'search') {
+        if (!context.phase.startsWith('search')) {
+          logPhaseHeader("Search");
+        }
+        
         // Determine if this is an initial or follow-up search round
         const isInitialRound = context.searchQueries.length === 0;
-        context = await processSearchRound(context, isInitialRound);
+        
+        logSubPhase(`Search Round ${context.currentSearchRound}`);
+        trackProgress(context, `Starting ${isInitialRound ? 'initial' : 'follow-up'} search round ${context.currentSearchRound}`);
+        
+        context = await timed(`Process search round ${context.currentSearchRound}`, 
+          () => processSearchRound(context, isInitialRound)
+        );
         
         // Continue with additional search rounds if needed
         let iterativeSearchComplete = !context.additionalSearchNeeded;
         
         while (!iterativeSearchComplete) {
-          console.log(`\n🔄 Starting search round ${context.currentSearchRound}...`);
+          logSubPhase(`Additional Search Round ${context.currentSearchRound}`);
+          trackProgress(context, `Starting additional search round ${context.currentSearchRound}`);
           
           iterativeSearchComplete = !context.additionalSearchNeeded;
           
           // Limit to reasonable number of search rounds
           if (context.currentSearchRound >= 5) {
-            console.log(`\n⚠️ Reached maximum search rounds (5). Concluding search.`);
+            log(LogLevel.WARN, "Reached maximum search rounds (5), concluding search");
             iterativeSearchComplete = true;
             context.additionalSearchNeeded = false;
           }
           
           if (!iterativeSearchComplete) {
-            context = await processSearchRound(context, false);
+            context = await timed(`Process additional search round ${context.currentSearchRound}`, 
+              () => processSearchRound(context, false)
+            );
           }
         }
       }
       
       // PHASE 3: Complete - generate final research summary and results
-      return await createFinalResearchResult(context);
+      logPhaseHeader("Summary");
+      trackProgress(context, "Creating final research summary");
+      
+      const result = await timed("Generate final research result", 
+        () => createFinalResearchResult(context)
+      );
+      
+      log(LogLevel.INFO, "Research completed successfully", {
+        searchRounds: result.searchRounds.length,
+        totalResults: result.searchResults.length
+      });
+      
+      return result;
       
     } catch (error) {
-      console.error("Unexpected error in researchAgent:", error);
+      logError("Research Agent Execution", error as Error);
+      
       return {
         status: 'error',
         error: error instanceof Error ? error.message : 'Unknown error occurred',

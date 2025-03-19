@@ -35,7 +35,8 @@ research/
   │
   └── shared/                   # Shared components
       ├── types.ts              # Type definitions
-      └── utils.ts              # Utility functions
+      ├── utils.ts              # Utility functions
+      └── logging.ts            # Structured logging system
 ```
 
 ## Process Flow
@@ -91,6 +92,19 @@ The `ResearchContext` object serves as the central state container that:
 - **Shared Types**: Common type definitions used across the system
 - **Utility Functions**: Helpers for date formatting, promise management, etc.
 - **Staggered Execution**: Utilities for managing API rate limits
+- **Structured Logging**: Comprehensive logging system with levels, timing metrics, and visualization helpers
+
+## Logging System
+
+The research agent includes a robust logging system that provides:
+
+- **Log Levels**: (DEBUG, INFO, WARN, ERROR) for controlling verbosity
+- **Visual Structure**: Clear phase headers and sub-phase indicators for improved readability
+- **Timing Information**: Performance metrics for key operations
+- **Knowledge State Visualization**: Clear display of what's known and what's missing
+- **Search Strategy Logging**: Visualization of query generation and reasoning
+- **Error Context**: Detailed error logs with context for debugging
+- **Progress Tracking**: Status updates throughout the research process
 
 ## Error Handling
 
@@ -99,8 +113,9 @@ The system implements robust error handling at multiple levels:
 - **Graceful Degradation**: When major components fail, the system falls back to simpler alternatives
 - **Error Isolation**: Failures in one component won't crash the entire system
 - **Safe Defaults**: If evaluations fail, the system "fails open" to avoid losing information
-- **Comprehensive Logging**: All errors are logged with context for debugging
+- **Comprehensive Logging**: All errors are logged with context and stack traces for debugging
 - **Maximum Search Limit**: Prevents infinite loops in the search phase
+- **Timed Operations**: Tracks operation duration and reports failures with timing information
 
 ## Basic Usage
 

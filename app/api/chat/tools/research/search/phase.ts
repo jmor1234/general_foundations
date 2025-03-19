@@ -5,6 +5,16 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
 import { ResearchContext } from '../shared/types';
 import { delay } from '../shared/utils';
+import { 
+  log, 
+  LogLevel, 
+  logSubPhase, 
+  logError, 
+  timed, 
+  logSearchStrategy,
+  logSearchResults,
+  logKnowledgeState
+} from '../shared/logging';
 import { performSearch, SearchConfig } from './service';
 import { 
   searchDepthPrompt,
@@ -25,24 +35,36 @@ import {
  * Determines the optimal search depth based on question complexity
  */
 export async function determineSearchDepth(context: ResearchContext): Promise<{searchCount: number}> {
-  // Use LLM to determine initial search count based on complexity
-  const { object: depthDecision } = await generateObject({
-    model: openai("gpt-4o"),
-    schema: z.object({
-      searchCount: z.number().min(2).max(4),
-      reasoning: z.string(),
-    }),
-    prompt: searchDepthPrompt(
-      context.conversationContext, 
-      context.currentIntent, 
-      context.clarificationResponses
-    ),
-  });
-  
-  console.log(`📊 Search depth determined: ${depthDecision.searchCount} searches`);
-  console.log(`   Reasoning: ${depthDecision.reasoning}`);
-  
-  return { searchCount: depthDecision.searchCount };
+  logSubPhase("Search Depth Analysis");
+
+  try {
+    // Use LLM to determine initial search count based on complexity
+    const { object: depthDecision } = await timed("Determine search depth", async () => {
+      return await generateObject({
+        model: openai("gpt-4o"),
+        schema: z.object({
+          searchCount: z.number().min(2).max(4),
+          reasoning: z.string(),
+        }),
+        prompt: searchDepthPrompt(
+          context.conversationContext, 
+          context.currentIntent, 
+          context.clarificationResponses
+        ),
+      });
+    });
+    
+    log(LogLevel.INFO, `Search depth determined: ${depthDecision.searchCount} searches`, {
+      searchCount: depthDecision.searchCount,
+      reasoning: depthDecision.reasoning
+    });
+    
+    return { searchCount: depthDecision.searchCount };
+  } catch (error) {
+    logError("Search Depth Analysis", error as Error);
+    log(LogLevel.WARN, "Failed to determine search depth, defaulting to 2 searches");
+    return { searchCount: 2 };
+  }
 }
 
 /**
@@ -122,14 +144,7 @@ export async function generateAndExecuteSearches(
         });
 
     // Log generated search queries
-    console.log("\n📋 Generated Search Queries:");
-    generatedQueries.queries.forEach((query, index) => {
-      console.log(`  [${index + 1}] "${query.query}" (${query.searchType})`);
-      console.log(`     Reasoning: ${query.reasoning}`);
-      if (query.dateRange) {
-        console.log(`     Date Range: ${query.dateRange.startPublishedDate || 'any'} to ${query.dateRange.endPublishedDate || 'present'}`);
-      }
-    });
+    logSearchStrategy(context, generatedQueries.queries, !isFollowUp);
 
     // Execute searches in parallel with a small staggered delay
     const searchPromises = [];
@@ -138,8 +153,8 @@ export async function generateAndExecuteSearches(
     for (let i = 0; i < generatedQueries.queries.length; i++) {
       const queryObj = generatedQueries.queries[i];
       
-      // Stagger the start of each search by 0.5 seconds
-      const staggerDelay = i * 500;
+      // Stagger the start of each search by 1 second
+      const staggerDelay = i * 1000;
       
       const searchPromise = (async () => {
         // Wait for the stagger delay before starting this search
@@ -163,14 +178,20 @@ export async function generateAndExecuteSearches(
         };
 
         try {
-          console.log(`Starting search ${i+1}: "${queryObj.query}"`);
+          log(LogLevel.INFO, `Starting search: "${queryObj.query}"`, {
+            searchType: queryObj.searchType,
+            dateRange: queryObj.dateRange
+          });
+          
           // Use the search service instead of direct Exa API call
           const result = await performSearch(queryObj.query, searchConfig);
           
           // Log autoprompt if available
           if (result && 'autopromptString' in result && result.autopromptString) {
-            console.log(`  🔍 Autoprompt for "${queryObj.query}":`);
-            console.log(`     ${result.autopromptString}`);
+            log(LogLevel.INFO, `Autoprompt detected`, {
+              query: queryObj.query,
+              autoprompt: result.autopromptString
+            });
           }
           
           // Return the search result
@@ -180,7 +201,7 @@ export async function generateAndExecuteSearches(
             error: null
           };
         } catch (error) {
-          console.error(`Search error for query "${queryObj.query}":`, error);
+          logError(`Search Execution for "${queryObj.query}"`, error as Error);
           
           // Return error information
           return {
@@ -235,15 +256,25 @@ export async function processSearchRound(
     if (isInitialRound) {
       // Determine initial search count based on complexity
       const { searchCount } = await determineSearchDepth(context);
-      context = await generateAndExecuteSearches(context, searchCount);
+      
+      logSubPhase("Initial Search Query Generation");
+      context = await timed("Generate and execute initial searches", 
+        () => generateAndExecuteSearches(context, searchCount)
+      );
     } else {
       // For follow-up rounds, use recommended search count
       const searchCount = await determineAdditionalSearchCount(context);
-      context = await generateAndExecuteSearches(context, searchCount, true);
+      
+      logSubPhase("Follow-up Search Query Generation");
+      context = await timed("Generate and execute follow-up searches", 
+        () => generateAndExecuteSearches(context, searchCount, true)
+      );
     }
     
     // Filter search results to only include relevant ones
-    context = await filterSearchResults(context);
+    context = await timed("Filter search results for relevance", 
+      () => filterSearchResults(context)
+    );
     
     // Store current search data in search rounds before evaluation
     if (context.searchQueries.length > 0 && context.searchResults.length > 0) {
@@ -259,28 +290,37 @@ export async function processSearchRound(
       
       if (roundQueries.length > 0) {
         // Extract content summary from the results
-        const contentSummary = await extractContentSummaryFromResults(roundResults);
+        const contentSummary = await timed("Extract content summary from results", 
+          () => extractContentSummaryFromResults(roundResults)
+        );
         
         // Create a search round record
         context.searchRounds.push({
           queries: roundQueries,
           results: roundResults,
-          reasoning: "Initial search round", // Will be updated after evaluation
+          reasoning: isInitialRound ? "Initial search round" : "Follow-up search round", 
           contentSummary
         });
         
-        console.log(`\n📝 Stored search round ${context.currentSearchRound}:`);
-        console.log(`   Queries: ${roundQueries.map(q => q.query).join(', ')}`);
+        log(LogLevel.INFO, `Stored search round ${context.currentSearchRound}`, {
+          queryCount: roundQueries.length,
+          resultCount: roundResults.length
+        });
       }
     }
     
     // Evaluate search results to determine if more searches needed
+    logSubPhase("Search Results Evaluation");
     if (context.currentSearchRound < 2) {
       // For early rounds, use regular evaluation
-      context = await evaluateSearchResults(context);
+      context = await timed("Evaluate search results", 
+        () => evaluateSearchResults(context)
+      );
     } else {
       // For later rounds, use more thorough assessment focused on diminishing returns
-      context = await reassessSearchNeeds(context);
+      context = await timed("Reassess search needs", 
+        () => reassessSearchNeeds(context)
+      );
     }
     
     // Increment search round counter for next round
@@ -288,8 +328,10 @@ export async function processSearchRound(
     
     return context;
   } catch (error) {
-    console.error("Error in processSearchRound:", error);
+    logError("Process Search Round", error as Error);
+    
     // On error, mark as not needing additional searches to avoid infinite loop
+    log(LogLevel.WARN, "Error in search round, concluding search process");
     context.additionalSearchNeeded = false;
     return context;
   }

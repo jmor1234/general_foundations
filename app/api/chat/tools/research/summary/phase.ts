@@ -5,6 +5,13 @@ import { openai } from '@ai-sdk/openai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { ResearchContext, FinalResearchResult } from '../shared/types';
 import { 
+  log,
+  LogLevel,
+  logSubPhase,
+  logError,
+  timed
+} from '../shared/logging';
+import { 
   knowledgeOutlinePrompt,
   finalResearchSummaryPrompt
 } from './prompts';
@@ -15,7 +22,8 @@ import {
  */
 export async function generateResearchSummary(context: ResearchContext): Promise<string> {
   try {
-    console.log(`\n📝 Generating final research summary...`);
+    logSubPhase("Final Research Summary Generation");
+    log(LogLevel.INFO, "Generating comprehensive research summary");
     
     // Step 1: Create knowledge representation from all search results
     let cumulativeKnowledge: string;
@@ -37,18 +45,22 @@ export async function generateResearchSummary(context: ResearchContext): Promise
         : '';
       
       // Generate structured knowledge outline
-      const { text: knowledgeRepresentation } = await generateText({
-        model: anthropic("claude-3-5-haiku-latest"),
-        prompt: knowledgeOutlinePrompt(
-          context,
-          allContentSummaries,
-          clarificationSummary
-        ),
+      const { text: knowledgeRepresentation } = await timed("Generate knowledge outline", async () => {
+        return await generateText({
+          model: anthropic("claude-3-5-haiku-latest"),
+          prompt: knowledgeOutlinePrompt(
+            context,
+            allContentSummaries,
+            clarificationSummary
+          ),
+        });
       });
       
       cumulativeKnowledge = knowledgeRepresentation;
+      log(LogLevel.INFO, "Knowledge outline generated successfully", { length: knowledgeRepresentation.length });
     } catch (error) {
-      console.error("Error creating knowledge representation for final summary:", error);
+      logError("Knowledge Outline Generation", error as Error);
+      log(LogLevel.WARN, "Using fallback knowledge representation approach");
       
       // Fallback to simple content concatenation if outline generation fails
       cumulativeKnowledge = "Content from search rounds:\n\n" + 
@@ -58,14 +70,21 @@ export async function generateResearchSummary(context: ResearchContext): Promise
     }
     
     // Step 2: Generate final research summary from knowledge outline
-    const { text: researchSummary } = await generateText({
-      model: openai("gpt-4o"),
-      prompt: finalResearchSummaryPrompt(context, cumulativeKnowledge),
+    const { text: researchSummary } = await timed("Generate final research summary", async () => {
+      return await generateText({
+        model: openai("gpt-4o"),
+        prompt: finalResearchSummaryPrompt(context, cumulativeKnowledge),
+      });
+    });
+    
+    log(LogLevel.INFO, "Research summary generated successfully", { 
+      length: researchSummary.length,
+      preview: researchSummary.substring(0, 100) + "..." 
     });
     
     return researchSummary;
   } catch (error) {
-    console.error("Error generating research summary:", error);
+    logError("Research Summary Generation", error as Error);
     return "Failed to generate research summary due to an error.";
   }
 }
@@ -76,7 +95,8 @@ export async function generateResearchSummary(context: ResearchContext): Promise
  */
 export async function createFinalResearchResult(context: ResearchContext): Promise<FinalResearchResult> {
   context.phase = 'complete';
-  console.log(`\n📍 Research Phase Change: ${context.phase.toUpperCase()}`);
+  logSubPhase("Research Completion");
+  log(LogLevel.INFO, "Research process completed, generating final result");
   
   // Generate comprehensive research summary
   const researchSummary = await generateResearchSummary(context);
@@ -97,13 +117,12 @@ export async function createFinalResearchResult(context: ResearchContext): Promi
   };
 
   // Log summary of what's being returned
-  console.log('\n📦 RETURNING TO PRIMARY MODEL:');
-  console.log('  Research summary length:', researchSummary.length);
-  console.log('  Search rounds:', finalResult.searchRounds.length);
-  console.log('  Total search results:', finalResult.searchResults.length);
-  console.log('  Clarification exchanges:', finalResult.clarificationExchange ? finalResult.clarificationExchange.rounds.length : 0);
-  console.log('  research summary:', researchSummary);
-  console.log('==========================================\n');
+  log(LogLevel.INFO, "Final research result prepared", {
+    summaryLength: researchSummary.length,
+    searchRounds: finalResult.searchRounds.length,
+    totalSearchResults: finalResult.searchResults.length,
+    clarificationExchanges: finalResult.clarificationExchange ? finalResult.clarificationExchange.rounds.length : 0
+  });
   
   return finalResult;
 } 
