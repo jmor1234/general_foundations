@@ -11,9 +11,7 @@ import {
   logSubPhase, 
   logError, 
   timed, 
-  logSearchStrategy,
-  logSearchResults,
-  logKnowledgeState
+  logSearchStrategy
 } from '../shared/logging';
 import { performSearch, SearchConfig } from './service';
 import { 

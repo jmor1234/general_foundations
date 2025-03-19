@@ -16,7 +16,7 @@ const CURRENT_LOG_LEVEL = LogLevel.INFO;
 /**
  * Structured logger with level control
  */
-export function log(level: LogLevel, message: string, data?: any) {
+export function log(level: LogLevel, message: string, data?: Record<string, unknown>) {
   if (level >= CURRENT_LOG_LEVEL) {
     const prefix = {
       [LogLevel.DEBUG]: "🔍 DEBUG",
@@ -53,7 +53,7 @@ export function logSubPhase(name: string) {
 /**
  * Logs error with detailed context
  */
-export function logError(context: string, error: Error, data?: any) {
+export function logError(context: string, error: Error, data?: Record<string, unknown>) {
   console.error(`\n❌ ERROR IN ${context.toUpperCase()}:`);
   console.error(`${'─'.repeat(60)}`);
   console.error(`Message: ${error.message}`);
@@ -103,7 +103,7 @@ export function trackProgress(context: ResearchContext, progressUpdate: string) 
 /**
  * Creates a structured JSON log entry
  */
-export function structuredLog(category: string, data: Record<string, any>) {
+export function structuredLog(category: string, data: Record<string, unknown>) {
   const log = {
     timestamp: new Date().toISOString(),
     category,
@@ -155,7 +155,15 @@ export function logSearchStrategy(context: ResearchContext, queries: Array<{ que
 /**
  * Logs search results in a structured format
  */
-export function logSearchResults(query: string, relevantResults: any[], totalResults: number) {
+export function logSearchResults(
+  query: string, 
+  relevantResults: Array<{
+    title?: string;
+    url?: string;
+    highlights?: string[];
+  }>, 
+  totalResults: number
+) {
   console.log(`\n📊 SEARCH RESULTS for "${query}":`);
   console.log(`${'─'.repeat(60)}`);
   console.log(`  Found: ${relevantResults.length}/${totalResults} relevant results`);

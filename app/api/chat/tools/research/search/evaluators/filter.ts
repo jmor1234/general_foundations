@@ -10,7 +10,6 @@ import {
   LogLevel,
   logSubPhase,
   logError,
-  timed,
   logSearchResults
 } from '../../shared/logging';
 import { relevanceEvaluationPrompt, contentSummaryPrompt } from './prompts';
@@ -41,77 +40,75 @@ export async function filterSearchResults(context: ResearchContext): Promise<Res
     
     log(LogLevel.INFO, `Filtering ${searchResult.results.results.length} results from query: "${query}"`);
     
-    let keptCount = 0;
-    
-    // Prepare context for relevance evaluation
-    const clarificationContext = context.clarificationRounds.length > 0 
-      ? `All Clarification Exchanges:
+    try {
+      // Prepare context for relevance evaluation
+      const clarificationContext = context.clarificationRounds.length > 0 
+        ? `All Clarification Exchanges:
 ${context.clarificationRounds.map((round, idx) => 
   `Round ${idx + 1}:
   Questions: ${round.questions.join('\n')}
   Answers: ${round.responses.join('\n')}`
 ).join('\n\n')}`
-      : '';
-    
-    const previousSearchContext = context.searchRounds.length > 0
-      ? `Previous Search Information:
+        : '';
+      
+      const previousSearchContext = context.searchRounds.length > 0
+        ? `Previous Search Information:
 ${context.searchRounds.map((round, idx) => 
   `Round ${idx + 1}:
   Queries: ${round.queries.map(q => q.query).join(', ')}
   Content Found: ${round.contentSummary || round.reasoning}`
 ).join('\n\n')}`
-      : '';
-    
-    // Use staggered execution to evaluate each result
-    const processFn = async (result: ResultItem, resultIndex: number) => {
-      try {
-        // Extract content for evaluation
-        const title = result.title || '';
-        const highlights = result.highlights?.join('\n') || '';
-        const summary = result.summary || '';
-        const url = result.url || '';
-        
-        // Evaluate relevance with smaller, faster model
-        const { object: relevanceDecision } = await generateObject({
-          model: anthropic("claude-3-5-haiku-latest"),
-          schema: z.object({
-            isRelevant: z.boolean(),
-            rationale: z.string().describe("Briefly explain why this result is relevant or not")
-          }),
-          prompt: relevanceEvaluationPrompt(
-            context,
-            query,
-            title,
-            url,
-            highlights,
-            summary,
-            clarificationContext,
-            previousSearchContext
-          )
-        });
-        
-        return {
-          result,
-          isRelevant: relevanceDecision.isRelevant,
-          rationale: relevanceDecision.rationale,
-          resultIndex,
-          error: null
-        };
-      } catch (error) {
-        console.error(`    ⚠️ Error filtering result "${result.title || 'unknown'}":`, error);
-        // Fail open on error (keep the result)
-        return {
-          result,
-          isRelevant: true,
-          rationale: "Error during evaluation",
-          resultIndex,
-          error
-        };
-      }
-    };
-    
-    // Evaluate all results with staggered execution
-    try {
+        : '';
+      
+      // Use staggered execution to evaluate each result
+      const processFn = async (result: ResultItem, resultIndex: number) => {
+        try {
+          // Extract content for evaluation
+          const title = result.title || '';
+          const highlights = result.highlights?.join('\n') || '';
+          const summary = result.summary || '';
+          const url = result.url || '';
+          
+          // Evaluate relevance with smaller, faster model
+          const { object: relevanceDecision } = await generateObject({
+            model: anthropic("claude-3-5-haiku-latest"),
+            schema: z.object({
+              isRelevant: z.boolean(),
+              rationale: z.string().describe("Briefly explain why this result is relevant or not")
+            }),
+            prompt: relevanceEvaluationPrompt(
+              context,
+              query,
+              title,
+              url,
+              highlights,
+              summary,
+              clarificationContext,
+              previousSearchContext
+            )
+          });
+          
+          return {
+            result,
+            isRelevant: relevanceDecision.isRelevant,
+            rationale: relevanceDecision.rationale,
+            resultIndex,
+            error: null
+          };
+        } catch (error) {
+          logError(`Relevance Evaluation for "${result.title || 'unknown'}"`, error as Error);
+          // Fail open on error (keep the result)
+          return {
+            result,
+            isRelevant: true,
+            rationale: "Error during evaluation",
+            resultIndex,
+            error
+          };
+        }
+      };
+      
+      // Evaluate all results with staggered execution
       const results = await executeWithStaggeredDelays(
         searchResult.results.results, 
         processFn,
@@ -129,7 +126,6 @@ ${context.searchRounds.map((round, idx) =>
         if (evalResult.isRelevant) {
           filteredSearchResults.push(evalResult.result);
           relevantEvaluations.push(evalResult);
-          keptCount++;
         }
       }
       
