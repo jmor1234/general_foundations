@@ -213,8 +213,6 @@ export const researchAgent = tool({
           logSubPhase(`Additional Search Round ${context.currentSearchRound}`);
           trackProgress(context, `Starting additional search round ${context.currentSearchRound}`);
           
-          iterativeSearchComplete = !context.additionalSearchNeeded;
-          
           // Limit to reasonable number of search rounds
           if (context.currentSearchRound >= 5) {
             log(LogLevel.WARN, "Reached maximum search rounds (5), concluding search");
@@ -226,6 +224,9 @@ export const researchAgent = tool({
             context = await timed(`Process additional search round ${context.currentSearchRound}`, 
               () => processSearchRound(context, false)
             );
+            
+            // Update loop control variable based on latest context state
+            iterativeSearchComplete = !context.additionalSearchNeeded;
           }
         }
       }

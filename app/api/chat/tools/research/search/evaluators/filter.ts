@@ -120,12 +120,10 @@ ${context.searchRounds.map((round, idx) =>
       
       // Collect only relevant results
       const filteredSearchResults = [];
-      const relevantEvaluations = [];
       
       for (const evalResult of results) {
         if (evalResult.isRelevant) {
           filteredSearchResults.push(evalResult.result);
-          relevantEvaluations.push(evalResult);
         }
       }
       
