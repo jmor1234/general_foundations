@@ -2,7 +2,6 @@
 import { tool } from 'ai';
 import { generateObject, generateText } from 'ai';
 import { openai } from '@ai-sdk/openai';
-import { anthropic } from '@ai-sdk/anthropic';
 import { z } from 'zod';
 import { 
   ResearchContext, 
@@ -17,7 +16,6 @@ import {
   evaluationSchema
 } from './types';
 import { 
-  performSearch, 
   performParallelSearches 
 } from './searchService';
 import {
@@ -28,34 +26,37 @@ import {
   logResearchComplete
 } from './logging';
 
+// Default model
+const defaultModel = openai("gpt-4o");
+
 /**
  * Utility for LLM calls with error handling
  */
-async function llmCall(prompt: string, schema: any, options: any = {}) {
+async function llmCall<T>(prompt: string, schema: z.ZodType<T> | "text", options: {model?: typeof defaultModel} = {}) {
   try {
     if (schema === "text") {
       const { text } = await generateText({
-        model: options.model || openai("gpt-4o"),
+        model: options.model || defaultModel,
         prompt
       });
-      return text;
+      return text as unknown as T;
     } else {
       const { object } = await generateObject({
-        model: options.model || openai("gpt-4o"),
+        model: options.model || defaultModel,
         schema,
         prompt
       });
-      return object;
+      return object as T;
     }
   } catch (error) {
     console.error("LLM call failed:", error);
     
     // Return safe defaults that allow continuing
-    if (schema === "text") return "Error generating text.";
+    if (schema === "text") return "Error generating text." as unknown as T;
     
     // Create empty object with properties from schema
-    const safeDefault: any = {};
-    if (schema.shape) {
+    const safeDefault: Record<string, unknown> = {};
+    if ('shape' in schema && schema.shape) {
       Object.keys(schema.shape).forEach(key => {
         if (key === 'needsClarification' || key === 'needsMoreSearches') {
           safeDefault[key] = false;
@@ -68,15 +69,15 @@ async function llmCall(prompt: string, schema: any, options: any = {}) {
         }
       });
     }
-    return safeDefault;
+    return safeDefault as T;
   }
 }
 
 /**
  * Initialize or restore research context
  */
-function initializeContext(params: any): ResearchContext {
-  if (params.previousResearchState) {
+function initializeContext(params: Record<string, unknown>): ResearchContext {
+  if (params.previousResearchState && typeof params.previousResearchState === 'string') {
     try {
       return JSON.parse(params.previousResearchState);
     } catch (error) {
@@ -85,11 +86,11 @@ function initializeContext(params: any): ResearchContext {
   }
   
   return {
-    question: params.currentIntent,
-    conversationContext: params.conversationContext,
+    question: params.currentIntent as string,
+    conversationContext: params.conversationContext as string,
     needsClarification: false,
     clarificationQuestions: [],
-    clarificationResponses: params.clarificationResponses || [],
+    clarificationResponses: (params.clarificationResponses as string[]) || [],
     searchRound: 1,
     searches: [],
     currentKnowledge: "",
@@ -101,9 +102,9 @@ function initializeContext(params: any): ResearchContext {
 /**
  * Check if we should handle clarification
  */
-function shouldHandleClarification(ctx: ResearchContext, params: any): boolean {
+function shouldHandleClarification(ctx: ResearchContext, params: Record<string, unknown>): boolean {
   // If we've received clarification responses, always process them
-  if (params.clarificationResponses && params.clarificationResponses.length > 0) {
+  if (params.clarificationResponses && Array.isArray(params.clarificationResponses) && params.clarificationResponses.length > 0) {
     return true;
   }
   
@@ -140,7 +141,7 @@ function createClarificationResponse(ctx: ResearchContext): ClarificationResult 
 function createCompletedResponse(ctx: ResearchContext): CompletedResult {
   return {
     status: 'complete',
-    searchRounds: ctx.searches.map((search, i) => ({
+    searchRounds: ctx.searches.map((search) => ({
       queries: [{ query: search.query, type: search.type }],
       resultCount: search.results.results?.length || 0
     })),
@@ -232,7 +233,7 @@ async function generateSearchQueries(ctx: ResearchContext): Promise<Array<{
   
   log("INFO", "Generated search queries", { 
     count: queries.length,
-    queries: queries.map((q: any) => q.query)
+    queries: queries.map((q) => q.query)
   });
   
   return queries;
@@ -313,7 +314,7 @@ async function executeSearchRound(ctx: ResearchContext): Promise<void> {
       query: q.query,
       type: q.type,
       dateRange: q.dateRange || "None",
-      reasoning: (queries[i] as any)?.reasoning || "No reasoning provided"
+      reasoning: "No reasoning provided"
     }))
   });
   
@@ -435,11 +436,13 @@ async function generateFinalSummary(ctx: ResearchContext): Promise<string> {
   log("SUMMARY", "Information gathered for summary", informationSummary);
   
   // Generate comprehensive research summary
-  const summary = await llmCall(
+  const summaryResult = await llmCall<string>(
     buildSummaryPrompt(ctx),
     "text",
-    { model: openai("gpt-4o") }
+    { model: defaultModel }
   );
+  
+  const summary = summaryResult || "Unable to generate summary";
   
   log("SUMMARY", "Summary generation complete", { 
     length: summary.length

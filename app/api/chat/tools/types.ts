@@ -40,7 +40,7 @@ export interface SearchResult {
   filteredCount?: number;
   autopromptString?: string;
   error?: string;
-  [key: string]: any; // Allow for additional properties from Exa API
+  [key: string]: unknown; // Allow for additional properties from Exa API
 }
 
 /**
@@ -51,7 +51,7 @@ export interface ResultItem {
   url?: string;
   highlights?: string[];
   summary?: string;
-  [key: string]: any; // Allow for additional properties from Exa API
+  [key: string]: unknown; // Allow for additional properties from Exa API
 }
 
 /**

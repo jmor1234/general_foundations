@@ -51,7 +51,7 @@ export async function performSearch(query: string, config: Partial<SearchConfig>
   
   try {
     // Execute the search via Exa
-    return await exa.searchAndContents(query, searchConfig as any);
+    return await exa.searchAndContents(query, searchConfig);
   } catch (error) {
     console.error(`Search error for query "${query}":`, error);
     return {

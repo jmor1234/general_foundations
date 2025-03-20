@@ -1,7 +1,7 @@
 /**
  * Enhanced logging function with visual formatting
  */
-export function log(level: string, message: string, data?: any, details?: any) {
+export function log(level: string, message: string, data?: Record<string, unknown>, details?: Record<string, unknown>) {
   const icons: Record<string, string> = {
     'INFO': '📌',
     'ERROR': '❌',
