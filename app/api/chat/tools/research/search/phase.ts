@@ -269,19 +269,40 @@ export async function processSearchRound(
       );
     }
     
-    // Filter search results to only include relevant ones
-    context = await timed("Filter search results for relevance", 
-      () => filterSearchResults(context)
+    // Get the starting index for this round's results
+    const startIndex = context.searchRounds.reduce(
+      (total, round) => total + round.queries.length, 
+      0
     );
+    
+    // Get this round's new results only
+    const newSearchResults = context.searchResults.slice(startIndex);
+    
+    if (newSearchResults.length > 0) {
+      // Filter only the new search results
+      logSubPhase("Filtering New Search Results");
+      log(LogLevel.INFO, `Filtering ${newSearchResults.length} sets of new search results from round ${context.currentSearchRound}`);
+      
+      // Create a temporary context with only the new results for filtering
+      const tempContext = {
+        ...context,
+        searchResults: newSearchResults
+      };
+      
+      // Filter only the new results
+      const filteredTempContext = await timed("Filter new search results for relevance", 
+        () => filterSearchResults(tempContext)
+      );
+      
+      // Merge the filtered new results back with the previously filtered results
+      context.searchResults = [
+        ...context.searchResults.slice(0, startIndex),
+        ...filteredTempContext.searchResults
+      ];
+    }
     
     // Store current search data in search rounds before evaluation
     if (context.searchQueries.length > 0 && context.searchResults.length > 0) {
-      // Get the starting index for this round's queries
-      const startIndex = context.searchRounds.reduce(
-        (total, round) => total + round.queries.length, 
-        0
-      );
-      
       // Get this round's queries and results
       const roundQueries = context.searchQueries.slice(startIndex);
       const roundResults = context.searchResults.slice(startIndex);

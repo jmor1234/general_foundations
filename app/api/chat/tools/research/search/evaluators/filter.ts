@@ -112,7 +112,7 @@ ${context.searchRounds.map((round, idx) =>
       const results = await executeWithStaggeredDelays(
         searchResult.results.results, 
         processFn,
-        100
+        500
       );
       
       // Preserve original result order
