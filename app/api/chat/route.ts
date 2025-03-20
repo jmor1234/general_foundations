@@ -1,6 +1,5 @@
 // app/api/chat/route.ts
 import { smoothStream, streamText } from 'ai';
-import { researchAgent } from './tools/researchAgent';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
 
@@ -19,8 +18,6 @@ export async function POST(req: Request) {
     content: lastMessage.content  // Removed truncation
   });
 
-  let stepCounter = 0;
-
   const result = streamText({
     model: anthropic("claude-3-7-sonnet-20250219"),
      providerOptions: {
@@ -37,35 +34,9 @@ export async function POST(req: Request) {
     maxSteps: 6,
     toolChoice: 'auto',
     onStepFinish: ({ toolCalls, toolResults, finishReason, usage, text, reasoning }) => {
-      stepCounter++;
-      console.log(`\n📊 Step ${stepCounter} Finished:`);
-      console.log('🏁 Finish Reason:', finishReason);
-      console.log('💭 Reasoning:', reasoning);
-
-      console.log('💬 Model Response:', text);
       
-      if (toolCalls && toolCalls.length > 0) {
-        console.log('🛠️ Tool Calls:');
-        toolCalls.forEach((call, index) => {
-          console.log(`  [${index + 1}] Tool: ${call.toolName}, Arguments:`, call.args);
-        });
-      }
-      
-      if (toolResults && toolResults.length > 0) {
-        console.log('🔧 Tool Results:');
-        toolResults.forEach((result, index) => {
-          console.log(`  [${index + 1}] Result:`, typeof result === 'object' ? JSON.stringify(result).slice(0, 100) + '...' : result);
-        });
-      }
-      
-      if (usage) {
-        console.log('📈 Usage:', usage);
-      }
-      
-      console.log('------------------------');
     },
     tools: {
-      researchAgent
     }
   });
 
