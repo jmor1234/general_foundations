@@ -1,6 +1,6 @@
-// app/api/chat/tools/research/search/service.ts
-
+// app/api/chat/tools/searchService.ts
 import Exa from 'exa-js';
+import { SearchResult } from './types';
 
 // Create Exa client
 const exa = new Exa(process.env.EXA_API_KEY);
@@ -16,7 +16,7 @@ export type SearchConfig = {
     numSentences?: number;
     highlightsPerUrl?: number;
   };
-  summary?: true; // Can only be true or undefined for Exa API
+  summary?: true; // Exa API only accepts true or undefined for summary
   startPublishedDate?: string;
   endPublishedDate?: string;
 };
@@ -25,21 +25,20 @@ export type SearchConfig = {
  * Default search configuration
  */
 const DEFAULT_SEARCH_CONFIG: SearchConfig = {
-  numResults: 4,
+  numResults: 5,
   type: 'auto',
   useAutoprompt: true,
   highlights: {
     numSentences: 4,
-    highlightsPerUrl: 4
+    highlightsPerUrl: 3
   },
   summary: true
 };
 
 /**
  * Performs a search using the Exa API
- * Abstracts the implementation details of the search provider
  */
-export async function performSearch(query: string, config: Partial<SearchConfig> = {}) {
+export async function performSearch(query: string, config: Partial<SearchConfig> = {}): Promise<SearchResult> {
   // Merge default config with provided config
   const searchConfig = {
     ...DEFAULT_SEARCH_CONFIG,
@@ -52,7 +51,7 @@ export async function performSearch(query: string, config: Partial<SearchConfig>
   
   try {
     // Execute the search via Exa
-    return await exa.searchAndContents(query, searchConfig as unknown as Parameters<typeof exa.searchAndContents>[1]);
+    return await exa.searchAndContents(query, searchConfig as any);
   } catch (error) {
     console.error(`Search error for query "${query}":`, error);
     return {
@@ -63,8 +62,33 @@ export async function performSearch(query: string, config: Partial<SearchConfig>
 }
 
 /**
+ * Execute multiple searches in parallel with staggered timing to avoid rate limits
+ */
+export async function performParallelSearches(
+  queries: Array<{
+    query: string;
+    type: 'neural' | 'keyword' | 'auto';
+    dateRange?: { start?: string, end?: string };
+  }>
+): Promise<SearchResult[]> {
+  // Execute searches with staggered timing to avoid rate limits
+  const searchPromises = queries.map((query, index) => 
+    new Promise<SearchResult>(resolve => {
+      setTimeout(() => {
+        performSearch(query.query, {
+          type: query.type,
+          startPublishedDate: query.dateRange?.start,
+          endPublishedDate: query.dateRange?.end
+        }).then(resolve);
+      }, index * 1000); // 1 second stagger
+    })
+  );
+  
+  return Promise.all(searchPromises);
+}
+
+/**
  * Utility to check if a query has an autoprompt
- * Useful for determining if a search would be effective
  */
 export async function hasAutoprompt(query: string): Promise<string | null> {
   try {

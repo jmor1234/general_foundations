@@ -1,6 +1,6 @@
 // app/api/chat/route.ts
 import { smoothStream, streamText } from 'ai';
-import { researchAgent } from './tools/research';
+import { researchAgent } from './tools/researchAgent';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
 

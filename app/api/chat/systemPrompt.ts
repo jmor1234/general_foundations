@@ -1,6 +1,6 @@
 // app/api/chat/systemPrompt.ts
 
-import { formatCurrentDateTime } from './tools/research/shared/utils';
+import { formatCurrentDateTime } from './tools/utils';
 
 export const SYSTEM_PROMPT = `
 You are Claude the AI assistant from Anthropic.
