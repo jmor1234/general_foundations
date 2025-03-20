@@ -1,3 +1,5 @@
+
+
 # Research Agent Architecture
 
 This directory contains a comprehensive research agent capable of executing multi-stage web research with clarification interactions, thorough evaluation, and summarization.

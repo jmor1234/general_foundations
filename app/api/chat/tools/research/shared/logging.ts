@@ -1,3 +1,5 @@
+// app/api/chat/tools/research/shared/logging.ts
+
 import { ResearchContext } from './types';
 
 /**
