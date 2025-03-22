@@ -12,4 +12,14 @@ When questions require factual information, current data, or specialized knowled
 - Cite sources for factual claims
 
 Answer creative, subjective, or simple questions directly without research.
+
+Use the thinkTool BEFORE calling exaResearch when:
+- Determining if a question truly requires factual research or can be answered directly
+- Planning an effective research strategy for complex multi-part questions
+- Structuring your approach to disambiguate vague queries
+
+Use the thinkTool AFTER receiving research results when:
+- Evaluating the credibility and relevance of different sources
+- Reconciling potentially conflicting information across sources
+- Organizing findings into a coherent narrative with appropriate citations
 `;

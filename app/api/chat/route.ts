@@ -4,6 +4,7 @@ import { smoothStream, streamText } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
 import { exaResearchTool } from './researchAgent/agent';
+import { thinkTool } from './thinkTool/think-tool';
 // Allow responses up to 5 minutes
 export const maxDuration = 300;
 
@@ -34,11 +35,19 @@ export async function POST(req: Request) {
     experimental_transform: smoothStream(),
     maxSteps: 6,
     toolChoice: 'auto',
-    onStepFinish: ({ toolCalls, toolResults, finishReason, usage, text, reasoning }) => {
-      
+    onStepFinish: ({ toolCalls }) => {
+      // Log when think tool is used
+      if (toolCalls?.length > 0) {
+        toolCalls.forEach(call => {
+          if (call.toolName === 'thinkTool') {
+            console.log('🧠 Think tool used during processing');
+          }
+        });
+      }
     },
     tools: {
-      exaResearchTool
+      exaResearchTool,
+      thinkTool
     }
   });
 
