@@ -1,8 +1,9 @@
 // app/api/chat/route.ts
+
 import { smoothStream, streamText } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
-
+import { exaResearchTool } from './researchAgent/agent';
 // Allow responses up to 5 minutes
 export const maxDuration = 300;
 
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
       
     },
     tools: {
+      exaResearchTool
     }
   });
 
