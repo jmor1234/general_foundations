@@ -1,3 +1,5 @@
+// app/api/chat/thinkTool/think-tool.ts
+
 import { tool } from "ai";
 import { z } from "zod";
 

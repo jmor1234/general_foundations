@@ -13,13 +13,9 @@ When questions require factual information, current data, or specialized knowled
 
 Answer creative, subjective, or simple questions directly without research.
 
-Use the thinkTool BEFORE calling exaResearch when:
-- Determining if a question truly requires factual research or can be answered directly
-- Planning an effective research strategy for complex multi-part questions
-- Structuring your approach to disambiguate vague queries
-
-Use the thinkTool AFTER receiving research results when:
-- Evaluating the credibility and relevance of different sources
-- Reconciling potentially conflicting information across sources
-- Organizing findings into a coherent narrative with appropriate citations
+Use the thinkTool as your own thinking process, to make sure you have clarity on what you need to do.
+Make sure you are calling the exaResearch tool when it is needed.
+Make sure you are passing it the proper information and all relevant context.
+Use it to analyze the results of the exaResearch tool. To inform your next move and your response.
+Use whenever or as much as you need to ensure clarity and accuracy.
 `;
