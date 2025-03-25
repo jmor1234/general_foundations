@@ -2,10 +2,12 @@
 import { tool, generateObject } from "ai";
 import { z } from "zod";
 import { openai } from '@ai-sdk/openai';
-import { clarificationSchema } from "./clarification/clarification-schema";
-import { getClarificationPrompt } from "./clarification/clarification-prompt";
-import { exaSearchSchema } from "./exaSearch/exaSearch-schema";
-import { getExaSearchPrompt } from "./exaSearch/exaSearch-prompt";
+import { clarificationSchema } from "./clarificationAgent/clarification-schema";
+import { getClarificationPrompt } from "./clarificationAgent/clarification-prompt";
+import { exaSearchQueriesSchema } from "./searyQueryAgent/searchQuery-Schema";
+import { getSearchQueryPrompt } from "./searyQueryAgent/searchQuery-Prompt";
+import { performExaSearches } from "./exaSearch/exaSearch";
+import { ClarificationResult, SearchQueryResult, ResearchResult } from "./types";
 
 // Define the exaResearch tool that the Primary Agent will call
 export const exaResearchTool = tool({
@@ -27,21 +29,56 @@ export const exaResearchTool = tool({
             prompt: getClarificationPrompt(question, context)
         });
         
+        // Destructure clarification result to avoid repetitive type casting
+        const { needsClarification, reasoning: clarificationReasoning, 
+                clarificationQuestions, assumptionsIfProceeding } = 
+            clarificationAgent.object as ClarificationResult;
+        
         // Step 2: Handle clarification or proceed with research
-        if (clarificationAgent.object.needsClarification) {
+        if (needsClarification) {
             return {
                 needsClarification: true,
-                reasoning: clarificationAgent.object.reasoning,
-                clarificationQuestions: clarificationAgent.object.clarificationQuestions,
-            };
+                reasoning: clarificationReasoning,
+                clarificationQuestions,
+            } as ResearchResult;
         }
         
         // Step 3: If no clarification needed, proceed with search strategy
-        const searchStrategyAgent = await generateObject({
+        const searchQueryAgent = await generateObject({
             model: openai("gpt-4o"),
-            schema: exaSearchSchema,
-            prompt: getExaSearchPrompt(question, context, clarificationAgent.object.assumptionsIfProceeding)
+            schema: exaSearchQueriesSchema,
+            prompt: getSearchQueryPrompt(question, context, assumptionsIfProceeding)
         });
 
+        // Destructure search query result to avoid repetitive type casting
+        const { reasoning: searchReasoning, keywordQueries, 
+                neuralQueries, dateFilters } = 
+            searchQueryAgent.object as SearchQueryResult;
+
+        console.log("Search queries generated:", {
+            keywordQueries,
+            neuralQueries,
+            dateFilters
+        });
+
+        // Step 4: Execute the search queries with Exa
+        const searchResults = await performExaSearches(
+            keywordQueries,
+            neuralQueries,
+            dateFilters
+        );
+
+        console.log(`Retrieved ${searchResults.length} results from Exa`);
+
+        // Step 5: Return the research results
+        return {
+            reasoning: searchReasoning,
+            results: searchResults,
+            sources: searchResults.map(result => ({
+                title: result.title,
+                url: result.url,
+                source: result.source
+            }))
+        } as ResearchResult;
     }
 });
