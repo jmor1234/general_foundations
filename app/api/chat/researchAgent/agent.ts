@@ -2,6 +2,7 @@
 import { tool, generateObject } from "ai";
 import { z } from "zod";
 import { openai } from '@ai-sdk/openai';
+import {google} from '@ai-sdk/google';
 import { clarificationSchema } from "./clarificationAgent/clarification-schema";
 import { getClarificationPrompt } from "./clarificationAgent/clarification-prompt";
 import { exaSearchQueriesSchema } from "./searyQueryAgent/searchQuery-Schema";
