@@ -19,7 +19,7 @@ export const executeSearch = async (params: SearchParams, maxRetries = 3): Promi
       const result = await exa.searchAndContents(query, {
         type,
         numResults: 5,
-        useAutoprompt: false,
+        useAutoprompt: true,
         highlights: {
           numSentences: 4,
           highlightsPerUrl: 4
