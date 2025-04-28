@@ -9,6 +9,7 @@ import { exaSearchQueriesSchema } from "./searyQueryAgent/searchQuery-Schema";
 import { getSearchQueryPrompt } from "./searyQueryAgent/searchQuery-Prompt";
 import { performExaSearches } from "./exaSearch/exaSearch";
 import { ClarificationResult, SearchQueryResult, ResearchResult } from "./types";
+import { evaluateResultsRelevance } from "./resultRelevanceAgent/evaluateResults";
 
 // Define the exaResearch tool that the Primary Agent will call
 export const exaResearchTool = tool({
@@ -71,11 +72,20 @@ export const exaResearchTool = tool({
 
         console.log(`Retrieved ${searchResults.length} results from Exa`);
 
-        // Step 5: Return the research results
+        // Step 5: Filter results for relevance
+        const relevantResults = await evaluateResultsRelevance(
+            searchResults,
+            question,
+            context
+        );
+
+        console.log(`Filtered to ${relevantResults.length} relevant results`);
+
+        // Step 6: Return only relevant research results
         return {
             reasoning: searchReasoning,
-            results: searchResults,
-            sources: searchResults.map(result => ({
+            results: relevantResults,
+            sources: relevantResults.map(result => ({
                 title: result.title,
                 url: result.url,
                 source: result.source

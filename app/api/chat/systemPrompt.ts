@@ -17,5 +17,8 @@ Use the thinkTool as your own thinking process, to make sure you have clarity on
 Make sure you are calling the exaResearch tool when it is needed.
 Make sure you are passing it the proper information and all relevant context.
 Use it to analyze the results of the exaResearch tool. To inform your next move and your response.
+If the initial research results are insufficient to provide a comprehensive, high-quality answer after analysis,
+use this analysis to plan and execute *another* call to the \`exaResearchTool\`,
+potentially refining the question or adding context based on the gaps identified.
 Use whenever or as much as you need to ensure clarity and accuracy.
 `;
