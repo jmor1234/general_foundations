@@ -65,7 +65,7 @@ async function runAnswerTest() {
   console.log('--- Starting Single Research Task Answer Test (exa vs exa-pro) ---');
 
   // <<< Select the index of the task to run >>>
-  const taskIndexToRun = 0; // Manually change this index (0, 1, 2, ...)
+  const taskIndexToRun = 2; // Manually change this index (0, 1, 2, ...)
 
   if (taskIndexToRun < 0 || taskIndexToRun >= researchTasks.length) {
     console.error(`Error: Invalid task index ${taskIndexToRun}. Must be between 0 and ${researchTasks.length - 1}.`);
