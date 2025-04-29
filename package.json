@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "exa-test": "tsx testing/exa-testing.ts"
+    "exa-test": "tsx testing/exa-testing.ts",
+    "exa-answer-test": "tsx testing/exa-answer-test.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^1.1.12",
