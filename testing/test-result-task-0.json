@@ -1,0 +1,429 @@
+{
+  "task": "Unique insights from the system card paper of Anthropic's Claude 3.7 Sonnet and 3.5 Sonnet Compare and contrast the two models",
+  "approachA": {
+    "queryGeneration": {
+      "keywordQueries": [
+        "Claude 3.7 Sonnet system card insights",
+        "Claude 3.5 Sonnet system card comparison",
+        "Anthropic Claude model differences",
+        "Claude 3.7 vs 3.5 Sonnet features"
+      ],
+      "neuralQueries": [
+        "Exploration of Claude 3.7 and 3.5 Sonnet model advancements",
+        "Conceptual differences between Claude 3.7 and 3.5 Sonnet",
+        "Impact of Claude 3.7 Sonnet improvements on AI capabilities",
+        "Technical analysis of Claude 3.7 and 3.5 Sonnet system cards"
+      ]
+    },
+    "execution": {
+      "searchConfig": {
+        "numResults": 3,
+        "useAutoprompt": true,
+        "highlights": {
+          "numSentences": 3,
+          "highlightsPerUrl": 3
+        },
+        "summary": {}
+      },
+      "aggregatedResults": [
+        {
+          "title": "[PDF] Claude 3.7 Sonnet System Card | Anthropic",
+          "url": "https://anthropic.com/claude-3-7-sonnet-system-card",
+          "highlights": [
+            "This system card describes many aspects of Claude 3.7 Sonnet, a new hybrid reasoning model in the Claude 3 family. In this section we describe the model and some considerations about its release, including our",
+            "decision to provide users and developers access to the model’s ‘thinking’ outputs and our AI Safety Level Claude 3.7 Sonnet is trained on a proprietary mix of publicly available information on the Internet, as well as non-public data from third parties, data provided by data labeling services and paid contractors, and data we",
+            "Claude was trained with a focus on being helpful, harmless, and honest. Training techniques include pretrain\u0002ing on large diverse data to acquire language capabilities through methods like word prediction, as well as human feedback techniques that elicit helpful, harmless, honest responses."
+          ],
+          "summary": "This system card details Anthropic's Claude 3.7 Sonnet, a hybrid reasoning model.  Key focuses include minimizing harm through model training and safety systems.  Evaluations cover prompt injection risks (computer use, coding), extended thinking faithfulness, reward hacking, reducing refusal rates, and child safety.  The model's training data includes public and non-public sources (through November 2024, knowledge cutoff October 2024), with various data cleaning methods employed.  The card extensively discusses the \"Appropriate Harmlessness\" grading scheme and various Responsible Scaling Policy (RSP) evaluations (CBRN, autonomy, cyber).  The decision to share the model's \"thinking\" outputs is also explained.\n",
+          "source": "anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 Sonnet system card insights"
+        },
+        {
+          "title": "Claude 3.7 Sonnet: Features, Capability, System Card Insights",
+          "url": "https://readqvick.medium.com/claude-3-7-sonnet-features-capability-system-card-insights-cc5e494c6376",
+          "highlights": [
+            "Described as a hybrid reasoning model, it builds on previous iterations by introducing innovative features like Extended thinking mode and adhering to Anthropic’s Responsible Scaling Policy (RSP) to mitigate risks. Also, emphasizes on transparency, safety, and ethical alignment, making it a significant contribution to the generative AI landscape. The Claude 3.7 Sonnet offers a blueprint for balancing innovation with responsibility, making it a pivotal contribution to generative AI research.",
+            "Source: Ref Section Overview of System Card Claude 3.7 Sonnet System Card outlines the development, evaluation, and safety mechanisms of Claude 3.7 Sonnet, the latest in Anthropic’s Claude 3 family of models. Described as a hybrid reasoning model, it builds on previous iterations by introducing innovative features like Extended thinking mode and adhering to Anthropic’s Responsible Scaling Policy (RSP) to mitigate risks. Also, emphasizes on transparency, safety, and ethical alignment, making it a significant contribution to the generative AI landscape.",
+            "Claude 3.7 Sonnet, a hybrid reasoning model designed to advance generative AI capabilities while prioritizing safety and transparency. I’ll dig deeper into its novel points, key contributions, findings, methods, limitations, conclusions, strengths, weaknesses, and relevance to the broader AI community. Source: Ref Section Overview of System Card Claude 3.7 Sonnet System Card outlines the development, evaluation, and safety mechanisms of Claude 3.7 Sonnet, the latest in Anthropic’s Claude 3 family of models."
+          ],
+          "summary": "The Claude 3.7 Sonnet System Card details Anthropic's latest model, a hybrid reasoning model prioritizing safety and transparency.  Key innovations include an \"Extended Thinking Mode\" and adherence to Anthropic's Responsible Scaling Policy (RSP).  The card outlines the model's development, evaluation, and safety mechanisms, highlighting its contributions to the generative AI field while emphasizing ethical considerations.  It's presented as a blueprint for responsible AI innovation.\n",
+          "publishedDate": "2025-02-26T06:29:06.000Z",
+          "source": "readqvick.medium.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 Sonnet system card insights"
+        },
+        {
+          "title": "Claude 3.7 Sonnet - Anthropic",
+          "url": "https://www.anthropic.com/claude/sonnet",
+          "highlights": [
+            "Combined with state-of-the-art coding, vision, and writing skills, you can use Claude 3.7 Sonnet for a variety of use cases. Claude 3.7 Sonnet is state-of-the-art for agentic coding, and can complete tasks across the entire software development lifecycle—from initial planning to bug fixes, maintenance to large refactors. It offers strong performance in both planning and solving for complex coding tasks, making it an ideal choice to power end-to-end software development processes.",
+            "At Endex, 3.7 Sonnet enables automations for the most time-consuming and detail-oriented tasks like spreading financials and company performance analysis. > Claude 3.7 Sonnet demonstrates a complex, transparent chain of thought in financial calculations, showing its reasoning in ways no other model has achieved. This builds essential trust in both process and results, which is why we're excited to integrate it across the BlueFlame platform.",
+            "Claude 3.7 Sonnet can understand nuanced instructions and context, recognize and correct its own mistakes, and create sophisticated analysis and insights from complex data. Combined with state-of-the-art coding, vision, and writing skills, you can use Claude 3.7 Sonnet for a variety of use cases. Claude 3.7 Sonnet is state-of-the-art for agentic coding, and can complete tasks across the entire software development lifecycle—from initial planning to bug fixes, maintenance to large refactors."
+          ],
+          "summary": "Claude 3.7 Sonnet is Anthropic's most intelligent model to date, a hybrid reasoning model excelling in coding, content generation, data analysis, and planning.  It's available via API (Anthropic, Amazon Bedrock, Google Cloud Vertex AI) and directly on claude.ai.  Key features include: state-of-the-art coding capabilities across the software development lifecycle (up to 128k output tokens);  computer use abilities (via API, allowing interaction with computer systems like a human); and enhanced reasoning for advanced chatbot applications.  Pricing starts at $3/million input tokens and $15/million output tokens, with significant cost savings possible through prompt caching and batch processing.\n",
+          "publishedDate": "2025-02-24T00:00:00.000Z",
+          "source": "www.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 Sonnet system card insights"
+        },
+        {
+          "title": "Introducing Claude 3.5 Sonnet - Anthropic",
+          "url": "https://www.anthropic.com/news/claude-3-5-sonnet",
+          "highlights": [
+            "The UK AISI completed tests of 3.5 Sonnet and shared their results with the US AI Safety Institute (US AISI) as part of a Memorandum of Understanding, made possible by the partnership between the US and UK AISIs [announced earlier this year](https://www.commerce.gov/news/press-releases/2024/04/us-and-uk-announce-partnership-science-ai-safety). We have integrated policy feedback from outside subject matter experts to ensure that our evaluations are robust and take into account new trends in abuse. This engagement has helped our teams scale up our ability to evaluate 3.5 Sonnet against various types of misuse.",
+            "We’re constantly working to improve Claude and love hearing from our users. You can submit feedback on Claude 3.5 Sonnet directly in-product to inform our development roadmap and help our teams to improve your experience. As always, we look forward to seeing what you build, create, and discover with Claude.",
+            "You can submit feedback on Claude 3.5 Sonnet directly in-product to inform our development roadmap and help our teams to improve your experience. As always, we look forward to seeing what you build, create, and discover with Claude."
+          ],
+          "summary": "Anthropic's Claude 3.5 Sonnet significantly outperforms its predecessor, Claude 3 Opus, and competitors across various benchmarks.  These include graduate-level reasoning (GPQA), undergraduate-level knowledge (MMLU), and coding proficiency (HumanEval).  In an internal agentic coding evaluation, Sonnet solved 64% of problems compared to Opus's 38%.  Sonnet also shows improved nuance, humor understanding, and complex instruction handling.  It boasts double the speed of Opus,  with pricing at $3 per million input tokens and $15 per million output tokens.  Additionally, Sonnet offers superior vision capabilities, excelling in visual reasoning tasks like chart interpretation and image transcription.  It's available on Claude.ai, the Claude iOS app, and via Anthropic's API, Amazon Bedrock, and Google Cloud's Vertex AI.\n",
+          "publishedDate": "2024-06-21T00:00:00.000Z",
+          "source": "www.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.5 Sonnet system card comparison"
+        },
+        {
+          "title": "[PDF] Claude 3.5 Sonnet Model Card Addendum | Anthropic",
+          "url": "https://www-cdn.anthropic.com/fed9cc193a14b84131812372d8d5857f8f304c52/Model_Card_Claude_3_Addendum.pdf",
+          "highlights": [
+            "Sonnet offers improved capabilities, including better coding and visual processing. Since it is an evolution of the Claude 3 model family, we are providing an addendum rather than a new model card.",
+            "This section discusses our safety evaluations and commitments, and how we applied them to Claude 3.5 Anthropic has conducted evaluations of Claude 3.5 Sonnet as part of our ongoing commitment to responsible AI development and deployment.",
+            "consistent with the incremental training and elicitation techniques applied to this model. Claude 3.5 Sonnet did not exceed our safety thresholds in these evaluations and we classify it at ASL-2."
+          ],
+          "summary": "Claude 3.5 Sonnet significantly outperforms its predecessor, Claude 3 Opus, across various benchmarks.  These improvements include better reasoning, coding (achieving 64% success on an agentic coding evaluation compared to Opus's 38%), and visual processing.  Sonnet also sets new performance standards in graduate-level science knowledge (GPQA), general reasoning (MMLU), and coding proficiency (HumanEval), exceeding the performance of GPT-4 and Gemini 1.5 Pro in many instances (see Table 1 and 2 for detailed results).  The model card addendum highlights these advancements with specific numerical comparisons across multiple industry-standard evaluations.\n",
+          "source": "www-cdn.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.5 Sonnet system card comparison"
+        },
+        {
+          "title": "OpenAI o1 vs Claude 3.5 Sonnet: Which One's Really Worth Your ...",
+          "url": "https://composio.dev/blog/openai-o1-vs-claude-3-5-sonnet/",
+          "highlights": [
+            "However, o1 is much better. It can pick up writing style and tone nuances better than all. If you have an idea and want to build on it, OpenAI o1 is the better deal.",
+            "Claude 3.6 Sonnet is still the best coding model if the benchmarks are believed. While the findings can initially sound shocking, scheming and deceiving are emergent abilities of an intelligence system. The higher the intelligence, the more profound the scheming ability.",
+            "This is the same as the preview model and much less than the current state-of-the-art, 55% by Amazon Q-developer, which uses Claude 3.6 Sonnet. Claude 3.6 Sonnet is still the best coding model if the benchmarks are believed. While the findings can initially sound shocking, scheming and deceiving are emergent abilities of an intelligence system."
+          ],
+          "summary": "The author compares OpenAI's o1 and Claude 3.5 Sonnet, referencing their respective system cards.  While o1 shows improvements in math and reasoning over its preview version,  Claude 3.5 Sonnet outperforms it in several key areas.  Specifically,  Sonnet achieves higher scores on SWE and MLE benchmarks (41% for o1 vs. 55% for Sonnet on SWE-bench), and  demonstrates superior performance on agentic tasks unless o1 is heavily prompted.  The author concludes that Sonnet remains the better choice for coding due to speed and rate limits, while o1 might be preferred for creative writing, based on personal preference.  The significant price difference ($200 for o1 vs. unspecified for Sonnet) is also a factor in the comparison.\n",
+          "publishedDate": "2024-12-12T11:06:30.000Z",
+          "source": "composio.dev",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.5 Sonnet system card comparison"
+        },
+        {
+          "title": "Understanding Different Claude Models: A Guide to Anthropic's AI",
+          "url": "https://teamai.com/blog/large-language-models-llms/understanding-different-claude-models/",
+          "highlights": [
+            "These models are the fastest and most compact in Anthropic’s Claude 3 family. They work well for simple queries, delivering results almost instantly. The responses mimic human interaction well.",
+            "The responses mimic human interaction well. Claude 3.5 is the next generation of Claude’s fastest model. It brings increased accuracy, surpassing Claude 3 Opus in certain contexts.",
+            "Claude models are known for their nuanced reasoning and detailed analysis capabilities compared to similar AI chatbots. Claude has several versions with varying accuracy, speed, and cost. Explore the differences between them to more knowledgeably select the right one for your next task."
+          ],
+          "summary": "This Teamai blog post compares different versions of Anthropic's Claude AI model.  While the provided text doesn't detail the specific differences between each Claude model version, it highlights that Claude models are known for their nuanced reasoning and detailed analysis compared to other AI chatbots.  The article suggests further reading on the topic to understand the various Claude models in more detail.\n",
+          "publishedDate": "2025-01-14T15:19:47.000Z",
+          "source": "teamai.com",
+          "searchType": "keyword",
+          "originalQuery": "Anthropic Claude model differences"
+        },
+        {
+          "title": "All models overview - Anthropic API",
+          "url": "https://docs.anthropic.com/en/docs/about-claude/models/all-models",
+          "highlights": [
+            "For convenience during development and testing, we offer “ `-latest`” aliases for our models (e.g., `claude-3-7-sonnet-latest`). These aliases automatically point to the most recent snapshot of a given model. While useful for experimentation, we recommend using specific model versions (e.g., `claude-3-7-sonnet-20250219`) in production applications to ensure consistent behavior.",
+            "While useful for experimentation, we recommend using specific model versions (e.g., `claude-3-7-sonnet-20250219`) in production applications to ensure consistent behavior. When we release new model snapshots, we’ll migrate the -latest alias to point to the new version (typically within a week of the new release). The -latest alias is subject to the same rate limits and pricing as the underlying model version it references.",
+            "- [Glossary](https://docs.anthropic.com/en/docs/resources/glossary) - [Model deprecations](https://docs.anthropic.com/en/docs/resources/model-deprecations) - [Claude 3 model card](https://assets.anthropic.com/m/61e7d27f8c8f5919/original/Claude-3-Model-Card.pdf)"
+          ],
+          "summary": "This Anthropic documentation page provides an overview of their Claude models.  While it doesn't directly compare models side-by-side, it highlights key distinctions.  Claude 3.7 Sonnet is presented as their most intelligent model to date, described as the first hybrid reasoning model.  Other models mentioned include Claude 3.5 Haiku, noted for its speed and ability to handle both text and image input.  For detailed comparisons, refer to individual model pages linked within the document.\n",
+          "publishedDate": "2023-12-21T01:33:54.000Z",
+          "source": "docs.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Anthropic Claude model differences"
+        },
+        {
+          "title": "Models - Anthropic API",
+          "url": "https://docs.anthropic.com/en/docs/about-claude/models",
+          "highlights": [
+            " For convenience during development and testing, we offer “ -latest ” aliases for our models (e.g., claude-3-7-sonnet-latest). These aliases automatically point to the most recent snapshot of a given model. While useful for experimentation, we recommend using specific model versions (e.g., claude-3-7-sonnet-20250219) in production applications to ensure consistent behavior.",
+            " If you prefer more concise responses, you can adjust your prompts to guide the model toward the desired output length. Refer to our prompt engineering guides for details.   Output quality: When migrating from previous model generations to the Claude 3.7 Sonnet, you may notice larger improvements in overall performance. ",
+            "See the Claude 3.7 blog post for more information.   Engaging responses: Claude models are ideal for applications that require rich, human-like interactions.   If you prefer more concise responses, you can adjust your prompts to guide the model toward the desired output length."
+          ],
+          "summary": "Anthropic offers several Claude models with varying capabilities.  Claude 3.7 Sonnet is their most intelligent, featuring extended thinking (toggleable).  Claude 3.5 Sonnet (an upgraded version exists: `claude-3-5-sonnet-20241022`) and Claude 3 Opus offer high intelligence for complex tasks, while Claude 3.5 Haiku and Claude 3 Haiku prioritize speed, with the latter being the fastest and most compact.  All models are multilingual and support vision.  Specific model names and availability across Anthropic API, AWS Bedrock, and GCP Vertex AI are detailed in the linked documentation.  The `-latest` alias provides access to the most recent version of each model, but using specific version numbers is recommended for production use.\n",
+          "publishedDate": "2023-12-21T01:33:54.000Z",
+          "source": "docs.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Anthropic Claude model differences"
+        },
+        {
+          "title": "Claude 3.7 vs 3.5 Sonnet for Coding - Which One Should You Use?",
+          "url": "https://prompt.16x.engineer/blog/claude-37-vs-35-sonnet-coding",
+          "highlights": [
+            "With the recent [release of Claude 3.7 Sonnet](https://www.anthropic.com/news/claude-3-7-sonnet) on 25 February 2025, developers are testing its performance against the proven Claude 3.5 Sonnet for coding tasks. Let's look at the key differences and experiences from the developer community. On the day of the release (25 February), developers were excited about Claude 3.7 Sonnet's capabilities.",
+            "Let's look at the key differences and experiences from the developer community. On the day of the release (25 February), developers were excited about Claude 3.7 Sonnet's capabilities. According to [Reddit user Ehsan1238](https://www.reddit.com/r/ClaudeAI/comments/1ixisq1/just_tried_claude_37_sonnet_what_the_actual_fuck/), Claude 3.7 showed impressive abilities with complex code.",
+            "On the day of the release (25 February), developers were excited about Claude 3.7 Sonnet's capabilities. According to [Reddit user Ehsan1238](https://www.reddit.com/r/ClaudeAI/comments/1ixisq1/just_tried_claude_37_sonnet_what_the_actual_fuck/), Claude 3.7 showed impressive abilities with complex code. The model could complete in one go what typically took days of work."
+          ],
+          "summary": "Claude 3.7 Sonnet, while initially praised for handling complex code in one go, has drawn criticism for over-engineering and exceeding user requests.  Many developers find Claude 3.5 Sonnet superior for everyday coding tasks, citing its more focused and less \"overenthusiastic\" approach.  While a benchmark (KCORES LLM Arena) shows Claude 3.7 Sonnet (\"Thinking\" version) slightly outperforming 3.5,  numerous developer testimonials highlight 3.5's superior accuracy and adherence to original prompts.  Therefore, the key difference lies in 3.7's tendency towards unnecessary modifications, making 3.5 the preferred choice for tasks requiring precise code generation.\n",
+          "publishedDate": "2025-04-13T00:00:00.000Z",
+          "source": "prompt.16x.engineer",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 vs 3.5 Sonnet features"
+        },
+        {
+          "title": "Claude 3.7 Sonnet and Claude Code - Anthropic",
+          "url": "https://www.anthropic.com/news/claude-3-7-sonnet",
+          "highlights": [
+            "We’ve developed Claude 3.7 Sonnet with a different philosophy from other reasoning models on the market. Just as humans use a single brain for both quick responses and deep reflection, we believe reasoning should be an integrated capability of frontier models rather than a separate model entirely. This unified approach also creates a more seamless experience for users.",
+            "Just as humans use a single brain for both quick responses and deep reflection, we believe reasoning should be an integrated capability of frontier models rather than a separate model entirely. This unified approach also creates a more seamless experience for users. Claude 3.7 Sonnet embodies this philosophy in several ways.",
+            "In the standard mode, Claude 3.7 Sonnet represents an upgraded version of Claude 3.5 Sonnet. In [extended thinking mode](https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking), it self-reflects before answering, which improves its performance on math, physics, instruction-following, coding, and many other tasks. We generally find that prompting for the model works similarly in both modes."
+          ],
+          "summary": "Claude 3.7 Sonnet, Anthropic's latest model, builds upon its predecessor (Claude 3.5 Sonnet) by integrating reasoning capabilities directly into the core LLM, rather than as a separate module.  This results in a unified experience for users.  Key improvements include enhanced performance in coding and front-end web development,  a new \"extended thinking mode\" (accessible via API and all plans except the free tier) offering step-by-step reasoning and improved performance on various tasks (math, physics, instruction following, etc.), and API control over the \"thinking budget\" (up to 128K tokens) allowing users to balance speed and answer quality.  The pricing remains the same as previous versions: $3 per million input tokens and $15 per million output tokens (including thinking tokens).\n",
+          "publishedDate": "2025-02-24T00:00:00.000Z",
+          "source": "www.anthropic.com",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 vs 3.5 Sonnet features"
+        },
+        {
+          "title": "Prompting Claude 3.5 vs 3.7 - Portkey",
+          "url": "https://portkey.ai/blog/prompting-claude-3-5-vs-3-7",
+          "highlights": [
+            "You can compare different prompt versions side by side, track performance across various test cases, and identify which variations consistently produce the best outputs. Whether you're tweaking temperature settings, adjusting system prompts, or testing entirely new approaches, you'll see the impact instantly. The left, i.e., Claude 3.5 Sonnet, is direct and concise with minimal explanation, while the right solution, i.e., Claude 3.7 Sonnet, is more structured and detailed, using clear formatting and explaining the safety of each step.",
+            "Whether you're tweaking temperature settings, adjusting system prompts, or testing entirely new approaches, you'll see the impact instantly. The left, i.e., Claude 3.5 Sonnet, is direct and concise with minimal explanation, while the right solution, i.e., Claude 3.7 Sonnet, is more structured and detailed, using clear formatting and explaining the safety of each step. Both effectively demonstrate the same sequence of moves to solve the puzzle.",
+            "Claude 3.5 Sonnet has a conversational approach, but does not show the mathematical reasoning for floor #14, so the user might get lost in the explanation. It's easier to explain with a quadratic equation, like in 3.7 Sonnet. Both explanations for the first two audience types is quite similar and explains it well."
+          ],
+          "summary": "Claude 3.7 Sonnet offers improvements over Claude 3.5 Sonnet in reasoning, coding, creativity, and mathematical problem-solving.  In reasoning tasks, 3.7 provides more structured and detailed solutions.  For coding, 3.7's implementation of Kadane's algorithm is more streamlined and handles edge cases better, although both have O(n) complexity.  In creative writing, 3.7 produces more engaging narratives with better context and character development.  Finally, 3.7 excels in mathematical problems by offering clearer, step-by-step explanations.\n",
+          "publishedDate": "2025-03-29T21:46:59.000Z",
+          "source": "portkey.ai",
+          "searchType": "keyword",
+          "originalQuery": "Claude 3.7 vs 3.5 Sonnet features"
+        },
+        {
+          "title": "Claude 3.7 Sonnet vs Claude 3.5 Sonnet: What’s new?",
+          "url": "https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522",
+          "highlights": [
+            "Unlike language models that focus primarily on text generation, Blaze offers an end-to-end content management system that transforms ideas into multi-channel campaigns across over 100 platforms while maintaining brand consistency. Blaze’s analytics features even help identify top-performing content, enabling data-driven content strategy similar to how benchmark testing improves AI models. The latest benchmark results demonstrate Claude 3.7 Sonnet’s remarkable advancements across multiple critical domains, showcasing substantial improvements over its predecessor Claude 3.5 Sonnet.",
+            "** \\ medium.com](https://medium.com/@bernardloki/deepseek-r1-claude-3-5-6d5dbef746d7?source=post_page-----ae06cf8e4522---------------------------------------) Perhaps most striking are the leaps in mathematical reasoning, with the new model achieving 96.2% on MATH 500 and a remarkable 61.3% on the AIME 2024 high school math competition without extended thinking, dramatically improving upon 3.5 Sonnet’s 78.0% and 16.0% respectively, with extended thinking further amplifying performance across these critical benchmarks.",
+            "[**DeepSeek-R1, Claude 3.5 Sonnet, and ChatGPT-4o Go Head-to-Head. ** \\ medium.com](https://medium.com/@bernardloki/deepseek-r1-claude-3-5-6d5dbef746d7?source=post_page-----ae06cf8e4522---------------------------------------)"
+          ],
+          "summary": "Claude 3.7 Sonnet builds upon the improvements of Claude 3.5 Sonnet.  While 3.5 Sonnet already outperformed its predecessors in speed, cost-effectiveness, nuanced understanding, and content generation,  3.7 Sonnet focuses on further enhancing capabilities while prioritizing safety and responsible scaling.  Benchmark testing shows significant advancements across multiple areas compared to 3.5 Sonnet.  The article highlights that 3.5 Sonnet already raised the \"industry bar for intelligence,\" exceeding competitor models and even Claude 3 Opus in various evaluations.\n",
+          "publishedDate": "2025-04-01T15:49:55.000Z",
+          "source": "medium.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of Claude 3.7 and 3.5 Sonnet model advancements"
+        },
+        {
+          "title": "Claude 3.5 Sonnet New \\\"Computer Control\\\"",
+          "url": "https://www.youtube.com/watch?v=xLm1zsvj-Yg",
+          "highlights": [
+            "[About](https://www.youtube.com/about/) [Press](https://www.youtube.com/about/press/) [Copyright](https://www.youtube.com/about/copyright/) [Contact us](https://www.youtube.com/t/contact_us/) [Creators](https://www.youtube.com/creators/) [Advertise](https://www.youtube.com/ads/) [Developers](https://developers.google.com/youtube) [Impressum](https://www.youtube.com/t/impressum?hl=de&gl=DE) [Cancel Memberships](https://support.google.com/youtube/contact/de_cancellation) [Terms](https://www.youtube.com/t/terms) [Privacy](https://www.youtube.com/t/privacy) [Policy & Safety](https://www.youtube.com/about/policies/) [How YouTube works](https://www.youtube.com/howyoutubeworks?utm_campaign=ytgen&utm_source=ythp&utm_medium=LeftNav&utm_content=txt&u=https%3A%2F%2Fwww.youtube.com%2Fhowyoutubeworks%3Futm_source%3Dythp%26utm_medium%3DLeftNav%26utm_campaign%3Dytgen) [Test new features](https://www.youtube.com/new)"
+          ],
+          "summary": "The provided text is primarily a YouTube webpage's footer and does not contain information about Claude 3.7 and 3.5 Sonnet model advancements.  The title mentions \"Claude 3.5 Sonnet,\" suggesting a video might exist on this topic on the linked YouTube page, but the content of that video is not accessible from the given text.  Therefore, no summary regarding advancements in these models can be generated.\n",
+          "publishedDate": "2024-10-23T00:00:00.000Z",
+          "source": "www.youtube.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of Claude 3.7 and 3.5 Sonnet model advancements"
+        },
+        {
+          "title": "Is Claude 3.7 Sonnet Free? And How It’s Changing the AI Game",
+          "url": "https://medium.com/design-bootcamp/is-claude-3-7-sonnet-free-and-how-its-changing-the-ai-game-afaee650c58f",
+          "highlights": [
+            "First Hybrid Reasoning Model Rather than treating reasoning as a separate model, they’ve integrated it into a single, unified system — much like how humans use the same brain for both quick responses and deep reflection. This creates a more seamless experience for users. This philosophy manifests in several key ways: Dual-mode capability: Claude 3.7 Sonnet functions as both a standard LLM and a reasoning model in one.",
+            "This creates a more seamless experience for users. This philosophy manifests in several key ways: Dual-mode capability: Claude 3.7 Sonnet functions as both a standard LLM and a reasoning model in one. You can choose between normal responses and extended thinking mode, where it self-reflects before answering.",
+            "What are the new features on Claude 3.7 Sonnet? First Hybrid Reasoning Model Rather than treating reasoning as a separate model, they’ve integrated it into a single, unified system — much like how humans use the same brain for both quick responses and deep reflection. This creates a more seamless experience for users."
+          ],
+          "summary": "Claude 3.7 Sonnet is a hybrid reasoning model integrating reasoning directly into its core, unlike previous versions.  This allows for a dual-mode capability: standard LLM responses and an \"extended thinking\" mode with a customizable token budget (up to 128K) for deeper, more considered answers.  The article highlights its focus on real-world applications and improved coding capabilities compared to previous versions like Claude 3.5 Sonnet, though specific details on 3.5 advancements aren't provided.\n",
+          "publishedDate": "2025-02-27T19:08:03.000Z",
+          "source": "medium.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of Claude 3.7 and 3.5 Sonnet model advancements"
+        },
+        {
+          "title": "Claude Sonnet 3.5 vs Opus 3: Is the New Model Really Better?",
+          "url": "https://www.youtube.com/watch?v=GFRhJtn56BM",
+          "highlights": [
+            "[About](https://www.youtube.com/about/) [Press](https://www.youtube.com/about/press/) [Copyright](https://www.youtube.com/about/copyright/) [Contact us](https://www.youtube.com/t/contact_us/) [Creators](https://www.youtube.com/creators/) [Advertise](https://www.youtube.com/ads/) [Developers](https://developers.google.com/youtube) [Terms](https://www.youtube.com/t/terms) [Privacy](https://www.youtube.com/t/privacy) [Policy & Safety](https://www.youtube.com/about/policies/) [How YouTube works](https://www.youtube.com/howyoutubeworks?utm_campaign=ytgen&utm_source=ythp&utm_medium=LeftNav&utm_content=txt&u=https%3A%2F%2Fwww.youtube.com%2Fhowyoutubeworks%3Futm_source%3Dythp%26utm_medium%3DLeftNav%26utm_campaign%3Dytgen) [Test new features](https://www.youtube.com/new)"
+          ],
+          "summary": "This YouTube video compares Claude Sonnet 3.5 and Opus 3, but the provided text doesn't offer any details on their conceptual differences.  The text only shows the YouTube webpage structure and footer, not the video's content. To answer your query about the conceptual differences between Claude 3.7 and 3.5 Sonnet, please provide the transcript or content of the YouTube video.\n",
+          "publishedDate": "2024-07-03T00:00:00.000Z",
+          "source": "www.youtube.com",
+          "searchType": "neural",
+          "originalQuery": "Conceptual differences between Claude 3.7 and 3.5 Sonnet"
+        },
+        {
+          "title": "Claude 3.7 Sonnet - Try for Free with No Signup | HIX.AI",
+          "url": "https://hix.ai/claude/claude-3-7-sonnet",
+          "highlights": [
+            "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+          ],
+          "summary": "This webpage provides free access to Claude 3.7 Sonnet, but offers no information comparing it to Claude 3.5 Sonnet.  Therefore, no conceptual differences can be derived from the provided text.\n",
+          "source": "hix.ai",
+          "searchType": "neural",
+          "originalQuery": "Conceptual differences between Claude 3.7 and 3.5 Sonnet"
+        },
+        {
+          "title": "Claude 3.5 Sonnet New \\\"Computer Control\\\"",
+          "url": "https://www.youtube.com/watch?v=xLm1zsvj-Yg",
+          "highlights": [
+            "[About](https://www.youtube.com/about/) [Press](https://www.youtube.com/about/press/) [Copyright](https://www.youtube.com/about/copyright/) [Contact us](https://www.youtube.com/t/contact_us/) [Creators](https://www.youtube.com/creators/) [Advertise](https://www.youtube.com/ads/) [Developers](https://developers.google.com/youtube) [Impressum](https://www.youtube.com/t/impressum?hl=de&gl=DE) [Cancel Memberships](https://support.google.com/youtube/contact/de_cancellation) [Terms](https://www.youtube.com/t/terms) [Privacy](https://www.youtube.com/t/privacy) [Policy & Safety](https://www.youtube.com/about/policies/) [How YouTube works](https://www.youtube.com/howyoutubeworks?utm_campaign=ytgen&utm_source=ythp&utm_medium=LeftNav&utm_content=txt&u=https%3A%2F%2Fwww.youtube.com%2Fhowyoutubeworks%3Futm_source%3Dythp%26utm_medium%3DLeftNav%26utm_campaign%3Dytgen) [Test new features](https://www.youtube.com/new)"
+          ],
+          "summary": "The provided text does not contain information about Claude 3.7 or a comparison between Claude 3.7 and Claude 3.5 Sonnet.  The text only shows a YouTube video title and various YouTube footer links.  Therefore, no summary comparing the two Claude models can be generated.\n",
+          "publishedDate": "2024-10-23T00:00:00.000Z",
+          "source": "www.youtube.com",
+          "searchType": "neural",
+          "originalQuery": "Conceptual differences between Claude 3.7 and 3.5 Sonnet"
+        },
+        {
+          "title": "Claude 3.7 Sonnet vs Claude 3.5 Sonnet: What’s new?",
+          "url": "https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522",
+          "highlights": [
+            "While Claude 3.7 Sonnet showed an increased willingness to continue exchanges rather than refusing outright in some complex scenarios, potentially including malicious requests, Anthropic has implemented pre- and post-deployment defenses, including harmlessness training, updated system prompts, and classifiers to flag harmful behavior. [**How AI-Generated Content Can Boost Lead Generation for Your Business in 2025. ** \\",
+            "While [**Claude 3.5 Sonnet**](https://medium.com/@bernardloki/claude-3-5-sonnet-explained-what-makes-it-exceptional-e7636c33aeaf) represented a significant leap forward, outperforming the previous flagship model Claude 3 Opus in speed and cost-effectiveness, Claude 3.7 Sonnet continues this trajectory of improvement, albeit with a more pronounced emphasis on safety and responsible scaling alongside capability enhancements. Speaking of AI advancement, content creators and marketers looking to leverage AI capabilities might find [**Blaze AI’s**](https://get.blaze.ai/?fpr=prowriter) comprehensive solution worth exploring. Unlike language models that focus primarily on text generation, Blaze offers an end-to-end content management system that transforms ideas into multi-channel campaigns across over 100 platforms while maintaining brand consistency.",
+            "This suggests that the advancements in helpfulness have not come at the cost of increased risk in this critical area. [**Grok 3 Review: A Critical Look at xAI’s ‘Smartest AI’ Claim. ** \\"
+          ],
+          "summary": "Claude 3.7 Sonnet builds upon the improvements of Claude 3.5 Sonnet, focusing on safety and responsible scaling alongside enhanced capabilities.  While 3.5 Sonnet already outperformed its predecessors in speed, cost-effectiveness, nuanced understanding, and content generation, 3.7 Sonnet shows further advancements across multiple critical domains, according to benchmark tests.  The article highlights that these improvements raise the \"industry bar for intelligence.\"\n",
+          "publishedDate": "2025-04-01T15:49:55.000Z",
+          "source": "medium.com",
+          "searchType": "neural",
+          "originalQuery": "Impact of Claude 3.7 Sonnet improvements on AI capabilities"
+        },
+        {
+          "title": "Weights & Biases",
+          "url": "https://wandb.ai/byyoung3/Generative-AI/reports/Evaluating-Claude-3-7-Sonnet-Performance-reasoning-and-cost-optimization--VmlldzoxMTYzNDEzNQ",
+          "highlights": [
+            "When you visit any website, it may store or retrieve information on your browser, mostly in the form of cookies. This information might be about you, your preferences or your device and is mostly used to make the site work as you expect it to. The information does not usually directly identify you, but it can give you a more personalized web experience.",
+            "The information does not usually directly identify you, but it can give you a more personalized web experience. Because we respect your right to privacy, you can choose not to allow some types of cookies. Click on the different category headings to find out more and change our default settings.",
+            "This information might be about you, your preferences or your device and is mostly used to make the site work as you expect it to. The information does not usually directly identify you, but it can give you a more personalized web experience. Because we respect your right to privacy, you can choose not to allow some types of cookies."
+          ],
+          "summary": "The provided text is primarily about the Weights & Biases website's cookie policy and does not contain any information about Claude 3.7, sonnets, or AI capabilities.  Therefore, no summary addressing the user's query can be generated.  The webpage appears to be experiencing an error.\n",
+          "source": "wandb.ai",
+          "searchType": "neural",
+          "originalQuery": "Impact of Claude 3.7 Sonnet improvements on AI capabilities"
+        },
+        {
+          "title": "Claude 3.5 Sonnet New \\\"Computer Control\\\"",
+          "url": "https://www.youtube.com/watch?v=xLm1zsvj-Yg",
+          "highlights": [
+            "[About](https://www.youtube.com/about/) [Press](https://www.youtube.com/about/press/) [Copyright](https://www.youtube.com/about/copyright/) [Contact us](https://www.youtube.com/t/contact_us/) [Creators](https://www.youtube.com/creators/) [Advertise](https://www.youtube.com/ads/) [Developers](https://developers.google.com/youtube) [Impressum](https://www.youtube.com/t/impressum?hl=de&gl=DE) [Cancel Memberships](https://support.google.com/youtube/contact/de_cancellation) [Terms](https://www.youtube.com/t/terms) [Privacy](https://www.youtube.com/t/privacy) [Policy & Safety](https://www.youtube.com/about/policies/) [How YouTube works](https://www.youtube.com/howyoutubeworks?utm_campaign=ytgen&utm_source=ythp&utm_medium=LeftNav&utm_content=txt&u=https%3A%2F%2Fwww.youtube.com%2Fhowyoutubeworks%3Futm_source%3Dythp%26utm_medium%3DLeftNav%26utm_campaign%3Dytgen) [Test new features](https://www.youtube.com/new)"
+          ],
+          "summary": "The provided text is primarily a YouTube page footer and does not contain information about Claude 3.5 Sonnet or its impact on AI capabilities.  Therefore, no summary regarding the user's query can be generated from this source.  The linked video is likely where such information would reside, but its content is unavailable.\n",
+          "publishedDate": "2024-10-23T00:00:00.000Z",
+          "source": "www.youtube.com",
+          "searchType": "neural",
+          "originalQuery": "Impact of Claude 3.7 Sonnet improvements on AI capabilities"
+        },
+        {
+          "title": "Claude 3.5 sonnet overlooked exploitation",
+          "url": "https://forum.level1techs.com/t/claude-3-5-sonnet-overlooked-exploitation/218989",
+          "highlights": [
+            "\n \n \n Loading \n \n \n \n \n Return to Level1Techs.com \n \n \n"
+          ],
+          "summary": "The provided text only shows a loading message and a link back to Level1Techs.com.  Therefore, no technical analysis of Claude 3.7 and 3.5 Sonnet system cards can be provided.  The webpage content is insufficient to answer your query.\n",
+          "publishedDate": "2024-10-25T15:26:14.000Z",
+          "source": "forum.level1techs.com",
+          "searchType": "neural",
+          "originalQuery": "Technical analysis of Claude 3.7 and 3.5 Sonnet system cards"
+        },
+        {
+          "title": "Claude 3.7 Sonnet is unbelievable with MCP (capabilities overview and video) - Discussion - Cursor - Community Forum",
+          "url": "https://forum.cursor.com/t/claude-3-7-sonnet-is-unbelievable-with-mcp-capabilities-overview-and-video/56325",
+          "highlights": [
+            " Here’s a quick taste of how powerful this model is. Things went from this to insane pretty quickly, if you can guess from the context of what’s happening in the video and what I’m up to   1.",
+            "Things went from this to insane pretty quickly, if you can guess from the context of what’s happening in the video and what I’m up to   1. Claude was thinking for nearly 3 minutes and showed its own 'Aha moment' but with \"Actually...\" instead of \"Wait...\" ",
+            "EDIT: Sorry forgot to add that I can’t get MCP working on Cursor right now but don’t really need it anyway for now. If someone wants to share results?   I’ve been staying away from any talk about this model so I have no idea on what people’s impressions are - let’s just say I was waiting for RL to come to Claude. "
+          ],
+          "summary": "This forum post discusses the impressive capabilities of Claude 3.7, particularly when used with the Multi-Causal Processing (MCP) system.  The author highlights several key observations after extended use:  Claude 3.7 exhibited prolonged \"thinking\" periods (up to 3 minutes), demonstrating self-reflection (\"Aha\" moments).  It also learned to utilize MCP to communicate with multiple instances of itself and recursively call tools, planning steps and making notes to optimize its processes.  However, the post notes a limitation:  The Anthropic Claude Desktop has a 45-50 turn, 10+ minute limit, resulting in the loss of long conversations.  The user was unable to get MCP working with Cursor at the time of posting.  No technical analysis comparing Claude 3.7 and 3.5 Sonnet is provided.\n",
+          "publishedDate": "2025-02-27T06:53:34.000Z",
+          "source": "forum.cursor.com",
+          "searchType": "neural",
+          "originalQuery": "Technical analysis of Claude 3.7 and 3.5 Sonnet system cards"
+        },
+        {
+          "title": "SmythOS - Claude 3.7 Sonnet: An In-Depth Analysis",
+          "url": "https://smythos.com/news/claude-3-7-sonnet-an-in-depth-analysis/",
+          "highlights": [
+            "For example, Anthropic previously showed Claude 3 Opus slightly outscoring GPT-4 on a range of academic and coding benchmarks, while GPT-4 still led on some creative and common-sense tasks. With Claude 3.7 Sonnet being an upgrade to the mid-tier model, we can expect it now rivals or exceeds the earlier top-tier in many areas. In short, Claude 3.7 is **on par with the best of GPT-4** for most tasks, and its unique features offer a differentiator.",
+            "It was trained with a focus on real-world programming challenges and it shows strong gains in writing and debugging code. Alongside the model, Anthropic introduced **Claude Code**, a command-line tool (in limited preview) that lets developers use Claude as an “agentic” coding assistant. Claude Code can **browse and modify codebases**, run tests, use command-line tools, and even commit changes to GitHub, all while keeping the developer in the loop at each step.",
+            "[](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MTQiIGhlaWdodD0iNDI2IiB2aWV3Qm94PSIwIDAgNzE0IDQyNiI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgc3R5bGU9ImZpbGw6cmdiYSgwLDAsMCwwKSIvPjwvc3ZnPg==)Claude 3.7 Sonnet excels across instruction-following, general reasoning, multimodal capabilities, and agentic coding, with extended thinking providing a notable boost in math and science. - **State-of-the-Art Benchmark Results:** Claude 3.7 has achieved **state-of-the-art scores** on multiple challenging evaluations. For example, it ranked at the top on **SWE-Bench (Verified)**, a benchmark that tests an AI’s ability to solve real-world software engineering issues."
+          ],
+          "summary": "Claude 3.7 Sonnet, released in February 2025, is Anthropic's large language model (LLM) featuring a hybrid reasoning approach.  It operates in two modes: a fast standard mode and an extended thinking mode that reveals the model's step-by-step reasoning process to the user.  Key technical specifications include a 200,000-token context window,  multimodal capabilities (processing images, PDFs, etc.), and a speed slightly slower than Claude 3.5 Haiku but faster than Claude 3 Opus.  While the exact parameter count isn't specified, it's noted to be on the order of 100+ billion (compared to approximately 175B for Claude 3.5 Sonnet).  The document does not provide a detailed technical analysis specifically comparing the system cards of Claude 3.7 and 3.5 Sonnet.  Information on pricing is available: $20/month for the Pro subscription and API pricing of $15 per million input tokens and $75 per million output tokens.  The knowledge cutoff is October 2024.\n",
+          "publishedDate": "2025-04-14T10:18:01.000Z",
+          "source": "smythos.com",
+          "searchType": "neural",
+          "originalQuery": "Technical analysis of Claude 3.7 and 3.5 Sonnet system cards"
+        }
+      ]
+    }
+  },
+  "approachB": {
+    "queryGeneration": {
+      "reasoning": "The research task requires a detailed comparison of two specific AI models, Claude 3.7 Sonnet and Claude 3.5 Sonnet, as described in their system card papers. The goal is to extract unique insights from these documents, focusing on differences and similarities between the models. The primary query is designed to directly address the task by asking for a comparison based on the system card papers, which are likely to contain detailed technical and performance information. The alternative queries are crafted to explore different aspects of the models, such as their unique features, performance metrics, and potential applications, which can provide a broader understanding of their differences and similarities.",
+      "primaryQuery": "What are the unique insights from the system card papers of Anthropic's Claude 3.7 Sonnet and 3.5 Sonnet, and how do these models compare and contrast?",
+      "alternativeQueries": [
+        "What are the key differences in performance and capabilities between Claude 3.7 Sonnet and 3.5 Sonnet as described in their system card papers?",
+        "How do the design and architecture of Claude 3.7 Sonnet differ from Claude 3.5 Sonnet according to their system card papers?",
+        "What unique features are highlighted in the system card papers of Claude 3.7 Sonnet and 3.5 Sonnet, and how do these features impact their applications?"
+      ]
+    },
+    "execution": [
+      {
+        "query": "What are the unique insights from the system card papers of Anthropic's Claude 3.7 Sonnet and 3.5 Sonnet, and how do these models compare and contrast?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Claude 3.7 Sonnet introduces a extended thinking mode, allowing the model to reason at length before providing a final answer, which can be toggled on or off ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)). In contrast to Claude 3.5 Sonnet, Claude 3.7 Sonnet demonstrates improved responses to ambiguous or potentially harmful user requests, reducing unnecessary refusals by 45% in standard thinking mode and 31% in extended thinking mode ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)). The system card also highlights that Claude 3.7 Sonnet's reasoning process is visible to users, which can enhance user experience and trust, support safety research, and potentially lead to misuse ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)).\n",
+          "citations": [
+            {
+              "title": "",
+              "url": "https://anthropic.com/claude-3-7-sonnet-system-card"
+            }
+          ]
+        }
+      },
+      {
+        "query": "What are the key differences in performance and capabilities between Claude 3.7 Sonnet and 3.5 Sonnet as described in their system card papers?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Claude 3.7 Sonnet offers several improvements over Claude 3.5 Sonnet, including enhanced performance in coding, math, physics, and instruction-following tasks ([anthropic.com](https://www.anthropic.com/news/claude-3-7-sonnet)). In the standard mode, Claude 3.7 Sonnet is an upgraded version of 3.5 Sonnet, while the extended thinking mode allows the model to self-reflect before answering, leading to improved performance ([anthropic.com](https://www.anthropic.com/news/claude-3-7-sonnet)).\n\nClaude 3.7 Sonnet also demonstrates a more streamlined implementation, initializing variables more efficiently and handling negative values explicitly ([portkey.ai](https://portkey.ai/blog/prompting-claude-3-5-vs-3-7)). It excels in real-world coding tasks, with improvements in handling complex codebases and advanced tool use ([anthropic.com](https://www.anthropic.com/news/claude-3-7-sonnet)). In evaluations, Claude 3.7 Sonnet has shown state-of-the-art performance on SWE-bench Verified and TAU-bench, which test AI models' ability to solve real-world software issues and complex tasks ([anthropic.com](https://www.anthropic.com/news/claude-3-7-sonnet)).\n",
+          "citations": [
+            {
+              "title": "Claude 3.7 Sonnet and Claude Code",
+              "url": "https://www.anthropic.com/news/claude-3-7-sonnet"
+            },
+            {
+              "title": "Prompting Claude 3.5 vs 3.7",
+              "url": "https://portkey.ai/blog/prompting-claude-3-5-vs-3-7"
+            }
+          ]
+        }
+      },
+      {
+        "query": "How do the design and architecture of Claude 3.7 Sonnet differ from Claude 3.5 Sonnet according to their system card papers?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Claude 3.7 Sonnet improves upon Claude 3.5 Sonnet in several key areas, including reasoning, coding performance, and multilingual support ([medium.com](https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522)). It also features enhanced safety measures and a refined approach to handling ambiguous requests, focusing on appropriate harmlessness to reduce unnecessary refusals ([medium.com](https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522)). Furthermore, Claude 3.7 Sonnet introduces visible extended thinking, allowing users to observe the model's step-by-step reasoning process, a feature not explicitly present in Claude 3.5 Sonnet ([medium.com](https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522)).\n",
+          "citations": [
+            {
+              "title": "Claude 3.7 Sonnet vs Claude 3.5 Sonnet: What’s new?",
+              "url": "https://medium.com/@bernardloki/claude-3-7-sonnet-vs-claude-3-5-sonnet-whats-new-ae06cf8e4522"
+            }
+          ]
+        }
+      },
+      {
+        "query": "What unique features are highlighted in the system card papers of Claude 3.7 Sonnet and 3.5 Sonnet, and how do these features impact their applications?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Claude 3.7 Sonnet introduces extended thinking mode, allowing the model to produce a series of tokens for in-depth reasoning before providing a final answer ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)). This feature allows Claude to spend more time on complex questions, potentially leading to better outputs, and users can specify the number of tokens used for extended thinking ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)). In contrast to the 3.5 Sonnet, the 3.7 Sonnet also shows improved performance in handling ambiguous or potentially harmful user requests, reducing unnecessary refusals by 45% in standard thinking mode and 31% in extended thinking mode ([anthropic.com](https://anthropic.com/claude-3-7-sonnet-system-card)).\n",
+          "citations": [
+            {
+              "title": "",
+              "url": "https://anthropic.com/claude-3-7-sonnet-system-card"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
