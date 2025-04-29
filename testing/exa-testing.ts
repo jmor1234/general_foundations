@@ -79,7 +79,7 @@ async function runTests() {
   console.log('--- Starting Single Research Task Test ---');
 
   // <<< Select the index of the task to run >>>
-  const taskIndexToRun = 0; // Manually change this index (0, 1, 2, ...) 
+  const taskIndexToRun = 4; // Manually change this index (0, 1, 2, ...) 
   
   if (taskIndexToRun < 0 || taskIndexToRun >= researchTasks.length) {
     console.error(`Error: Invalid task index ${taskIndexToRun}. Must be between 0 and ${researchTasks.length - 1}.`);

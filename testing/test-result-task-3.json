@@ -1,0 +1,479 @@
+{
+  "task": "All of the top frontier model providers now offer a deep research like product, what is this fundamentally and how does it work?",
+  "approachA": {
+    "queryGeneration": {
+      "keywordQueries": [
+        "frontier model providers deep research product",
+        "deep research product functionality AI",
+        "frontier model AI research tools",
+        "AI deep research product features"
+      ],
+      "neuralQueries": [
+        "Understanding how frontier model providers' deep research products operate",
+        "Exploration of AI-driven deep research tools by leading model providers",
+        "Conceptual overview of deep research products in AI frontier models",
+        "Analysis of the functionality and impact of AI deep research products"
+      ],
+      "dateFilters": {}
+    },
+    "execution": {
+      "searchConfig": {
+        "numResults": 3,
+        "useAutoprompt": true,
+        "highlights": {
+          "numSentences": 3,
+          "highlightsPerUrl": 3
+        },
+        "summary": {}
+      },
+      "aggregatedResults": [
+        {
+          "title": "Introducing deep research - OpenAI",
+          "url": "https://openai.com/index/introducing-deep-research/",
+          "highlights": [
+            "For **multi-faceted, domain-specific** inquiries where depth and detail are critical, deep research’s ability to conduct extensive exploration and cite each claim is the difference between a quick summary and a well-documented, verified answer that can be usable as a work product. Deep research was trained using end-to-end reinforcement learning on hard browsing and reasoning tasks across a range of domains. Through that training, it learned to plan and execute a multi-step trajectory to find the data it needs, backtracking and reacting to real-time information where necessary.",
+            "Powered by a version of the upcoming OpenAI o3 model that’s optimized for web browsing and data analysis, it leverages reasoning to search, interpret, and analyze massive amounts of text, images, and PDFs on the internet, pivoting as needed in reaction to information it encounters. Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture.",
+            "Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture. Every output is fully documented, with clear citations and a summary of its thinking, making it easy to reference and verify the information."
+          ],
+          "summary": "OpenAI's Deep Research, available to ChatGPT Pro users (Plus and Team users soon), is a new agent capable of conducting extensive online research for complex tasks.  It leverages the upcoming OpenAI o3 model, optimized for web browsing and data analysis, to synthesize information from diverse online sources (text, images, PDFs)  in a fraction of the time it would take a human.  While not explicitly stated as a \"frontier model,\" its ability to independently research, reason, and consolidate insights from across the web positions it as a cutting-edge product in the field of AI-powered research tools.\n",
+          "publishedDate": "2025-02-02T00:00:00.000Z",
+          "source": "openai.com",
+          "searchType": "keyword",
+          "originalQuery": "frontier model providers deep research product"
+        },
+        {
+          "title": "The Differences between Deep Research, Deep ... - Han Lee",
+          "url": "https://leehanchung.github.io/blogs/2025/02/26/deep-research/",
+          "highlights": [
+            "We’ve developed a conceptual map to evaluate the Deep Research capabilities of various popular services. The vertical axis measures the depth of research, defined by how many iterative cycles a service performs to gather additional information based on prior findings. The horizontal axis assesses the level of training, ranging from hand-tuned systems (e.g., those using manually crafted prompts) on one end to fully trained systems leveraging machine learning techniques on the other.",
+            "The vertical axis measures the depth of research, defined by how many iterative cycles a service performs to gather additional information based on prior findings. The horizontal axis assesses the level of training, ranging from hand-tuned systems (e.g., those using manually crafted prompts) on one end to fully trained systems leveraging machine learning techniques on the other. Examples of trained systems include:",
+            "Alongside these, dozens of copycat open-source implementations of Deep Research have popped up on GitHub. It seems Deep Research is the Retrieval-Augmented Generation (RAG) of 2025—everything is being rebranded and marketed as “Deep Research” without a clear definition of what it actually entails. > \"”Deep Research uses AI to explore complex topics on your behalf and provide you with findings in a comprehensive, easy-to-read report, and is a first look at how Gemini is getting even better at tackling complex tasks to save you time."
+          ],
+          "summary": "Google, OpenAI, and Perplexity all offer \"Deep Research\" products, which are essentially report generation systems using LLMs to iteratively search, analyze information, and produce detailed reports in response to user queries.  These systems differ in implementation details but share the core functionality of using LLMs as agents to gather and synthesize information from multiple online sources.  The blog post highlights that this approach, while currently trendy,  builds upon earlier work in Retrieval-Augmented Generation (RAG) and utilizes techniques like composite patterns and step-back prompting to structure the report generation process.  Alibaba and xAI also offer similar deep search capabilities integrated into their chatbot assistants.\n",
+          "publishedDate": "2025-02-26T00:00:00.000Z",
+          "source": "leehanchung.github.io",
+          "searchType": "keyword",
+          "originalQuery": "frontier model providers deep research product"
+        },
+        {
+          "title": "Google Unveils Huge AI Updates: Gemini 2.0, Deep Research, and ...",
+          "url": "https://www.marketingaiinstitute.com/blog/gemini-2.0-deep-research",
+          "highlights": [
+            "You enter a prompt into the tool, telling it what you want to research. It creates a multi-step research plan, which you tweak or approve. And then it takes a few minutes to do all the research for you by analyzing dozens or hundreds of websites.",
+            "\"Deep Research was one of those’ wow’ moments,” says Roetzer. You enter a prompt into the tool, telling it what you want to research. It creates a multi-step research plan, which you tweak or approve.",
+            "It creates a multi-step research plan, which you tweak or approve. And then it takes a few minutes to do all the research for you by analyzing dozens or hundreds of websites. Last but certainly not least: Google also unveiled [Project Mariner](https://techcrunch.com/2024/12/11/google-unveils-project-mariner-ai-agents-to-use-the-web-for-you/), a research prototype that can take control of your Chrome browser—moving the cursor, clicking buttons, filling out forms, and navigating websites."
+          ],
+          "summary": "Google's recent announcements include Gemini 2.0 and a powerful research tool called Deep Research (currently in Gemini 1.5 Pro).  Deep Research acts as an AI research assistant, creating multi-step research plans, analyzing information from numerous webpages (dozens or even hundreds), and compiling comprehensive reports.  It significantly reduces research time; one example cited involved a project that took minutes with Deep Research but would have required three to five hours manually.  While the full Gemini 2.0 model isn't yet available (expected around April 2025),  the existing features showcase Google's progress in creating fully multimodal models trained on multimodal data, a trend also being followed by other frontier model companies.\n",
+          "publishedDate": "2024-12-17T15:01:42.000Z",
+          "source": "www.marketingaiinstitute.com",
+          "searchType": "keyword",
+          "originalQuery": "frontier model providers deep research product"
+        },
+        {
+          "title": "Introducing deep research - OpenAI",
+          "url": "https://openai.com/index/introducing-deep-research/",
+          "highlights": [
+            "Powered by a version of the upcoming OpenAI o3 model that’s optimized for web browsing and data analysis, it leverages reasoning to search, interpret, and analyze massive amounts of text, images, and PDFs on the internet, pivoting as needed in reaction to information it encounters. Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture.",
+            "For **multi-faceted, domain-specific** inquiries where depth and detail are critical, deep research’s ability to conduct extensive exploration and cite each claim is the difference between a quick summary and a well-documented, verified answer that can be usable as a work product. Deep research was trained using end-to-end reinforcement learning on hard browsing and reasoning tasks across a range of domains. Through that training, it learned to plan and execute a multi-step trajectory to find the data it needs, backtracking and reacting to real-time information where necessary.",
+            "Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture. Every output is fully documented, with clear citations and a summary of its thinking, making it easy to reference and verify the information."
+          ],
+          "summary": "OpenAI's Deep Research is an AI-powered research agent integrated into ChatGPT (available to Pro users now, Plus and Team users soon).  It autonomously researches complex topics online, synthesizing information from hundreds of sources (web pages, images, PDFs) to produce comprehensive reports.  It uses reasoning and a version of the upcoming OpenAI o3 model, optimized for web browsing and data analysis.  Users input a query (e.g., competitive analysis of streaming platforms), optionally attaching files for context. Deep Research then independently searches, analyzes, and presents findings with full citations, taking 5-30 minutes to complete.  The final report includes a summary of its process and will soon include images and data visualizations.  Unlike GPT-4, which excels at real-time conversations, Deep Research is designed for in-depth, domain-specific research requiring extensive exploration and detailed citation.\n",
+          "publishedDate": "2025-02-02T00:00:00.000Z",
+          "source": "openai.com",
+          "searchType": "keyword",
+          "originalQuery": "deep research product functionality AI"
+        },
+        {
+          "title": "Gemini Deep Research - your personal research assistant",
+          "url": "https://gemini.google/overview/deep-research/?hl=en",
+          "highlights": [
+            "When Deep Research launched in December it was powered by Gemini 1.5 Pro. With the introduction of Gemini 2.0 Flash Thinking (experimental) we were able to dramatically improve both the quality and serving efficiency of this product. With thinking models, Gemini takes more time to plan out its approach before it makes its next steps.",
+            "With the introduction of Gemini 2.0 Flash Thinking (experimental) we were able to dramatically improve both the quality and serving efficiency of this product. With thinking models, Gemini takes more time to plan out its approach before it makes its next steps. This innate characteristic of self-reflection and planning makes it a great fit for these kinds of long running agentic tasks.",
+            "Get up to speed on just about anything with Deep Research, an agentic feature in Gemini that can automatically browse up to hundreds of websites on your behalf, think through its findings, and create insightful multi-page, reports that you can turn into engaging podcast-style conversations. - **Breaking down the problem:** When presented with a complex user query, the system first formulates a detailed research plan, breaking the problem into a series of smaller, manageable sub-tasks. You’re in control of the plan: Gemini presents it to you, and you can refine it to make sure it’s focused on the right areas."
+          ],
+          "summary": "Gemini Deep Research, powered by Gemini 2.0 Flash Thinking, is an AI-powered research assistant that autonomously searches and browses hundreds of websites to create comprehensive research reports.  Its functionality includes:  breaking down complex research tasks into sub-tasks; intelligently searching and browsing the web for relevant information; reasoning through findings iteratively; and synthesizing results into multi-page reports, also available as audio overviews.  This allows users to conduct competitive analysis, due diligence, topic understanding, and product comparisons, moving beyond simple question-answering to collaborative research.  Access is available on desktop and mobile in many countries and languages, with expanded access for Gemini Advanced users.\n",
+          "publishedDate": "2025-03-04T17:01:22.000Z",
+          "source": "gemini.google",
+          "searchType": "keyword",
+          "originalQuery": "deep research product functionality AI"
+        },
+        {
+          "title": "Introducing Perplexity Deep Research",
+          "url": "https://www.perplexity.ai/hub/blog/introducing-perplexity-deep-research",
+          "highlights": [
+            "Deep Research is available on Web starting today and will soon be rolling out to iOS, Android, and Mac. (Be sure update your apps to the latest version. ) To give it a try, go to perplexity.ai and select “Deep Research” from the mode selector in the search box before submitting your query.",
+            "Deep Research is available on Web starting today and will soon be rolling out to iOS, Android, and Mac. (Be sure update your apps to the latest version. ) To give it a try, go to perplexity.ai and select “Deep Research” from the mode selector in the search box before submitting your query.",
+            "Deep Research takes question answering to the next level by spending 2-4 minutes doing the work it would take a human expert many hours to perform. Here’s how it works: Research with reasoning - Equipped with search and coding capabilities, Perplexity’s Deep Research mode iteratively searches, reads documents, and reasons about what to do next, refining its research plan as it learns more about the subject areas. This is similar to how a human might research a new topic, refining one’s understanding throughout the process."
+          ],
+          "summary": "Perplexity AI's new Deep Research feature conducts in-depth research autonomously.  It searches hundreds of sources, reasons through the information, and generates a comprehensive report.  This functionality excels at expert-level tasks across various fields (finance, marketing, product research, etc.).  The process involves iterative searching and reasoning, culminating in a shareable report (PDF or Perplexity Page).  Deep Research achieves high accuracy scores on benchmarks like Humanity's Last Exam (21.1%) and SimpleQA (93.9%), completing most tasks in under 3 minutes.  Free access is limited; unlimited queries are available to Pro subscribers.\n",
+          "publishedDate": "2025-04-18T14:52:01.000Z",
+          "source": "www.perplexity.ai",
+          "searchType": "keyword",
+          "originalQuery": "deep research product functionality AI"
+        },
+        {
+          "title": "Mistral AI | Frontier AI in your hands",
+          "url": "https://mistral.ai/",
+          "highlights": [
+            "We make compute efficient, useful and powerful AI models with both a strong research focus and a fast-paced entrepreneurial mindset. [Join us](https://jobs.lever.co/mistral)\n\n##### Curious? [Sign up](https://console.mistral.ai/) [Join us](https://jobs.lever.co/mistral)",
+            "[](https://mistral.ai/images/partners/cma_cgm.png)\n\n! [Work with Mistral AI](https://mistral.ai/images/home/mistral-team-102523.jpg)\n\n# Work with Mistral AI\n\nWe’re a small, creative team with high scientific standards. We make compute efficient, useful and powerful AI models with both a strong research focus and a fast-paced entrepreneurial mindset.",
+            "[Work with Mistral AI](https://mistral.ai/images/home/mistral-team-102523.jpg)\n\n# Work with Mistral AI\n\nWe’re a small, creative team with high scientific standards. We make compute efficient, useful and powerful AI models with both a strong research focus and a fast-paced entrepreneurial mindset. [Join us](https://jobs.lever.co/mistral)\n\n##### Curious?"
+          ],
+          "summary": "Mistral AI offers open-source and commercial generative AI models.  Their open-source models (Mistral 7B, Mixtral 8x7B, Mixtral 8x22B) are available for download or use via their platform under the Apache 2.0 license.  For commercial applications, Mistral offers optimized models (Mistral Small and Mistral Large) accessible through their platform and cloud partners (Azure, AWS, Snowflake).  These models are described as having high performance, efficiency, and extra capabilities.  Mistral emphasizes openness, portability, value, speed, and customizability in their AI technology.  While not explicitly stated as \"research tools,\" the availability of open-source models and the ability to customize them suggests suitability for AI research.\n",
+          "publishedDate": "2024-12-19T21:27:33.000Z",
+          "source": "mistral.ai",
+          "searchType": "keyword",
+          "originalQuery": "frontier model AI research tools"
+        },
+        {
+          "title": "This Tool Probes Frontier AI Models for Lapses in Intelligence - WIRED",
+          "url": "https://www.wired.com/story/this-tool-probes-frontier-ai-models-for-lapses-in-intelligence/",
+          "highlights": [
+            "He says that most are using it to improve the reasoning capabilities of their best models. AI reasoning involves a model trying to break a problem into constituent parts in order to solve it more effectively. The approach relies heavily on post-training from users to determine whether the model has solved a problem correctly.",
+            "Berrios says that several frontier AI model companies are using the tool already. He says that most are using it to improve the reasoning capabilities of their best models. AI reasoning involves a model trying to break a problem into constituent parts in order to solve it more effectively.",
+            "Scale says it is becoming more challenging to measure improvements in AI models, however, as they get better at acing existing tests. The company says its new tool offers a more comprehensive picture by combining many different benchmarks and can be used to devise custom tests of a model’s abilities, like probing its reasoning in different languages. Scale’s own AI can take a given problem and generate more examples, allowing for a more comprehensive test of a model’s skills."
+          ],
+          "summary": "Scale AI, a company assisting in the development of frontier AI models, has created Scale Evaluation. This tool automatically tests AI models across numerous benchmarks, identifies weaknesses, and suggests training data to improve performance.  It helps pinpoint areas needing improvement, such as observed degradation in reasoning capabilities when presented with non-English prompts.  Several leading AI companies are already using Scale Evaluation to enhance their models' reasoning abilities and overall performance.  The tool contributes to ongoing research into improving the capabilities and reliability of frontier AI models.\n",
+          "publishedDate": "2025-04-02T16:00:00.000Z",
+          "source": "www.wired.com",
+          "searchType": "keyword",
+          "originalQuery": "frontier model AI research tools"
+        },
+        {
+          "title": "Which AI to Use Now: An Updated Opinionated Guide (Updated ...",
+          "url": "https://www.oneusefulthing.org/p/which-ai-to-use-now-an-updated-opinionated",
+          "highlights": [
+            "Writing this is getting more challenging. AI models are gaining capabilities at an increasingly rapid rate, new companies are releasing new models, and nothing is well documented or well understood. In fact, in the few days I have been working on this draft, I had to add an entirely new model and update the chart below multiple times due to new releases.",
+            "For very hard questions, especially in academic research, math, or computer science, you will want to use a reasoning model. Otherwise, a standard chat model is fine. Not all AIs can access the web and do searches to learn new information past their original training.",
+            "Not in some hypothetical future. Today. Every six months or so, I have written an opinionated guide for individual users of AI, not specializing in any one type of use, but as a general overview. Writing this is getting more challenging."
+          ],
+          "summary": "This article discusses currently available AI models, focusing on ease of use and access via phone apps.  While it doesn't directly address AI research tools, it highlights three leading \"frontier models\" (the most advanced AIs): Claude (Anthropic), Gemini (Google), and ChatGPT (OpenAI).  These require paid subscriptions ($20/month typically) for full access to their most capable versions.  The article also mentions other models like Grok (X.ai), Copilot (Microsoft), and DeepSeek (Chinese),  but emphasizes the paid frontier models as the best options for most users.  No specific research tools are mentioned.\n",
+          "publishedDate": "2025-01-26T12:45:48.000Z",
+          "source": "www.oneusefulthing.org",
+          "searchType": "keyword",
+          "originalQuery": "frontier model AI research tools"
+        },
+        {
+          "title": "Deep Research: Transforming the Creation of Learning Materials ...",
+          "url": "https://mitsloanedtech.mit.edu/2025/03/26/deep-research-transforming-the-creation-of-learning-materials-with-research-backed-ai/",
+          "highlights": [
+            " It’s important to note that despite its impressive capabilities, Deep Research is not infallible. The tool may occasionally generate content that requires further verification or additional contextual refinement. As such, while it can save significant time in the initial research phase, the final content should be carefully reviewed by subject matter experts.",
+            " One of the recurring challenges in academic research is the time-intensive process of data collation and source verification. Deep Research mitigates this challenge by:   Rapid Information Retrieval: Delivering a fully fleshed-out case study in a matter of minutes. ",
+            "Before generating the full case study, it asked these clarifying questions:   Do you have a specific company or real-world example in mind for the story-driven introduction, or should I select one?   Are you looking for a particular industry focus (e.g., tech, finance, pharmaceuticals)? "
+          ],
+          "summary": "Deep Research, a feature of ChatGPT Plus, uses AI to perform advanced searches and reasoning across diverse datasets.  Key features include in-depth analysis generating literature reviews and insights from publicly available information; structured output tailored to user requests (e.g., introductions, arguments, conclusions); source transparency, providing links to the excerpts used; and significant time efficiency (e.g., a 16-page case study was produced in 6 minutes using 22 sources).  The tool is interactive, prompting clarifying questions from the user to refine the output.\n",
+          "publishedDate": "2025-03-26T00:00:00.000Z",
+          "source": "mitsloanedtech.mit.edu",
+          "searchType": "keyword",
+          "originalQuery": "AI deep research product features"
+        },
+        {
+          "title": "Introducing deep research - OpenAI",
+          "url": "https://openai.com/index/introducing-deep-research/",
+          "highlights": [
+            "For **multi-faceted, domain-specific** inquiries where depth and detail are critical, deep research’s ability to conduct extensive exploration and cite each claim is the difference between a quick summary and a well-documented, verified answer that can be usable as a work product. Deep research was trained using end-to-end reinforcement learning on hard browsing and reasoning tasks across a range of domains. Through that training, it learned to plan and execute a multi-step trajectory to find the data it needs, backtracking and reacting to real-time information where necessary.",
+            "Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture. Every output is fully documented, with clear citations and a summary of its thinking, making it easy to reference and verify the information.",
+            "Powered by a version of the upcoming OpenAI o3 model that’s optimized for web browsing and data analysis, it leverages reasoning to search, interpret, and analyze massive amounts of text, images, and PDFs on the internet, pivoting as needed in reaction to information it encounters. Deep research is built for people who do intensive knowledge work in areas like finance, science, policy, and engineering and need thorough, precise, and reliable research. It can be equally useful for discerning shoppers looking for hyper-personalized recommendations on purchases that typically require careful research, like cars, appliances, and furniture."
+          ],
+          "summary": "OpenAI's Deep Research, available to ChatGPT Pro users (Plus and Team users soon), is an AI agent performing multi-step internet research for complex tasks.  It synthesizes information from hundreds of online sources (text, images, PDFs) to create comprehensive reports, comparable to a research analyst's work. Key features include:  independent research across the web,  reasoning capabilities to interpret and analyze data, full documentation with citations, handling of attached files/spreadsheets for context, and notification upon completion (5-30 minute processing time).  Future updates will include embedded images and data visualizations.  It's designed for detailed, domain-specific inquiries requiring depth and extensive source verification, unlike the real-time capabilities of GPT-4.\n",
+          "publishedDate": "2025-02-02T00:00:00.000Z",
+          "source": "openai.com",
+          "searchType": "keyword",
+          "originalQuery": "AI deep research product features"
+        },
+        {
+          "title": "Gemini Deep Research - your personal research assistant",
+          "url": "https://gemini.google/overview/deep-research/?hl=en",
+          "highlights": [
+            "When Deep Research launched in December it was powered by Gemini 1.5 Pro. With the introduction of Gemini 2.0 Flash Thinking (experimental) we were able to dramatically improve both the quality and serving efficiency of this product. With thinking models, Gemini takes more time to plan out its approach before it makes its next steps.",
+            "Get up to speed on just about anything with Deep Research, an agentic feature in Gemini that can automatically browse up to hundreds of websites on your behalf, think through its findings, and create insightful multi-page, reports that you can turn into engaging podcast-style conversations. - **Breaking down the problem:** When presented with a complex user query, the system first formulates a detailed research plan, breaking the problem into a series of smaller, manageable sub-tasks. You’re in control of the plan: Gemini presents it to you, and you can refine it to make sure it’s focused on the right areas.",
+            "With the introduction of Gemini 2.0 Flash Thinking (experimental) we were able to dramatically improve both the quality and serving efficiency of this product. With thinking models, Gemini takes more time to plan out its approach before it makes its next steps. This innate characteristic of self-reflection and planning makes it a great fit for these kinds of long running agentic tasks."
+          ],
+          "summary": "Gemini Deep Research is an AI-powered research assistant that autonomously browses hundreds of websites, analyzes information, and generates comprehensive multi-page reports (also available as audio overviews).  Key features include:  planning a research strategy based on user prompts, searching and browsing the web for relevant information, reasoning through findings iteratively, and reporting synthesized results.  It's designed for tasks like competitive analysis, due diligence, topic understanding, and product comparisons.  Access is available on desktop and mobile in many countries and languages, with expanded access for Google Workspace and Gemini Advanced users.\n",
+          "publishedDate": "2025-03-04T17:01:22.000Z",
+          "source": "gemini.google",
+          "searchType": "keyword",
+          "originalQuery": "AI deep research product features"
+        },
+        {
+          "title": "Building Blocks to Understand Decentralized Training",
+          "url": "https://paragraph.com/@frontier/building-blocks-to-understand-decentralized-training",
+          "highlights": [
+            ""
+          ],
+          "summary": "The provided text is empty (`<div></div>`).  Therefore, no summary about Frontier model providers' deep research products can be generated.  To provide a helpful summary, please provide the actual text content of the webpage.\n",
+          "publishedDate": "2025-03-03T15:52:09.000Z",
+          "source": "paragraph.com",
+          "searchType": "neural",
+          "originalQuery": "Understanding how frontier model providers' deep research products operate"
+        },
+        {
+          "title": "Builder Dominance and Searcher Dependence",
+          "url": "https://frontier.tech/builder-dominance-and-searcher-dependence",
+          "highlights": [
+            "- We studied the Ethereum block builder ecosystem and found a correlation between builder market share and searcher flow. Out of the 38 active builders identified, the top four had a combined 87% market share due to a significantly higher number of searchers submitting to them relative to other builders. - We normalise builder market share to account for variances in searcher flow and find that this closes the gap between the top four builders and some smaller builders, suggesting they could compete with larger builders if they had similar flow.",
+            "- We normalise builder market share to account for variances in searcher flow and find that this closes the gap between the top four builders and some smaller builders, suggesting they could compete with larger builders if they had similar flow. - New builders face a 'chicken-and-egg' problem, relying on block subsidisation to gain market share and struggle with outreach and trust establishment. Searcher-builder entities have an advantage, being able to push searcher profits downstream to builders, but potential conflicts of interest may arise.",
+            "Our analysis relies on an in-house database of known searcher contract addresses, which currently includes 612 unique contracts. Please note that not all of these contracts are active; some have been only used for a brief period due to the fast-paced and ever-evolving nature of searching. 1."
+          ],
+          "summary": "This Frontier research paper analyzes the Ethereum block builder ecosystem, focusing on the relationship between searcher flow and builder market share.  The study reveals that the top four builders control 87% of the market, largely due to significantly higher searcher volume.  A normalized metric suggests smaller builders could compete if they attracted similar searcher flow.  The research also examines searcher submission preferences, finding that most searchers submit to multiple builders, highlighting a potential challenge for new entrants facing a \"chicken-and-egg\" problem in acquiring both market share and trust.  The data collection process involved building an in-house database of searcher contracts using Etherscan data, proprietary data, and manual identification.  The paper does not, however, detail the *operation* of Frontier's own research products.\n",
+          "publishedDate": "2024-10-31T14:03:42.000Z",
+          "source": "frontier.tech",
+          "searchType": "neural",
+          "originalQuery": "Understanding how frontier model providers' deep research products operate"
+        },
+        {
+          "title": "Gemini vs ChatGPT Deep Research destroyed my expectations",
+          "url": "https://www.ai-supremacy.com/p/gemini-vs-chatgpt-deep-research-destroyed",
+          "highlights": [
+            "Deep Research is supposed to be the start of an **AI agent era of utility**, but is it? Google Gemini’s version of [Deep Researc](https://blog.google/products/gemini/google-gemini-deep-research/) h is notably faster in conducting research, often completing tasks within 5-15 minutes. In contrast, OpenAI's Deep Research can take anywhere from 5 to 30 minutes to finish similar tasks.",
+            "DeepSearch by xAI (or Research) is [an agentic feature](https://finance.yahoo.com/news/x-premium-tier-gets-absurd-161333072.html), which means it deputes the AI chatbot to act more like an assistant for searching, sorting, and compiling all the information you need in the form of a comprehensive report, complete with citations. Full disclosure, I mostly use the free tier of Genspark that also has its own agent. > #### “ [OpenAI’s Deep Research](https://openai.com/index/introducing-deep-research/) has largely been accepted as a super valuable tool for knowledge workers and analysts across the economy, but its real engine of economic progress is going to be changing the nature of scientific progress….Deep Research in its current form feels like a beta version of a next-generation piece of technology.” - **Nathan Lambert**, Interconnects.",
+            "Full disclosure, I mostly use the free tier of Genspark that also has its own agent. > #### “ [OpenAI’s Deep Research](https://openai.com/index/introducing-deep-research/) has largely been accepted as a super valuable tool for knowledge workers and analysts across the economy, but its real engine of economic progress is going to be changing the nature of scientific progress….Deep Research in its current form feels like a beta version of a next-generation piece of technology.” - **Nathan Lambert**, Interconnects. Meanwhile, I’m seeing a lot of noise about [OpenAI’s version](https://thezvi.substack.com/p/were-in-deep-research) of it."
+          ],
+          "summary": "This article compares Google Gemini's and OpenAI's Deep Research capabilities.  Gemini's Deep Research is significantly faster, completing tasks in 5-15 minutes compared to OpenAI's 5-30 minute timeframe.  The authors express skepticism about the overall utility of Deep Research products, noting that OpenAI's release to the free ChatGPT tier is a recent development.  The article also discusses the anticipation surrounding OpenAI's GPT-5 and the broader AI agent era of utility that Deep Research aims to usher in.\n",
+          "publishedDate": "2025-02-19T10:31:06.000Z",
+          "source": "www.ai-supremacy.com",
+          "searchType": "neural",
+          "originalQuery": "Understanding how frontier model providers' deep research products operate"
+        },
+        {
+          "title": "OpenAI Deep Research vs. Google Deep Research",
+          "url": "https://www.ai-supremacy.com/p/openai-deep-research-vs-google-deep?utm_source=substack&utm_medium=email&utm_content=share&action=share",
+          "highlights": [
+            "I think in the history of **Search and AI**, this is sort of a big deal. Grok 3 **DeepSearch** is an advanced feature of the Grok 3 AI model, designed to function as a sophisticated research agent. This tool leverages real-time data from the web as well as insights from the platform known as X, making it capable of synthesizing information and providing detailed reports on various topics.",
+            "And don’t even get me started on Alibaba and DeepSeek and what’s going on in China, which arguably is even more impressive. As a consumer, user and interface operator, just remember there’s a time and place to use all of these various tools depending on the information you require and your objective. It’s my hope that summary above, and this look into Deep Research also gives you some more clarity on which is better for your purposes, workflows and preferences.",
+            "\" I already had access to Gemini's research capabilities, which seemed perfectly adequate for most tasks. But then I started noticing serious researchers and professionals – people whose work I deeply respect – talking about [ChatGPT's deep research](https://openai.com/index/introducing-deep-research/) in a way that felt different. They weren't just praising a new feature; they were describing it as a fundamental shift in how they work."
+          ],
+          "summary": "This article from AI Supremacy compares AI-driven deep research tools from various providers in 2025.  It highlights Google's new AI Mode for Search Labs (available to Google One AI Premium subscribers), which allows complex, multi-part queries.  Another example is Grok 3's DeepSearch, a research agent using real-time web data and insights from X.  Finally, the article mentions Anthropic's upcoming web search feature for Claude,  similar to ChatGPT Search,  and Perplexity's developments, including its Comet browser.  The piece focuses on advanced search capabilities and how they've radically changed research experiences.\n",
+          "publishedDate": "2025-03-06T10:31:28.000Z",
+          "source": "www.ai-supremacy.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of AI-driven deep research tools by leading model providers"
+        },
+        {
+          "title": "Google Deep Research vs. OpenAI Deep Research: The Future of AI Research for Digital Marketers",
+          "url": "https://www.seerinteractive.com/insights/google-deep-research-vs.-openai-deep-research-a-comprehensive-guide-for-seo-digital-marketing-professionals",
+          "highlights": [
+            "Its advanced reasoning capabilities and rigorous citation process render it ideal for tasks requiring a high degree of nuance. For SEO and digital marketing professionals, the decision between these tools should be guided by the specific requirements of the task at hand. For nuanced, detailed analysis, OpenAI’s approach is preferable; for a fast, broad overview, Google’s tool can get the job done.",
+            "OpenAI’s Deep Research offers a level of depth and detailed academic insight that is particularly well-suited to addressing complex, technical inquiries. Its advanced reasoning capabilities and rigorous citation process render it ideal for tasks requiring a high degree of nuance. For SEO and digital marketing professionals, the decision between these tools should be guided by the specific requirements of the task at hand.",
+            "For SEO and digital marketing professionals, the decision between these tools should be guided by the specific requirements of the task at hand. For nuanced, detailed analysis, OpenAI’s approach is preferable; for a fast, broad overview, Google’s tool can get the job done. AI is transforming how SEO professionals and digital marketers approach research, strategy, and competitive analysis."
+          ],
+          "summary": "This Seer Interactive article (Feb 18, 2025) compares Google and OpenAI's Deep Research tools, both leveraging \"Reasoners\" (chain-of-thought models for complex analysis) and \"Agents\" (autonomous systems pursuing specific objectives) to revolutionize information gathering.  The author finds one platform superior in providing reliable search data (though not specified which), surpassing traditional SEO research methods.  The piece highlights how these tools move beyond simple answer retrieval, enabling thorough, strategic research for informed decision-making, particularly beneficial for digital marketers and those managing agency-client relationships.  The article emphasizes the shift from manual research to AI-driven analysis and synthesis, reducing inaccuracies often associated with general AI.\n",
+          "publishedDate": "2025-04-03T00:08:25.000Z",
+          "source": "www.seerinteractive.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of AI-driven deep research tools by leading model providers"
+        },
+        {
+          "title": "What are deep research AIs, and is ChatGPT Deep Research, Google Gemini, or Perplexity best today? This week's business leader AI insights by Trent Gillespie.",
+          "url": "https://www.linkedin.com/pulse/what-deep-research-ai-which-best-navigating-chatgpt-google-gillespie-zf52c",
+          "highlights": [
+            "Data is not yet published for X.AI’s performance on that benchmark. Due to the additional steps to iteratively gather and check their work, Reasoning and Deep Research models generally take much longer to provide a response. For example, I asked each OpenAI model to help me plan a weeklong trip to Chicago.",
+            "It has the most flexibility with different models, the deepest answers, the most useful results, and the best-written content, all within the same UI. It truly shows the power of AI, and what will be available to most people as costs continue to go down. - It has the best Reasoning and Deep Research quality, and the Reasoning models do a great job on their own—much better than the default ChatGPT 4o model, and available to everyone.",
+            "For scientific research, it qualified the type of research, geography, use case, and other key details. For competitive research, it asked about service options I was interested in, and how I wanted the results. These up-front questions make a huge difference, simplifying interaction and providing a much higher quality result."
+          ],
+          "summary": "OpenAI leads in \"reasoning\" AI,  first announcing model \"o1\" in September 2024, followed by improved o3-mini and o3-mini-high models in January 2025.  These models break down questions into smaller parts, plan answers step-by-step, and are more accurate than earlier models. However, they still suffer from hallucinations (incorrect information).  To address this, OpenAI also introduced \"Deep Research,\" a tool built on the o3 framework that validates information in real-time using internet sources, mitigating the hallucination problem.  The article highlights OpenAI's advancements in this area, positioning them as a leader in AI-driven deep research tools.\n",
+          "publishedDate": "2025-02-19T18:48:20.000Z",
+          "source": "www.linkedin.com",
+          "searchType": "neural",
+          "originalQuery": "Exploration of AI-driven deep research tools by leading model providers"
+        },
+        {
+          "title": "Multi-Agent Frameworks for LLM-Powered Deep Research Systems",
+          "url": "https://medium.com/@karanbhutani477/multi-agent-frameworks-for-llm-powered-deep-research-systems-abf30d32fa29",
+          "highlights": [
+            "In practice, this often doesn’t mean separate AI models, but rather distinct functional phases or modules orchestrated by the LLM. Here are the key components in the architecture, as exemplified by OpenAI’s ChatGPT with Deep Research and similar systems: LLM Reasoning Agent (Brain): The core LLM that interprets the query, maintains the chain-of-thought, and decides what action to take next. It plans the research steps (“think first, then act”) and keeps track of information found so far.",
+            "For instance, when verifying a fact, the agent might do a first search, get some data, then do a second search with additional keywords to cross-check — essentially performing cross-validation across sources. This was seen in the DeepResearcher example where the agent compared two filmmakers by searching each and then specifically searching why one is considered a pioneer. Such validation agents are not separate entities but behaviors of the same LLM agent ensuring consistency and accuracy from multiple sources.",
+            "Large Language Models (LLMs) have evolved from simple text predictors into sophisticated research agents capable of scouring the web, running code, and piecing together knowledge. With the introduction of features like ChatGPT’s browsing mode and code interpreter, OpenAI and others have shown that an LLM can be more than a chatbot — it can be an orchestrator of tools that performs deep, multi-step research in real-world environments. This post dives into the passionate technical details of how LLMs like ChatGPT are structured and orchestrated to tackle complex research tasks on the live web."
+          ],
+          "summary": "Several companies (OpenAI, GAIR, Google, xAI) are developing \"deep research\" systems using LLMs.  These systems go beyond simple question-answering by acting as orchestrators of various tools to conduct complex, multi-step research.  The LLM acts as a central \"reasoning agent\" or \"executive agent,\" breaking down a user's query into smaller sub-tasks (search, browsing, code execution, etc.).  Specialized agents handle these sub-tasks, and the LLM integrates the results to produce a final answer.  This approach contrasts with earlier LLMs, which relied solely on static training data and couldn't access real-time information.  The analogy of a detective leading a task force is used to illustrate this multi-agent framework.\n",
+          "publishedDate": "2025-04-11T00:46:05.000Z",
+          "source": "medium.com",
+          "searchType": "neural",
+          "originalQuery": "Conceptual overview of deep research products in AI frontier models"
+        },
+        {
+          "title": "No title available",
+          "url": "https://cdn.openai.com/deep-research-system-card.pdf",
+          "highlights": [
+            "We believe deep research will be useful to people across a wide range Before launching deep research and making it available to our Pro users, we conducted rigorous safety testing, Preparedness evaluations and governance reviews.",
+            "Deep research is a new agentic capability that conducts multi-step research on the internet for complex tasks. The deep research model is powered by an early version of OpenAI o3 that is",
+            "• Post-training, including increased reliance on search Risk description: By design, deep research reads information both from its conversation with a user and from other sources on the internet."
+          ],
+          "summary": "OpenAI's Deep Research is a new AI system capable of conducting multi-step internet research for complex tasks.  Powered by an early version of OpenAI's o3 model optimized for web browsing, it leverages reasoning to search, interpret, and analyze vast amounts of online text, images, and PDFs.  It can also read user-provided files and analyze data using Python code.  Before release, OpenAI conducted rigorous safety testing, including external red teaming to identify and mitigate risks related to privacy, disallowed content, and adversarial attacks like prompt injections.  The model was trained on new browsing datasets and existing safety datasets, using reinforcement learning and a chain-of-thought grading system.  While some adversarial tactics proved effective in circumventing safety measures, OpenAI incorporated these learnings to improve the system's safety before wider release to Pro users.\n",
+          "source": "cdn.openai.com",
+          "searchType": "neural",
+          "originalQuery": "Conceptual overview of deep research products in AI frontier models"
+        },
+        {
+          "title": "Gemini vs ChatGPT Deep Research destroyed my expectations",
+          "url": "https://www.ai-supremacy.com/p/gemini-vs-chatgpt-deep-research-destroyed",
+          "highlights": [
+            "Deep Research is supposed to be the start of an **AI agent era of utility**, but is it? Google Gemini’s version of [Deep Researc](https://blog.google/products/gemini/google-gemini-deep-research/) h is notably faster in conducting research, often completing tasks within 5-15 minutes. In contrast, OpenAI's Deep Research can take anywhere from 5 to 30 minutes to finish similar tasks.",
+            "Agentic AI is not a mature ecosystem with scalable frameworks or much consolidation yet. But the application layer innovation is starting to take place a bit more rapidly so far in 2025. Note: During the time this draft was in the queue, even **Perplexity announced** its own hallcinating prone [version of Deep Research](https://www.perplexity.ai/hub/blog/introducing-perplexity-deep-research).",
+            "DeepSearch by xAI (or Research) is [an agentic feature](https://finance.yahoo.com/news/x-premium-tier-gets-absurd-161333072.html), which means it deputes the AI chatbot to act more like an assistant for searching, sorting, and compiling all the information you need in the form of a comprehensive report, complete with citations. Full disclosure, I mostly use the free tier of Genspark that also has its own agent. > #### “ [OpenAI’s Deep Research](https://openai.com/index/introducing-deep-research/) has largely been accepted as a super valuable tool for knowledge workers and analysts across the economy, but its real engine of economic progress is going to be changing the nature of scientific progress….Deep Research in its current form feels like a beta version of a next-generation piece of technology.” - **Nathan Lambert**, Interconnects."
+          ],
+          "summary": "This article compares Google Gemini's and OpenAI's Deep Research capabilities.  Both offer AI-powered research tools, but Gemini is significantly faster (5-15 minutes vs. 5-30 minutes for OpenAI's).  The authors express skepticism about whether these tools truly represent a new era of AI agent utility, highlighting the contrast between hyped expectations and the actual performance.  OpenAI plans to make its Deep Research model available on ChatGPT's free tier soon.  The article also mentions other related AI models like Grok 3 and the anticipated GPT-5.\n",
+          "publishedDate": "2025-02-19T10:31:06.000Z",
+          "source": "www.ai-supremacy.com",
+          "searchType": "neural",
+          "originalQuery": "Conceptual overview of deep research products in AI frontier models"
+        },
+        {
+          "title": "Deep Research by OpenAI: A Practical Test of AI-Powered Literature Review",
+          "url": "https://towardsdatascience.com/deep-research-by-openai-a-practical-test-of-ai-powered-literature-review/",
+          "highlights": [
+            " Investment &amp; financial analysis: Conduct research on the impact of AI-powered trading on the financial market based on recent reports and academic studies.   Legal research: Conduct an overview of data protection laws in Europe compared to the US, including relevant rulings and recent changes.   Deep Research uses various Deep Learning methods to carry out a systematic and detailed analysis of information.",
+            " Technology &amp; software development: Investigate programming languages and frameworks for AI application development with performance and use case analysis   Investment &amp; financial analysis: Conduct research on the impact of AI-powered trading on the financial market based on recent reports and academic studies.   Legal research: Conduct an overview of data protection laws in Europe compared to the US, including relevant rulings and recent changes. ",
+            " In the first step the tool processes the research question using natural language processing (NLP) methods. It identifies the most important key terms, concepts, and sub-questions.    This step ensures that the AI understands the question not only literally, but also in terms of content. "
+          ],
+          "summary": "OpenAI's Deep Research feature, available with OpenAI Plus ($20/month, 10 queries) and Pro ($200/month, 120 queries), conducts comprehensive literature reviews and other complex research tasks in minutes, a process that typically takes hours.  It works by breaking down the research question, searching diverse online sources (including databases like arXiv and news sites), analyzing the information, and generating a structured report.  Use cases include literature reviews, market analysis, technology investigations, financial analysis, and legal research.  While significantly faster than manual research, potential challenges and risks associated with the technology are not detailed in the provided text.\n",
+          "publishedDate": "2025-03-04T20:06:21.000Z",
+          "source": "towardsdatascience.com",
+          "searchType": "neural",
+          "originalQuery": "Analysis of the functionality and impact of AI deep research products"
+        },
+        {
+          "title": "Deep Research Tools: A Comprehensive Guide and Comparison",
+          "url": "https://bytebridge.medium.com/deep-research-tools-a-comprehensive-guide-and-comparison-a38077d52122",
+          "highlights": [
+            "Kompas AI: Kompas AI is a dedicated research platform and is a paid service (after a free trial). Its pricing is subscription-based with tiers. As of the latest info, the Standard plan is around $20/month (for individual researchers with a cap on reports) and a Pro plan around $40-$50/month for higher usage.",
+            "Users can access its AI-driven research agent (often labeled “AI Pilot”) without a subscription or usage fees. This means you can run complex research queries on GenSpark at no monetary cost, which is a big plus for cost efficiency. (There may be premium offerings or plans for enterprise, but for individual use the core features appear free at the moment.",
+            "Elicit: Elicit is an AI research assistant provided by the nonprofit Ought, and it’s currently free to use. There is no subscription fee; you can go to Elicit’s website and start asking research questions without payment. Elicit’s focus is narrower (academic literature), but from a cost perspective, it’s one of the most accessible tools."
+          ],
+          "summary": "This article analyzes five AI deep research tools: ChatGPT, Perplexity, Kompas AI, GenSpark, and Elicit.  The author discusses how these tools automate aspects of deep research, such as searching, reading large volumes of text, and generating reports with sources.  While these tools can significantly speed up the research process, producing a \"first draft\" of comprehensive research,  the article cautions that they are not perfect and may produce inaccuracies (\"hallucinations\") or cite unreliable sources.  The author promises a detailed comparison of these tools based on cost, output quality, speed, editing ease, and user experience, but this comparison is not fully included in the provided text excerpt.  The core impact described is the potential to drastically reduce the time needed for deep research across various fields like academics, business intelligence, and journalism.\n",
+          "publishedDate": "2025-03-04T05:01:30.000Z",
+          "source": "bytebridge.medium.com",
+          "searchType": "neural",
+          "originalQuery": "Analysis of the functionality and impact of AI deep research products"
+        },
+        {
+          "title": "Deep Research, information vs. insight, and the nature of science",
+          "url": "https://www.interconnects.ai/p/deep-research-information-vs-insight-in-science",
+          "highlights": [
+            "It requires a field with central elements that are quantitatively focused. Even with this, outcomes are more uncertain than standard AI research or standard research in the domain of choice. The fact that any of these projects have succeeded shows the overall potential of AI for science.",
+            "Even with this, outcomes are more uncertain than standard AI research or standard research in the domain of choice. The fact that any of these projects have succeeded shows the overall potential of AI for science. The overall _necessity_ of the approach depends on whether the grand AI for science breakthroughs are pulling forward progress by months or years, or if these models are the single required breakthrough to approach entirely new areas of study.",
+            "Today, we focus on the first two — major AI for science projects and how normal science is being accelerated by AI — and hopefully raise urgency within the community to consider the final question. There is a substantial overhang in computational infrastructure and fundamental deep learning capabilities relative to their impact on the broad class of sciences. In order to make a substantial leap in the application of AI to a specific domain, a team must mold the existing underlying capability of AI to the needs of trained groups of scientists."
+          ],
+          "summary": "This article analyzes AI deep research tools, specifically OpenAI's Deep Research,  highlighting its current capabilities and limitations.  The author views it as a valuable tool for knowledge workers, accelerating research by quickly processing vast amounts of information from web searches. However,  limitations include a tendency to retrieve low-quality SEO-optimized content, verbose writing, and an inability to process visual data like plots and diagrams.  The article further explores the question of when AI will move beyond information retrieval to making novel scientific discoveries, suggesting that current models, while possessing vast knowledge, haven't yet demonstrated the ability to generate truly original insights.  The author proposes an experiment using time-gated information to investigate this further.\n",
+          "publishedDate": "2025-02-12T13:03:39.000Z",
+          "source": "www.interconnects.ai",
+          "searchType": "neural",
+          "originalQuery": "Analysis of the functionality and impact of AI deep research products"
+        }
+      ]
+    }
+  },
+  "approachB": {
+    "queryGeneration": {
+      "reasoning": "The research task is to understand the concept and functionality of deep research products offered by top frontier model providers. These products likely involve advanced AI models designed for in-depth analysis and insights. The primary query is crafted to directly address what these products are and how they operate, ensuring a comprehensive understanding. The alternative queries are designed to explore different aspects, such as specific features, comparisons with traditional research methods, and the impact of these products on various industries. This approach ensures a well-rounded exploration of the topic, capturing both the core concept and its broader implications.",
+      "primaryQuery": "What are deep research products offered by top frontier model providers, and how do they fundamentally work?",
+      "alternativeQueries": [
+        "How do deep research products from leading AI model providers differ from traditional research methods?",
+        "What are the key features and capabilities of deep research products from top AI companies?",
+        "How are industries utilizing deep research products from frontier model providers to enhance their operations?",
+        "What is the impact of deep research products on the field of artificial intelligence and data analysis?"
+      ]
+    },
+    "execution": [
+      {
+        "query": "What are deep research products offered by top frontier model providers, and how do they fundamentally work?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "OpenAI's deep research is an agentic tool that uses reasoning to synthesize online information for multi-step research tasks ([youreverydayai.com](https://www.youreverydayai.com/openais-deep-research-how-it-works-and-what-to-use-it-for/)). It is available to ChatGPT Pro users and will soon be available to ChatGPT Plus users ([youreverydayai.com](https://www.youreverydayai.com/openais-deep-research-how-it-works-and-what-to-use-it-for/)). Unlike Google's deep research, which uses a transformer model and cached web pages, OpenAI's deep research is agentic, meaning it can shift its research path based on its findings, and uses a fine-tuned version of an unreleased model ([youreverydayai.com](https://www.youreverydayai.com/openais-deep-research-how-it-works-and-what-to-use-it-for/)).\n",
+          "citations": [
+            {
+              "title": "Ep 454: OpenAI’s Deep Research - How it works and what to use it for",
+              "url": "https://www.youreverydayai.com/openais-deep-research-how-it-works-and-what-to-use-it-for/"
+            }
+          ]
+        }
+      },
+      {
+        "query": "How do deep research products from leading AI model providers differ from traditional research methods?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Deep research products from leading AI model providers, such as OpenAI, Google, and Perplexity, differ from traditional research methods in several key ways:\n\n*   **Depth and Context:** Unlike traditional AI tools that offer surface-level responses, advanced deep research models provide highly contextualized and accurate insights by diving deeper into the information ([ultralytics.com](https://www.ultralytics.com/blog/the-role-of-deep-research-models-in-ai-advancements)).\n*   **Efficiency and Speed:** Deep research models can analyze vast amounts of information in minutes, delivering structured insights that save time across industries ([ultralytics.com](https://www.ultralytics.com/blog/the-role-of-deep-research-models-in-ai-advancements)). For example, OpenAI's Deep Research model can generate detailed, cited reports in 5 to 30 minutes, which is far faster than manual research ([ultralytics.com](https://www.ultralytics.com/blog/the-role-of-deep-research-models-in-ai-advancements)).\n*   **Iterative and Adaptive Approach:** Models like Google's Gemini Deep Research refine their queries as they uncover new insights, iteratively adjusting their approach based on new information ([ultralytics.com](https://www.ultralytics.com/blog/the-role-of-deep-research-models-in-ai-advancements)).\n*   **Transparency:** Traditional AI models are typically more transparent and interpretable than generative AI models, which often function as black boxes ([education.illinois.edu](https://education.illinois.edu/about/news-events/news/article/2024/11/11/what-is-generative-ai-vs-ai)).\n",
+          "citations": [
+            {
+              "title": "Deep Research AI Models: Compared | Ultralytics",
+              "url": "https://www.ultralytics.com/blog/the-role-of-deep-research-models-in-ai-advancements"
+            },
+            {
+              "title": "Traditional AI vs. Generative AI: What’s the Difference?",
+              "url": "https://education.illinois.edu/about/news-events/news/article/2024/11/11/what-is-generative-ai-vs-ai"
+            }
+          ]
+        }
+      },
+      {
+        "query": "What are the key features and capabilities of deep research products from top AI companies?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Deep research products from top AI companies offer advanced capabilities for in-depth information gathering and analysis. OpenAI's deep research feature in ChatGPT, for example, can conduct multi-step research on the internet, synthesizing information from numerous online sources to create comprehensive reports ([openai.com](https://openai.com/index/introducing-deep-research/), [zapier.com](https://zapier.com/blog/chatgpt-deep-research/)). This agentic capability is designed for complex tasks, providing detailed, well-documented answers with clear citations ([openai.com](https://openai.com/index/introducing-deep-research/)).\n\nKey features include:\n*   **Comprehensive Research:** Deep research independently searches, analyzes, and synthesizes information from hundreds of online sources ([openai.com](https://openai.com/index/introducing-deep-research/), [departmentofproduct.substack.com](https://departmentofproduct.substack.com/p/deep-what-new-ai-features-are-product-686)).\n*   **Detailed Reports:** It generates detailed reports at the level of a research analyst ([openai.com](https://openai.com/index/introducing-deep-research/)).\n*   **Efficiency:** It can complete complex research tasks in minutes, which would take humans hours ([openai.com](https://openai.com/index/introducing-deep-research/)).\n*   **Agentic Capabilities:** It can autonomously perform complex tasks and interactions ([departmentofproduct.substack.com](https://departmentofproduct.substack.com/p/deep-what-new-ai-features-are-product-686)).\n*   **Integration:** It can access the open web and user-uploaded files, with plans to connect to more specialized data sources ([openai.com](https://openai.com/index/introducing-deep-research/)).\n\nOpenAI's deep research is built for intensive knowledge work in areas like finance, science, and engineering ([openai.com](https://openai.com/index/introducing-deep-research/)). It is also useful for discerning shoppers looking for personalized recommendations ([openai.com](https://openai.com/index/introducing-deep-research/)).\n",
+          "citations": [
+            {
+              "title": "Introducing deep research",
+              "url": "https://openai.com/index/introducing-deep-research/"
+            },
+            {
+              "title": "Deep: What new AI features are product teams building? Q1 2025",
+              "url": "https://departmentofproduct.substack.com/p/deep-what-new-ai-features-are-product-686"
+            },
+            {
+              "title": "What is ChatGPT deep research?",
+              "url": "https://zapier.com/blog/chatgpt-deep-research/"
+            }
+          ]
+        }
+      },
+      {
+        "query": "How are industries utilizing deep research products from frontier model providers to enhance their operations?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Industries are leveraging deep research products from frontier model providers to enhance their operations in various ways, including improving decision-making, optimizing internal processes, and developing new AI/ML use cases ([tearsheet.co](https://tearsheet.co/artificial-intelligence/a-deep-dive-into-how-amexs-new-frontier-research-team-is-using-ai-and-ml-to-build-better-modeling-solutions/), [reports.weforum.org](https://reports.weforum.org/docs/WEF_Frontier_Technologies_in_Industrial_Operations_2025.pdf)). American Express (Amex), for example, has a Frontier Research Team that focuses on long-term research to identify and investigate methodologies that can transform decision-making and serve customers better ([tearsheet.co](https://tearsheet.co/artificial-intelligence/a-deep-dive-into-how-amexs-new-frontier-research-team-is-using-ai-and-ml-to-build-better-modeling-solutions/)). This team explores new ways to pre-process data to build more effective models for credit decisioning and fraud detection ([tearsheet.co](https://tearsheet.co/artificial-intelligence/a-deep-dive-into-how-amexs-new-frontier-research-team-is-using-ai-and-ml-to-build-better-modeling-solutions/)). The World Economic Forum also highlights the transformative potential of AI agents in industrial operations, emphasizing the shift towards autonomous systems and AI-enabled orchestration ([reports.weforum.org](https://reports.weforum.org/docs/WEF_Frontier_Technologies_in_Industrial_Operations_2025.pdf)).\n",
+          "citations": [
+            {
+              "title": "A deep dive into how Amex’s new Frontier Research Team is using AI and ML to build better modeling solutions",
+              "url": "https://tearsheet.co/artificial-intelligence/a-deep-dive-into-how-amexs-new-frontier-research-team-is-using-ai-and-ml-to-build-better-modeling-solutions/"
+            },
+            {
+              "title": "",
+              "url": "https://reports.weforum.org/docs/WEF_Frontier_Technologies_in_Industrial_Operations_2025.pdf"
+            }
+          ]
+        }
+      },
+      {
+        "query": "What is the impact of deep research products on the field of artificial intelligence and data analysis?",
+        "config": {
+          "model": "exa"
+        },
+        "result": {
+          "answer": "Deep research products significantly impact artificial intelligence and data analysis by automating tasks, improving data analysis, and enhancing research efficiency ([sciencedirect.com](https://www.sciencedirect.com/science/article/pii/S2590123025008205), [pg-p.ctme.caltech.edu](https://pg-p.ctme.caltech.edu/blog/data-analytics/impact-of-ai-in-data-analytics)). AI can derive deeper insights from data, enhance data visualization, and improve knowledge tests for better decision-making ([pg-p.ctme.caltech.edu](https://pg-p.ctme.caltech.edu/blog/data-analytics/impact-of-ai-in-data-analytics)). These technologies can also automate data preparation, freeing analysts to focus on extracting valuable insights ([pg-p.ctme.caltech.edu](https://pg-p.ctme.caltech.edu/blog/data-analytics/impact-of-ai-in-data-analytics)). Deep research tools, like those in ChatGPT, can conduct multi-step research, analyze online sources, and synthesize information to create comprehensive reports ([openai.com](https://openai.com/index/introducing-deep-research/)).\n",
+          "citations": [
+            {
+              "title": "Introducing deep research",
+              "url": "https://openai.com/index/introducing-deep-research/"
+            },
+            {
+              "title": "The Impact of Artificial Intelligence on Research Efficiency",
+              "url": "https://www.sciencedirect.com/science/article/pii/S2590123025008205"
+            },
+            {
+              "title": "Exploring the Impact of AI in Data Analytics - Caltech",
+              "url": "https://pg-p.ctme.caltech.edu/blog/data-analytics/impact-of-ai-in-data-analytics"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
