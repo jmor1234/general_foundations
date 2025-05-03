@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     system: SYSTEM_PROMPT,
     messages,
     experimental_transform: smoothStream(),
-    maxSteps: 6,
+    maxSteps: 10,
     toolChoice: 'auto',
     onStepFinish: ({ toolCalls }) => {
       // Log when think tool is used
