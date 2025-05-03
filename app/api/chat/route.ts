@@ -25,6 +25,8 @@ export async function POST(req: Request) {
     content: lastMessage.content  // Removed truncation
   });
 
+  console.log('\n🧠 Initializing primary agent stream...');
+
   const result = streamText({
     model: anthropic("claude-3-5-sonnet-20240620"), // Consider updating model if desired
      providerOptions: {
