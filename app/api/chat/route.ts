@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   console.log('\n🧠 Initializing primary agent stream...');
 
   const result = streamText({
-    model: anthropic("claude-3-5-sonnet-20240620"), // Consider updating model if desired
+    model: anthropic("claude-3-7-sonnet-20250219"), // Consider updating model if desired
      providerOptions: {
       anthropic: {
         thinking: {
