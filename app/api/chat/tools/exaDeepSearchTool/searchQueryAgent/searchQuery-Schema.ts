@@ -1,16 +1,18 @@
-// app/api/chat/researchAgent/searyQueryAgent/searchQuery-Schema.ts
+// app/api/chat/tools/exaDeepSearchTool/searchQueryAgent/searchQuery-Schema.ts
+
 import { z } from 'zod';
 
-export const exaSearchQueriesSchema = z.object({
+// Schema for the Search Query Generation Agent's output (for DeepSearch tool)
+export const searchQuerySchema = z.object({
   reasoning: z.string().describe(
-    "Your analysis of the information need and explanation of your search strategy."
+    "Your analysis of the research task and the rationale behind choosing these keyword/neural queries for deep search."
   ),
   
-  keywordQueries: z.array(z.string()).min(2).max(5).describe(
+  keywordQueries: z.array(z.string()).min(2).max(4).describe(
     "Keyword search queries optimized for finding exact matches and factual information. Each query should target a different aspect of the information need."
   ),
   
-  neuralQueries: z.array(z.string()).min(2).max(5).describe(
+  neuralQueries: z.array(z.string()).min(2).max(4).describe(
     "Neural semantic search queries that capture conceptual meaning rather than exact keywords. Each query should explore a different facet of the information need."
   ),
   
@@ -25,3 +27,6 @@ export const exaSearchQueriesSchema = z.object({
     "Optional date range filters to limit results when temporal relevance is important."
   )
 });
+
+// Export the inferred type for convenience
+export type SearchQueryOutput = z.infer<typeof searchQuerySchema>; 

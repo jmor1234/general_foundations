@@ -1,4 +1,4 @@
-// app/api/chat/researchAgent/clarification/clarification-schema.ts
+// app/api/chat/tools/shared/clarificationAgent/clarification-schema.ts
 
 import { z } from 'zod';
 
@@ -19,4 +19,4 @@ export const clarificationSchema = z.object({
   clarificationQuestions: z.array(z.string()).optional().describe(
     "Focused questions addressing specific ambiguities. Each should target a single issue. Empty if no clarification needed."
   )
-});
+}); 

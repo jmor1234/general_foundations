@@ -1,4 +1,4 @@
-// app/api/chat/researchAgent/clarification/clarification-prompt.ts
+// app/api/chat/tools/shared/clarificationAgent/clarification-prompt.ts
 
 export const getClarificationPrompt = (
     question: string,
@@ -29,4 +29,4 @@ export const getClarificationPrompt = (
   
   Balance thoroughness against user experience - unnecessary clarification creates friction, while insufficient clarity leads to less relevant research.
   `;
-  };
+  }; 

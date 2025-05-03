@@ -3,8 +3,13 @@
 import { smoothStream, streamText } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
-import { exaResearchTool } from './researchAgent/agent';
-import { thinkTool } from './thinkTool/think-tool';
+
+// Import the NEW tools from their locations
+import { exaAnswerTool } from './tools/exaAnswerTool/agent';
+import { exaDeepSearchTool } from './tools/exaDeepSearchTool/agent';
+import { exaFindSimilarTool } from './tools/exaFindSimilarTool/agent';
+import { thinkTool } from './tools/thinkTool/think-tool'; 
+
 // Allow responses up to 5 minutes
 export const maxDuration = 300;
 
@@ -21,7 +26,7 @@ export async function POST(req: Request) {
   });
 
   const result = streamText({
-    model: anthropic("claude-3-7-sonnet-20250219"),
+    model: anthropic("claude-3-5-sonnet-20240620"), // Consider updating model if desired
      providerOptions: {
       anthropic: {
         thinking: {
@@ -30,23 +35,26 @@ export async function POST(req: Request) {
         },
       },
     },
-    system: SYSTEM_PROMPT,
+    system: SYSTEM_PROMPT, // This will need to be updated next
     messages,
     experimental_transform: smoothStream(),
     maxSteps: 10,
     toolChoice: 'auto',
     onStepFinish: ({ toolCalls }) => {
-      // Log when think tool is used
+      // Log which tool was used
       if (toolCalls?.length > 0) {
         toolCalls.forEach(call => {
-          if (call.toolName === 'thinkTool') {
-            console.log('🧠 Think tool used during processing');
-          }
+          console.log(`🛠️ ${call.toolName} tool used during processing`);
+          // Optional: Log arguments for specific tools if needed for debugging
+          // if (call.toolName === 'exaAnswerTool') { ... }
         });
       }
     },
+    // Updated tools object with the new tools
     tools: {
-      exaResearchTool,
+      exaAnswerTool,
+      exaDeepSearchTool,
+      exaFindSimilarTool,
       thinkTool
     }
   });

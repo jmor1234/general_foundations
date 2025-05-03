@@ -1,4 +1,4 @@
-// app/api/chat/researchAgent/resultRelevanceAgent/resultRelevance-schema.ts
+// app/api/chat/tools/shared/resultRelevanceAgent/resultRelevance-schema.ts
 
 import { z } from 'zod';
 
@@ -10,4 +10,4 @@ export const resultRelevanceSchema = z.object({
   reasoning: z.string().describe(
     "Brief explanation of why this result is considered relevant or not relevant. Focus on specific content elements that match or don't match the query context."
   )
-});
+}); 
