@@ -5,6 +5,7 @@ import { SYSTEM_PROMPT } from './systemPrompt';
 import { anthropic } from '@ai-sdk/anthropic';
 
 // Import the NEW tools from their locations
+import { clarificationTool } from './tools/clarificationTool/agent';
 import { exaAnswerTool } from './tools/exaAnswerTool/agent';
 import { exaDeepSearchTool } from './tools/exaDeepSearchTool/agent';
 import { exaFindSimilarTool } from './tools/exaFindSimilarTool/agent';
@@ -25,10 +26,22 @@ export async function POST(req: Request) {
     content: lastMessage.content  // Removed truncation
   });
 
+  // Get current date
+  const currentDate = new Date();
+  const formattedDate = currentDate.toLocaleDateString('en-US', { 
+    year: 'numeric', 
+    month: 'long', 
+    day: 'numeric' 
+  }); // e.g., "May 3, 2025"
+
+  // Inject current date into the system prompt
+  const dynamicSystemPrompt = `Current date: ${formattedDate}\n\n${SYSTEM_PROMPT}`;
+  console.log(`\n🗓️ Current Date for Agent: ${formattedDate}`);
+
   console.log('\n🧠 Initializing primary agent stream...');
 
   const result = streamText({
-    model: anthropic("claude-3-7-sonnet-20250219"), // Consider updating model if desired
+    model: anthropic("claude-3-7-sonnet-20250219"), 
      providerOptions: {
       anthropic: {
         thinking: {
@@ -37,7 +50,7 @@ export async function POST(req: Request) {
         },
       },
     },
-    system: SYSTEM_PROMPT, // This will need to be updated next
+    system: dynamicSystemPrompt, 
     messages,
     experimental_transform: smoothStream(),
     maxSteps: 10,
@@ -54,6 +67,7 @@ export async function POST(req: Request) {
     },
     // Updated tools object with the new tools
     tools: {
+      clarificationTool,
       exaAnswerTool,
       exaDeepSearchTool,
       exaFindSimilarTool,

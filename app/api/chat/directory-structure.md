@@ -8,24 +8,28 @@ app/api/chat/
 ├── route.ts                 # Main API route handler (POST endpoint)
 │                            # - Initializes primary agent (Claude via Vercel AI SDK)
 │                            # - Handles streaming responses
-│                            # - Passes tools (Answer, DeepSearch, FindSimilar, Think) to the agent
+│                            # - Passes tools (Clarification, Answer, DeepSearch, FindSimilar, Think) to the agent
 │
 ├── systemPrompt.ts          # Defines the core instructions and strategy for the primary agent
 │                            # - Explains available tools and when/how to use them
-│                            # - Mandates iterative workflow with thinkTool
+│                            # - Mandates clarification check and iterative workflow with thinkTool
 │
 └── tools/                   # Contains all tool implementations callable by the primary agent
     │
-    ├── exaAnswerTool/         # Primary research tool using Exa /answer
+    ├── clarificationTool/     # Tool for analyzing ambiguity and requesting clarification
+    │   └── agent.ts           # Tool definition
+    │                          # - Calls shared clarificationAgent logic
+    │
+    ├── exaAnswerTool/         # Primary research tool using Exa /answer (Post-clarification)
     │   ├── agent.ts           # Tool definition (parameters, execute function)
-    │   │                      # - Calls clarificationAgent, answerQueryAgent, exa.answer
+    │   │                      # - Calls answerQueryAgent, exa.answer
     │   └── answerQueryAgent/  # Logic for generating queries optimized for /answer
     │       ├── answerQuery-prompt.ts
     │       └── answerQuery-schema.ts
     │
-    ├── exaDeepSearchTool/     # Secondary research tool using Exa searchAndContents
+    ├── exaDeepSearchTool/     # Secondary research tool using Exa searchAndContents (Post-clarification)
     │   ├── agent.ts           # Tool definition
-    │   │                      # - Calls clarificationAgent, searchQueryAgent, performExaSearches, evaluateResultsRelevance
+    │   │                      # - Calls searchQueryAgent, performExaSearches, evaluateResultsRelevance
     │   └── searchQueryAgent/  # Logic for generating keyword/neural queries
     │       ├── searchQuery-Prompt.ts
     │       └── searchQuery-Schema.ts
@@ -40,7 +44,7 @@ app/api/chat/
     └── shared/                # Reusable components shared across tools
         ├── types.ts           # Centralized TypeScript type definitions for all tools/results
         │
-        ├── clarificationAgent/  # Logic for checking if clarification is needed
+        ├── clarificationAgent/  # Logic for checking if clarification is needed (used by clarificationTool)
         │   ├── clarification-prompt.ts
         │   └── clarification-schema.ts
         │

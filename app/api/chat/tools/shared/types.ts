@@ -82,8 +82,6 @@ export interface SimilarResultData {
  * Final result structure returned by the exaAnswerTool
  */
 export type ExaAnswerToolResult = {
-  needsClarification: boolean;
-  clarificationQuestions?: string[];
   reasoning?: string; // Reasoning from AnswerQueryAgent
   results?: AnswerResultData[]; // Array of answers from primary/alternative queries
   error?: string; 
@@ -93,8 +91,6 @@ export type ExaAnswerToolResult = {
  * Final result structure returned by the exaDeepSearchTool
  */
 export type ExaDeepSearchToolResult = {
-  needsClarification: boolean;
-  clarificationQuestions?: string[];
   reasoning?: string; // Reasoning from SearchQueryAgent
   results?: ProcessedSearchResult[]; // Filtered search results
   error?: string;
@@ -104,7 +100,12 @@ export type ExaDeepSearchToolResult = {
  * Final result structure returned by the exaFindSimilarTool
  */
 export type ExaFindSimilarToolResult = {
-    needsClarification: false; // Clarification not typically needed here
     results?: SimilarResultData[];
     error?: string;
-}; 
+};
+
+/**
+ * Result type for the clarificationTool itself.
+ * This reuses the structure defined earlier.
+ */
+export type ClarificationToolResult = ClarificationResult; 
