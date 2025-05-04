@@ -31,12 +31,14 @@ export const exaAnswerTool = tool({
     
     parameters: z.object({
         question: z.string().describe("The user's specific question or information need that requires a direct answer."),
-        context: z.string().describe("CRITICAL: All relevant background, constraints, conversation history, and details needed for accurate query generation and answering.")
+        context: z.string().describe("CRITICAL: All relevant background, constraints, conversation history, and details needed for accurate query generation and answering."),
+        purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ question, context }): Promise<ExaAnswerToolResult> => {
+    execute: async ({ question, context, purpose }): Promise<ExaAnswerToolResult> => {
         console.log(`
 ### Executing exaAnswerTool ###
+Purpose: ${purpose} 
 Question: ${question}
 Context: ${context}
 `);
@@ -50,7 +52,6 @@ Context: ${context}
                 model: openai("gpt-4o"),
                 schema: answerQuerySchema,
                 prompt: getAnswerQueryPrompt(question, context),
-                temperature: 0.3,
             });
             const { reasoning: queryReasoning, primaryQuery, alternativeQueries } = answerQueryAgent.object as AnswerQueryOutput;
             console.log(`   [AnswerTool] Queries generated. Primary: "${primaryQuery}"`);

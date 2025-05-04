@@ -26,12 +26,14 @@ export const exaDeepSearchTool = tool({
     parameters: z.object({
         question: z.string().describe("The user\'s specific question or topic needing in-depth exploration."),
         context: z.string().describe("CRITICAL: All relevant background, constraints, conversation history, and details needed for accurate query generation and relevance filtering."),
-        max_results_per_query: z.number().int().positive().optional().default(3).describe("Maximum number of results to retrieve for EACH internal keyword/neural query (default 3).")
+        max_results_per_query: z.number().int().positive().optional().default(3).describe("Maximum number of results to retrieve for EACH internal keyword/neural query (default 3)."),
+        purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ question, context, max_results_per_query }): Promise<ExaDeepSearchToolResult> => {
+    execute: async ({ question, context, max_results_per_query, purpose }): Promise<ExaDeepSearchToolResult> => {
         console.log(`
 ### Executing exaDeepSearchTool ###
+Purpose: ${purpose}
 Question: ${question}
 Max Results Per Query: ${max_results_per_query}
 Context: ${context}

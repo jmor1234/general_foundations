@@ -27,13 +27,15 @@ export const exaFindSimilarTool = tool({
     
     parameters: z.object({
         url: z.string().url().describe("The URL of the source page to find similar content for."),
-        context: z.string().optional().describe("Optional context about why similarity is being sought, which might help interpret results (though not used directly by the Exa API call itself)."),
-        include_content: z.boolean().optional().default(true).describe("Whether to retrieve content (highlights and summary) for the similar results found. Defaults to true.")
+        context: z.string().optional().describe("Optional context about why similarity is being sought, which might help interpret results."),
+        include_content: z.boolean().optional().default(true).describe("Whether to retrieve content (highlights and summary) for the similar results found. Defaults to true."),
+        purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ url, context, include_content }): Promise<ExaFindSimilarToolResult> => {
+    execute: async ({ url, context, include_content, purpose }): Promise<ExaFindSimilarToolResult> => {
         console.log(`
 ### Executing exaFindSimilarTool ###
+Purpose: ${purpose}
 URL: ${url}
 Include Content: ${include_content}
 Context: ${context ?? 'None'}
@@ -77,14 +79,12 @@ Context: ${context ?? 'None'}
 
             // --- 4. Format Final Result --- 
             finalResult = {
-                needsClarification: false,
                 results: similarResults
             };
 
         } catch (error) {
             console.error("[FindSimilarTool] Error during execution:", error);
             finalResult = { 
-                needsClarification: false,
                 error: error instanceof Error ? error.message : "An unexpected error occurred in exaFindSimilarTool." 
             };
         }
