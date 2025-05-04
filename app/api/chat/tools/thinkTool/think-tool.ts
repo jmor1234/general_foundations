@@ -11,7 +11,7 @@ export const thinkTool = tool({
   }),
   
   execute: async ({ thought }) => {
-    console.log(`\n🤔 THINKING: ${thought}\n`); // Added newlines for clarity
+    console.log(`\n🤔 Think Tool: ${thought}\n`); // Added newlines for clarity
     return { acknowledged: true };
   }
 }); 

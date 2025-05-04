@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     system: dynamicSystemPrompt, 
     messages,
     experimental_transform: smoothStream(),
-    maxSteps: 10,
+    maxSteps: 20,
     toolChoice: 'auto',
     onStepFinish: ({ toolCalls }) => {
       // Log which tool was used

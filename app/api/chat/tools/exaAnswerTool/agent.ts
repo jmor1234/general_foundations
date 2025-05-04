@@ -67,12 +67,19 @@ Context: ${context}
                 console.log(`      - Calling /answer for query: "${currentQuery}"`);
                 try {
                     const answerResult = await exaClient.answer(currentQuery, config);
+                    
+                    // <<< UPDATED LOGGING: Focus on Answer Preview >>>
+                    console.log(`      - SUCCESS for query: "${currentQuery}"`);
+                    // Log a longer preview of the answer text
+                    console.log(`        > ${answerResult.answer ?? 'N/A'}`); 
+                    // REMOVED separate citation logging block
+                    // <<< END UPDATED LOGGING >>>
+
                     answerResults.push({
                         query: currentQuery,
                         answer: answerResult.answer,
                         citations: answerResult.citations?.map(cit => ({ title: cit.title, url: cit.url })) || []
                     });
-                    console.log(`      - Success for query: "${currentQuery}"`);
                 } catch (answerError) {
                     console.error(`      - Error during Exa /answer for "${currentQuery}":`, answerError);
                     answerResults.push({

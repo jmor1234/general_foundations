@@ -14,8 +14,8 @@ type ModelProvider = ReturnType<typeof openai> | ReturnType<typeof anthropic> | 
 // Define a mapping from provider name to provider function
 const providerMap: Record<string, ModelProvider> = {
     openai: openai("gpt-4o-mini"),
-    anthropic: anthropic("claude-3-haiku-20240307"), // Updated model name if needed
-    google: google("models/gemini-1.5-flash-latest") // Updated model name if needed
+    anthropic: anthropic("claude-3-5-haiku-20241022"), // Updated model name if needed
+    google: google("gemini-2.0-flash-001") // Updated model name if needed
 };
 
 const providerNames = Object.keys(providerMap);
@@ -39,7 +39,6 @@ async function evaluateSingleResult(
             model: provider,
             schema: resultRelevanceSchema,
             prompt: getResultRelevancePrompt(result, question, context),
-            temperature: 0.1 // Lower temperature for more deterministic evaluation
         });
         // Validate response structure before returning
         const evaluation = response.object as { isRelevant: boolean; reasoning: string };
