@@ -19,6 +19,10 @@ import {
 import { searchQuerySchema, SearchQueryOutput } from "./searchQueryAgent/searchQuery-Schema";
 import { getSearchQueryPrompt } from "./searchQueryAgent/searchQuery-Prompt";
 
+// Import logger utility
+import { getLogger } from '../../lib/traceLogger';
+
+const TOOL_NAME = 'exaDeepSearchTool';
 
 export const exaDeepSearchTool = tool({
     description: 'Secondary research tool. Uses Exa\'s searchAndContents with keyword/neural queries to find detailed source material. Call ONLY after confirming no clarification is needed.',
@@ -30,7 +34,11 @@ export const exaDeepSearchTool = tool({
         purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ question, context, max_results_per_query, purpose }): Promise<ExaDeepSearchToolResult> => {
+    execute: async (args): Promise<ExaDeepSearchToolResult> => {
+        const logger = getLogger();
+        logger?.logToolCallStart(TOOL_NAME, args);
+
+        const { question, context, max_results_per_query, purpose } = args;
         console.log(`
 ### Executing exaDeepSearchTool ###
 Purpose: ${purpose}
@@ -38,10 +46,15 @@ Question: ${question}
 Max Results Per Query: ${max_results_per_query}
 Context: ${context}
 `);
-        let finalResult: ExaDeepSearchToolResult;
+        
+        let finalResult: ExaDeepSearchToolResult = { results: [], error: 'Initialization error or tool did not run.' }; // Default error state
+        let error: unknown = null;
+        let queryReasoning = "Query generation did not complete.";
+        let rawSearchResults: ProcessedSearchResult[] = [];
+        let relevantResults: ProcessedSearchResult[] = [];
 
         try {
-            // --- Step 1 (was 2): Generate Search Queries --- 
+            // --- Step 1: Generate Search Queries --- 
             console.log("   [DeepSearchTool] 1. Running Search Query Agent...");
             const searchQueryAgent = await generateObject({
                 model: openai("gpt-4o"),
@@ -49,46 +62,55 @@ Context: ${context}
                 prompt: getSearchQueryPrompt(question, context),
                 temperature: 0.3,
             });
-            const { reasoning: queryReasoning, keywordQueries, neuralQueries, dateFilters } = searchQueryAgent.object as SearchQueryOutput;
+            const queryGenOutput = searchQueryAgent.object as SearchQueryOutput;
+            queryReasoning = queryGenOutput.reasoning;
+            const { keywordQueries, neuralQueries, dateFilters } = queryGenOutput;
+            logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_SEARCH_QUERIES', { reasoning: queryReasoning, keywordQueries, neuralQueries, dateFilters });
             console.log(`   [DeepSearchTool] Keyword/Neural queries generated.`);
 
-            // --- Step 2 (was 3): Execute Exa searchAndContents Calls --- 
+            // --- Step 2: Execute Exa searchAndContents Calls --- 
             console.log("   [DeepSearchTool] 2. Performing Exa searches via searchAndContents...");
-            const searchResults: ProcessedSearchResult[] = await performExaSearches(
+            rawSearchResults = await performExaSearches(
                 keywordQueries,
                 neuralQueries,
                 dateFilters,
                 max_results_per_query
             );
-            console.log(`   [DeepSearchTool] Exa searches completed. ${searchResults.length} raw results obtained.`);
+            // Log only the count of raw results obtained
+            logger?.logToolInternalStep(TOOL_NAME, 'EXECUTE_EXA_SEARCH', { count: rawSearchResults.length });
+            console.log(`   [DeepSearchTool] Exa searches completed. ${rawSearchResults.length} raw results obtained.`);
 
-            // --- Step 3 (was 4): Evaluate Result Relevance --- 
+            // --- Step 3: Evaluate Result Relevance --- 
             console.log("   [DeepSearchTool] 3. Evaluating result relevance...");
-            const relevantResults: ProcessedSearchResult[] = await evaluateResultsRelevance(
-                searchResults,
+            relevantResults = await evaluateResultsRelevance(
+                rawSearchResults,
                 question, 
                 context
             );
+             // Log only the count of results after relevance filtering
+            logger?.logToolInternalStep(TOOL_NAME, 'EVALUATE_RELEVANCE', { retainedCount: relevantResults.length });
             console.log(`   [DeepSearchTool] Relevance filtering complete. ${relevantResults.length} relevant results retained.`);
             
-            // --- Step 4 (was 5): Format Final Result --- 
-            // needsClarification is no longer relevant here
+            // --- Step 4: Format Final Result --- 
+            // The final result logged by logToolCallEnd will contain the full relevant results
             finalResult = {
-                // needsClarification: false,
                 reasoning: queryReasoning,
-                results: relevantResults
+                results: relevantResults 
             };
 
-        } catch (error) {
+        } catch (e) {
+            error = e;
             console.error("[DeepSearchTool] Error during execution:", error);
             finalResult = { 
-                // needsClarification: false,
+                reasoning: queryReasoning,
+                results: [], 
                 error: error instanceof Error ? error.message : "An unexpected error occurred in exaDeepSearchTool." 
             };
+        } finally {
+             logger?.logToolCallEnd(TOOL_NAME, finalResult, error);
         }
 
         console.log("### exaDeepSearchTool Execution Finished ###\n");
-        // Cast to expected return type
         return finalResult;
     }
 }); 

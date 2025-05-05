@@ -10,7 +10,12 @@ import {
     SimilarResultData 
 } from "../shared/types";
 
-// Initialize Exa client (Consider managing API key centrally)
+// Import logger utility
+import { getLogger } from '../../lib/traceLogger';
+
+const TOOL_NAME = 'exaFindSimilarTool';
+
+// Initialize Exa client
 let exa: Exa | undefined;
 function getExaClient(): Exa {
     if (!exa) {
@@ -32,7 +37,11 @@ export const exaFindSimilarTool = tool({
         purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ url, context, include_content, purpose }): Promise<ExaFindSimilarToolResult> => {
+    execute: async (args): Promise<ExaFindSimilarToolResult> => {
+        const logger = getLogger();
+        logger?.logToolCallStart(TOOL_NAME, args);
+
+        const { url, context, include_content, purpose } = args;
         console.log(`
 ### Executing exaFindSimilarTool ###
 Purpose: ${purpose}
@@ -40,32 +49,33 @@ URL: ${url}
 Include Content: ${include_content}
 Context: ${context ?? 'None'}
 `);
+        
+        let finalResult: ExaFindSimilarToolResult = { results: [], error: 'Initialization error or tool did not run.' }; // Default error state
+        let error: unknown = null;
         const exaClient = getExaClient();
-        let finalResult: ExaFindSimilarToolResult;
 
         try {
             // --- 1. Prepare Exa API Options --- 
-            const numResults = 5; // Fixed for now, could be parameterized
+            const numResults = 5; 
             const contentOptions = include_content 
                 ? { highlights: true, summary: true } 
                 : undefined;
+            const apiOptions = {
+                numResults,
+                ...(contentOptions && { contents: contentOptions })
+            };
+            logger?.logToolInternalStep(TOOL_NAME, 'PREPARE_API_OPTIONS', { url, options: apiOptions });
 
             // --- 2. Execute Exa findSimilar Call --- 
-            // Note: exa-js doesn't have a dedicated findSimilarAndContents yet.
-            // We use findSimilar and pass content options.
-            // Based on Exa REST API, this should trigger content retrieval.
             console.log(`   [FindSimilarTool] 1. Calling Exa findSimilar for URL: ${url}`);
-            const results = await exaClient.findSimilar(url, {
-                numResults,
-                ...(contentOptions && { contents: contentOptions }) // Nest content options under 'contents'
-            });
-            console.log(`   [FindSimilarTool] Exa findSimilar call completed. ${results.results?.length ?? 0} similar results found.`);
+            const exaResults = await exaClient.findSimilar(url, apiOptions);
+            // Log only the count from the Exa response
+            logger?.logToolInternalStep(TOOL_NAME, 'EXECUTE_EXA_FIND_SIMILAR', { count: exaResults.results?.length ?? 0 });
+            console.log(`   [FindSimilarTool] Exa findSimilar call completed. ${exaResults.results?.length ?? 0} similar results found.`);
 
             // --- 3. Process and Format Results --- 
-            const similarResults: SimilarResultData[] = results.results?.map(item => {
-                // Explicitly cast item to include optional content fields when requested
+            const similarResults: SimilarResultData[] = exaResults.results?.map(item => {
                 const itemWithContent = item as typeof item & { highlights?: string[]; summary?: string };
-                
                 return {
                     title: itemWithContent.title ?? null,
                     url: itemWithContent.url,
@@ -76,17 +86,24 @@ Context: ${context ?? 'None'}
                     })
                 };
             }) ?? [];
+             // Log only the count after processing
+            logger?.logToolInternalStep(TOOL_NAME, 'PROCESS_RESULTS', { count: similarResults.length });
 
             // --- 4. Format Final Result --- 
+            // The final result logged by logToolCallEnd will contain the full processed results
             finalResult = {
                 results: similarResults
             };
 
-        } catch (error) {
+        } catch (e) {
+            error = e;
             console.error("[FindSimilarTool] Error during execution:", error);
             finalResult = { 
+                results: [], 
                 error: error instanceof Error ? error.message : "An unexpected error occurred in exaFindSimilarTool." 
             };
+        } finally {
+             logger?.logToolCallEnd(TOOL_NAME, finalResult, error);
         }
 
         console.log("### exaFindSimilarTool Execution Finished ###\n");

@@ -14,6 +14,11 @@ import { ExaAnswerToolResult, AnswerResultData } from "../shared/types";
 import { answerQuerySchema, AnswerQueryOutput } from "./answerQueryAgent/answerQuery-schema";
 import { getAnswerQueryPrompt } from "./answerQueryAgent/answerQuery-prompt";
 
+// Import logger utility
+import { getLogger } from '../../lib/traceLogger';
+
+const TOOL_NAME = 'exaAnswerTool';
+
 // Initialize Exa client (Consider managing API key centrally)
 let exa: Exa | undefined;
 function getExaClient(): Exa {
@@ -35,28 +40,38 @@ export const exaAnswerTool = tool({
         purpose: z.string().describe("Specific goal for THIS tool invocation, derived from the preceding planning step.")
     }),
     
-    execute: async ({ question, context, purpose }): Promise<ExaAnswerToolResult> => {
+    execute: async (args): Promise<ExaAnswerToolResult> => {
+        const logger = getLogger();
+        logger?.logToolCallStart(TOOL_NAME, args);
+        
+        const { question, context, purpose } = args;
         console.log(`
 ### Executing exaAnswerTool ###
 Purpose: ${purpose} 
 Question: ${question}
 Context: ${context}
 `);
-        const exaClient = getExaClient();
-        let finalResult: ExaAnswerToolResult;
+        
+        let finalResult: ExaAnswerToolResult = { results: [], error: 'Initialization error or tool did not run.' }; // Default error state
+        let error: unknown = null;
+        const exaClient = getExaClient(); // Get client early
+        let queryReasoning = "Query generation did not complete.";
 
         try {
-            // --- Step 1 (was 2): Generate Answer Queries --- 
+            // --- Step 1: Generate Answer Queries --- 
             console.log("   [AnswerTool] 1. Running Answer Query Agent...");
             const answerQueryAgent = await generateObject({
                 model: openai("gpt-4o"),
                 schema: answerQuerySchema,
                 prompt: getAnswerQueryPrompt(question, context),
             });
-            const { reasoning: queryReasoning, primaryQuery, alternativeQueries } = answerQueryAgent.object as AnswerQueryOutput;
+            const queryGenOutput = answerQueryAgent.object as AnswerQueryOutput;
+            queryReasoning = queryGenOutput.reasoning;
+            const { primaryQuery, alternativeQueries } = queryGenOutput;
+            logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_ANSWER_QUERIES', { reasoning: queryReasoning, primaryQuery, alternativeQueries });
             console.log(`   [AnswerTool] Queries generated. Primary: "${primaryQuery}"`);
 
-            // --- Step 2 (was 3): Execute Exa /answer Calls --- 
+            // --- Step 2: Execute Exa /answer Calls --- 
             console.log("   [AnswerTool] 2. Executing Exa /answer calls...");
             const queriesToRun = [primaryQuery, ...alternativeQueries];
             const answerResults: AnswerResultData[] = [];
@@ -64,51 +79,54 @@ Context: ${context}
             const MIN_DELAY = 500;
 
             for (const currentQuery of queriesToRun) {
+                const queryStartTime = Date.now();
+                let queryError: unknown = null;
+                const queryResultData: Partial<AnswerResultData> = { query: currentQuery };
+                
                 console.log(`      - Calling /answer for query: "${currentQuery}"`);
                 try {
                     const answerResult = await exaClient.answer(currentQuery, config);
-                    
-                    // <<< UPDATED LOGGING: Focus on Answer Preview >>>
                     console.log(`      - SUCCESS for query: "${currentQuery}"`);
-                    // Log a longer preview of the answer text
                     console.log(`        > ${answerResult.answer ?? 'N/A'}`); 
-                    // REMOVED separate citation logging block
-                    // <<< END UPDATED LOGGING >>>
 
-                    answerResults.push({
-                        query: currentQuery,
-                        answer: answerResult.answer,
-                        citations: answerResult.citations?.map(cit => ({ title: cit.title, url: cit.url })) || []
-                    });
-                } catch (answerError) {
-                    console.error(`      - Error during Exa /answer for "${currentQuery}":`, answerError);
-                    answerResults.push({
-                        query: currentQuery,
-                        error: answerError instanceof Error ? answerError.message : String(answerError)
-                    });
+                    queryResultData.answer = answerResult.answer;
+                    queryResultData.citations = answerResult.citations?.map(cit => ({ title: cit.title, url: cit.url })) || [];
+                    
+                } catch (e) {
+                    queryError = e;
+                    console.error(`      - Error during Exa /answer for "${currentQuery}":`, queryError);
+                    queryResultData.error = queryError instanceof Error ? queryError.message : String(queryError);
                 }
+                // Log *summary* for this specific query attempt (error status, duration)
+                logger?.logToolInternalStep(TOOL_NAME, 'EXECUTE_EXA_ANSWER_QUERY', { 
+                    query: currentQuery, 
+                    error: queryResultData.error, // Log error message or null
+                    durationMs: Date.now() - queryStartTime 
+                });
+                answerResults.push(queryResultData as AnswerResultData);
                 await new Promise(resolve => setTimeout(resolve, MIN_DELAY));
             }
             console.log(`   [AnswerTool] Exa /answer calls completed. ${answerResults.length} results obtained.`);
 
-            // --- Step 3 (was 4): Format Final Result --- 
-            // needsClarification is no longer relevant here
+            // --- Step 3: Format Final Result --- 
             finalResult = {
-                // needsClarification: false, 
                 reasoning: queryReasoning,
                 results: answerResults
             };
 
-        } catch (error) {
+        } catch (e) {
+            error = e; // Catch errors from query gen or other setup
             console.error("[AnswerTool] Error during execution:", error);
             finalResult = { 
-                // needsClarification: false, 
+                reasoning: queryReasoning, // Include reasoning even if main part failed
+                results: [], // No results if error occurred here
                 error: error instanceof Error ? error.message : "An unexpected error occurred in exaAnswerTool." 
             };
+        } finally {
+            logger?.logToolCallEnd(TOOL_NAME, finalResult, error);
         }
 
         console.log("### exaAnswerTool Execution Finished ###\n");
-        // Cast to expected return type (which no longer includes clarification fields)
         return finalResult;
     }
 }); 
