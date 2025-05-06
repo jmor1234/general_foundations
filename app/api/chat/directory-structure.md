@@ -8,51 +8,31 @@ app/api/chat/
 ├── route.ts                 # Main API route handler (POST endpoint)
 │                            # - Initializes primary agent (Claude via Vercel AI SDK)
 │                            # - Handles streaming responses
-│                            # - Passes tools (Clarification, Answer, DeepSearch, FindSimilar, Think) to the agent
+│                            # - Passes tools (exaAnswerTool, thinkTool) to the agent
+│                            # - Contains logic for detailed trace logging (conditionally enabled)
 │
 ├── systemPrompt.ts          # Defines the core instructions and strategy for the primary agent
-│                            # - Explains available tools and when/how to use them
-│                            # - Mandates clarification check and iterative workflow with thinkTool
+│                            # - Explains available tools (exaAnswerTool, thinkTool) and workflow
+│                            # - Mandates initial ambiguity assessment & planning via thinkTool
+│                            # - Mandates result evaluation & planning via thinkTool after exaAnswerTool
 │
-└── tools/                   # Contains all tool implementations callable by the primary agent
+├── lib/                     # Utility functions and classes
+│   └── traceLogger.ts       # Class for handling detailed trace logging
+│
+└── tools/                   # Contains tool implementations callable by the primary agent
     │
-    ├── clarificationTool/     # Tool for analyzing ambiguity and requesting clarification
-    │   └── agent.ts           # Tool definition
-    │                          # - Calls shared clarificationAgent logic
-    │
-    ├── exaAnswerTool/         # Primary research tool using Exa /answer (Post-clarification)
+    ├── exaAnswerTool/         # Primary research tool using Exa /answer
     │   ├── agent.ts           # Tool definition (parameters, execute function)
     │   │                      # - Calls answerQueryAgent, exa.answer
+    │   │                      # - Injects trace logging calls
     │   └── answerQueryAgent/  # Logic for generating queries optimized for /answer
     │       ├── answerQuery-prompt.ts
     │       └── answerQuery-schema.ts
     │
-    ├── exaDeepSearchTool/     # Secondary research tool using Exa searchAndContents (Post-clarification)
-    │   ├── agent.ts           # Tool definition
-    │   │                      # - Calls searchQueryAgent, performExaSearches, evaluateResultsRelevance
-    │   └── searchQueryAgent/  # Logic for generating keyword/neural queries
-    │       ├── searchQuery-Prompt.ts
-    │       └── searchQuery-Schema.ts
-    │
-    ├── exaFindSimilarTool/    # Tool for finding similar URLs using Exa /findSimilar
-    │   └── agent.ts           # Tool definition
-    │                          # - Calls exa.findSimilar
-    │
     ├── thinkTool/             # Tool for agent's internal reasoning/logging
-    │   └── think-tool.ts      # Tool definition (logs thought, returns acknowledgment)
+    │   └── think-tool.ts      # Tool definition 
+    │                          # - Injects trace logging calls
     │
     └── shared/                # Reusable components shared across tools
-        ├── types.ts           # Centralized TypeScript type definitions for all tools/results
-        │
-        ├── clarificationAgent/  # Logic for checking if clarification is needed (used by clarificationTool)
-        │   ├── clarification-prompt.ts
-        │   └── clarification-schema.ts
-        │
-        ├── exaSearch/         # Low-level Exa API interaction for searchAndContents
-        │   └── exaSearch.ts     # - Contains performExaSearches, executeSearch, rate limiting
-        │
-        └── resultRelevanceAgent/ # Logic for filtering search results based on relevance
-            ├── evaluateResults.ts     # - Uses multiple LLMs for evaluation
-            ├── resultRelevance-prompt.ts
-            └── resultRelevance-schema.ts
+        └── types.ts           # Centralized TypeScript type definitions for remaining tools/results
 ``` 

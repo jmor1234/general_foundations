@@ -2,16 +2,13 @@
 
 import { convertToCoreMessages, streamText, CoreMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
-import { anthropic } from '@ai-sdk/anthropic';
+import { google } from '@ai-sdk/google';
 
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
-// Import the ORIGINAL tools from their locations
-import { clarificationTool } from './tools/clarificationTool/agent';
+// Import the REMAINING tools 
 import { exaAnswerTool } from './tools/exaAnswerTool/agent';
-import { exaDeepSearchTool } from './tools/exaDeepSearchTool/agent';
-import { exaFindSimilarTool } from './tools/exaFindSimilarTool/agent';
 import { thinkTool } from './tools/thinkTool/think-tool';
 
 // Allow responses up to 5 minutes
@@ -47,12 +44,9 @@ export async function POST(req: Request) {
         console.log(`\n🗓️ Current Date for Agent: ${formattedDate}`);
         console.log('\n🧠 Initializing primary agent stream...');
 
-        // --- Pass original tools directly --- 
+        // --- Pass remaining tools directly --- 
         const tools = {
-            clarificationTool,
             exaAnswerTool,
-            exaDeepSearchTool,
-            exaFindSimilarTool,
             thinkTool
         };
 
@@ -60,10 +54,9 @@ export async function POST(req: Request) {
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: anthropic("claude-3-7-sonnet-20250219"),
-             // Restore providerOptions for Anthropic
+            model: google("gemini-2.5-pro-preview-05-06"),
              providerOptions: {
-              anthropic: {
+              google: {
                 thinking: {
                   type: "enabled", 
                   budgetTokens: 15000, // Adjust budget as needed
@@ -75,6 +68,7 @@ export async function POST(req: Request) {
             maxSteps: 20,
             toolChoice: 'auto',
             onStepFinish: ({ usage, toolCalls }) => {
+                // Log planning step *after* thinkTool execution
                 if (toolCalls?.some(call => call.toolName === 'thinkTool')) {
                     const thinkCall = toolCalls.find(call => call.toolName === 'thinkTool');
                     const thought = (thinkCall?.args as { thought?: string })?.thought;
@@ -91,7 +85,7 @@ export async function POST(req: Request) {
                      });
                  }
             },
-            tools // Pass the original tools
+            tools // Pass the remaining tools
         });
 
         console.log('\n📤 Starting response stream...\n');
@@ -122,13 +116,11 @@ export async function POST(req: Request) {
                     await getLogger()?.finalizeAndWriteLog(streamError).catch(console.error); 
                 }
             })(); 
-             // Return the response using the SDK helper, adding back options
              return result.toDataStreamResponse({
                  sendReasoning: true,
                  getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
              }); 
         } else {
-            // If logging is disabled, return the response directly, adding back options
              return result.toDataStreamResponse({
                  sendReasoning: true,
                  getErrorMessage: () => 'An error occurred while generating the response. Please try again.'

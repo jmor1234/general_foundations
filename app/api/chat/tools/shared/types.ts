@@ -1,111 +1,42 @@
 // app/api/chat/tools/shared/types.ts
 
 /**
- * Result from the clarification agent (Used by Answer & DeepSearch tools)
+ * Shared Type Definitions for Research Agent Tools
  */
-export type ClarificationResult = {
-  needsClarification: boolean;
-  reasoning: string;
-  clarificationQuestions?: string[];
-  assumptionsIfProceeding?: string[];
-};
 
-/**
- * Result from the search query agent (Used by DeepSearch tool)
- */
-export type SearchQueryResult = {
-  reasoning: string;
-  keywordQueries: string[];
-  neuralQueries: string[];
-  dateFilters?: {
-    startPublishedDate?: string;
-    endPublishedDate?: string;
-  };
-};
+// --- General Structures ---
 
-/**
- * Parameters for Exa search API calls (Used internally by DeepSearch)
- */
-export interface SearchParams {
-  query: string;
-  type: 'keyword' | 'neural';
-  dateFilters?: {
-    startPublishedDate?: string;
-    endPublishedDate?: string;
-  };
-  max_results_per_query?: number; // Added for DeepSearch tool config
+// Represents a citation returned by Exa or other search sources
+export interface Citation {
+    title: string | null; // Title might be missing
+    url: string;
 }
 
-/**
- * Processed and normalized search result (Output of DeepSearch tool)
- */
-export interface ProcessedSearchResult {
-  title: string;
-  url: string;
-  highlights: string[];
-  summary: string;
-  publishedDate?: string;
-  source: string;
-  searchType: 'keyword' | 'neural';
-  originalQuery: string;
+// Represents a potential error returned by a tool
+export interface ToolError {
+    error: string;
 }
 
-/**
- * Represents a single answer result from the Exa /answer endpoint (Output of Answer tool)
- */
+// --- ExaAnswerTool Related Types ---
+
+// Result structure for a single query attempt within ExaAnswerTool
 export interface AnswerResultData {
-    query: string; // The specific query that yielded this answer
-    answer?: string;
-    citations?: Array<{
-        title?: string | null;
-        url?: string;
-    }>;
-    error?: string; // Optional error message if this specific query failed
+    query: string;
+    answer?: string | null;  // Answer might be null if Exa couldn't generate one
+    citations?: Citation[];
+    error?: string;          // Error message if this specific query failed
 }
 
-/**
- * Represents a single similar result from the Exa /findSimilar endpoint (Output of FindSimilar tool)
- */
-export interface SimilarResultData {
-    title?: string | null;
-    url?: string;
-    score?: number; // Similarity score
-    // Include content if requested?
-    highlights?: string[];
-    summary?: string;
-    error?: string; // Optional error message
+// Final result structure returned by the ExaAnswerTool's execute function
+export interface ExaAnswerToolResult {
+    reasoning?: string;       // Reasoning from the query generation step
+    results?: AnswerResultData[]; // Array of results from all query attempts
+    error?: string;           // Top-level error if the tool execution failed entirely
 }
 
-// --- Specific Tool Return Types ---
+// --- ThinkTool Related Types ---
 
-/**
- * Final result structure returned by the exaAnswerTool
- */
-export type ExaAnswerToolResult = {
-  reasoning?: string; // Reasoning from AnswerQueryAgent
-  results?: AnswerResultData[]; // Array of answers from primary/alternative queries
-  error?: string; 
-};
+// (ThinkTool currently has no specific result types beyond acknowledgment,
+// which is handled directly in the tool definition)
 
-/**
- * Final result structure returned by the exaDeepSearchTool
- */
-export type ExaDeepSearchToolResult = {
-  reasoning?: string; // Reasoning from SearchQueryAgent
-  results?: ProcessedSearchResult[]; // Filtered search results
-  error?: string;
-};
-
-/**
- * Final result structure returned by the exaFindSimilarTool
- */
-export type ExaFindSimilarToolResult = {
-    results?: SimilarResultData[];
-    error?: string;
-};
-
-/**
- * Result type for the clarificationTool itself.
- * This reuses the structure defined earlier.
- */
-export type ClarificationToolResult = ClarificationResult; 
+// --- Obsolete Types Removed --- 
