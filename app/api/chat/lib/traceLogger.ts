@@ -1,3 +1,5 @@
+// app/api/chat/lib/traceLogger.ts
+
 import fs from 'fs/promises';
 import path from 'path';
 import { AsyncLocalStorage } from 'async_hooks';

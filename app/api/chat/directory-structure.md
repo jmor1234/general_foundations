@@ -6,7 +6,7 @@ This document outlines the file and directory structure for the chat API endpoin
 app/api/chat/
 │
 ├── route.ts                 # Main API route handler (POST endpoint)
-│                            # - Initializes primary agent (Claude via Vercel AI SDK)
+│                            # - Initializes primary agent 
 │                            # - Handles streaming responses
 │                            # - Passes tools (exaAnswerTool, thinkTool) to the agent
 │                            # - Contains logic for detailed trace logging (conditionally enabled)

@@ -14,7 +14,6 @@ import { thinkTool } from './tools/thinkTool/think-tool';
 // Allow responses up to 5 minutes
 export const maxDuration = 300;
 
-// Removed the wrapToolForLogging helper function
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
