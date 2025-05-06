@@ -3,11 +3,7 @@
 import { tool, generateObject } from "ai";
 import { z } from "zod";
 import Exa from 'exa-js';
-import { openai } from '@ai-sdk/openai'; // Or your preferred model for query generation
 
-// REMOVED Clarification imports as it's handled by a separate tool
-// import { clarificationSchema } from "../shared/clarificationAgent/clarification-schema";
-// import { getClarificationPrompt } from "../shared/clarificationAgent/clarification-prompt";
 import { ExaAnswerToolResult, AnswerResultData, Citation } from "../shared/types";
 
 // Answer Query Agent components
@@ -16,6 +12,7 @@ import { getAnswerQueryPrompt } from "./answerQueryAgent/answerQuery-prompt";
 
 // Import logger utility
 import { getLogger } from '../../lib/traceLogger';
+import { google } from "@ai-sdk/google";
 
 const TOOL_NAME = 'exaAnswerTool';
 
@@ -67,7 +64,7 @@ Context: ${context}
             // --- Step 1: Generate Answer Queries --- 
             console.log("   [AnswerTool] 1. Running Answer Query Agent...");
             const answerQueryAgent = await generateObject({
-                model: openai("gpt-4o"),
+                model: google("gemini-2.5-pro-preview-05-06"),
                 schema: answerQuerySchema,
                 prompt: getAnswerQueryPrompt(question, context),
             });
