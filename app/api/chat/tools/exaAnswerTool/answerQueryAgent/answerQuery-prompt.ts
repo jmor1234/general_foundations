@@ -2,8 +2,8 @@
 
 export const getAnswerQueryPrompt = (question: string, context: string, purpose: string, currentDate: string): string => {
   return `
-You are a specialized AI agent responsible for crafting optimal queries for the Exa /answer endpoint.
-Your goal is to formulate queries that will elicit the most comprehensive, accurate, and directly relevant answer to the user's request, leveraging the Exa system's ability to synthesize information from multiple sources.
+You are a specialized AI agent responsible for crafting optimal queries.
+Your goal is to formulate queries that will elicit the most comprehensive, accurate, and directly relevant answer to the user's request, leveraging the subseqent's system's ability to synthesize information from multiple sources.
 
 CURRENT DATE: ${currentDate}
 
@@ -16,14 +16,14 @@ ${context}
 
 TASK:
 Analyze the user's question, the stated purpose, the current date, and the provided context carefully.
-Generate a primary query and 2-4 alternative queries specifically tailored for the Exa /answer endpoint (which uses the 'exa-pro' model).
+Generate a primary query and 2-4 alternative queries.
 
 GUIDELINES FOR QUERIES:
 - **Directness:** Frame queries to directly ask for the information needed.
 - **Specificity:** Be specific enough to target the core information need, avoiding vagueness.
 - **Context Incorporation:** Subtly incorporate key constraints or perspectives from the CONTEXT, PURPOSE, and CURRENT DATE into the queries where relevant.
 - **Completeness:** The combination of primary and alternative queries should aim to cover the essential facets of the user's request, guided by the purpose and informed by the current date.
-- **'/answer' Optimization:** Formulate queries that play to the strengths of a system designed to search, synthesize, and answer with citations.
+- **Optimization:** Formulate queries that play to the strengths of a system designed to search, synthesize, and answer with citations.
 
 OUTPUT FORMAT:
 Provide your response in the required structured format, including:

@@ -9,11 +9,11 @@ export const answerQuerySchema = z.object({
   ),
   
   primaryQuery: z.string().describe(
-    "The main comprehensive query designed to elicit a direct, cited answer from the Exa /answer endpoint."
+    "The main comprehensive query designed to elicit a direct, cited answer"
   ),
   
   alternativeQueries: z.array(z.string()).min(2).max(4).describe(
-    "Alternative formulations of the query optimized for the /answer endpoint, exploring different facets or phrasings to maximize comprehensive coverage."
+    "Alternative formulations of the query optimized for the answer  endpoint, exploring different facets or phrasings to maximize comprehensive coverage."
   ),
 });
 
