@@ -12,7 +12,7 @@ import { getAnswerQueryPrompt } from "./answerQueryAgent/answerQuery-prompt";
 
 // Import logger utility
 import { getLogger } from '../../lib/traceLogger';
-import { anthropic } from "@ai-sdk/anthropic";
+import { google } from "@ai-sdk/google";
 
 const TOOL_NAME = 'exaAnswerTool';
 
@@ -67,7 +67,7 @@ Context: ${context}
             // --- Step 1: Generate Answer Queries --- 
             console.log("   [AnswerTool] 1. Running Answer Query Agent...");
             const answerQueryAgent = await generateObject({
-                model: anthropic("claude-3-7-sonnet-20250219"),
+                model: google("gemini-2.5-pro-preview-05-06"),
                 schema: answerQuerySchema,
                 prompt: getAnswerQueryPrompt(question, context, purpose, formattedDate),
             });

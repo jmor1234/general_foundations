@@ -19,7 +19,7 @@ export const getAnswerQueryPrompt = (question: string, context: string, purpose:
   Formulate a set of queries strategically designed to collectively capture all important and relevant angles.
   
   QUERY STRATEGY:
-  - **Comprehensive Coverage:** Generate as many queries as needed to cover all significant dimensions of the user's request comprehensively.
+  - **Comprehensive Coverage:** Generate as many queries as needed to cover all significant dimensions of the user's request comprehensively. More complex situations may require more queries. Less complex situations may require less queries.
   - **Diversity & Specificity:** Each query should individually focus on distinct, relevant aspects to ensure diversity in answers without redundancy.
   - **Neural Queries:** Construct fully descriptive queries that leverage natural language understanding, context, and nuance. Avoid simplistic keyword-based queries.
   - **Strategic Distribution:** Avoid combining too many aspects in a single query; instead, strategically distribute key elements across multiple queries to optimize coverage and clarity.
