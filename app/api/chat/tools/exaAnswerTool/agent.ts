@@ -54,6 +54,9 @@ Purpose: ${purpose}
 Question: ${question}
 Context: ${context}
 `);
+
+        const currentDate = new Date();
+        const formattedDate = currentDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
         
         let finalResult: ExaAnswerToolResult = { results: [], error: 'Initialization error or tool did not run.' }; // Default error state
         let error: unknown = null;
@@ -66,7 +69,7 @@ Context: ${context}
             const answerQueryAgent = await generateObject({
                 model: google("gemini-2.5-pro-preview-05-06"),
                 schema: answerQuerySchema,
-                prompt: getAnswerQueryPrompt(question, context),
+                prompt: getAnswerQueryPrompt(question, context, purpose, formattedDate),
             });
             const queryGenOutput = answerQueryAgent.object as AnswerQueryOutput;
             queryReasoning = queryGenOutput.reasoning;
