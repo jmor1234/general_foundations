@@ -2,20 +2,16 @@
 
 import { z } from 'zod';
 
-// Schema for the Answer Query Generation Agent's output
+// Schema for the Answer Query Generation Agent's output (strategically revised)
 export const answerQuerySchema = z.object({
   reasoning: z.string().describe(
-    "Your analysis of the research task and the rationale behind choosing the primary and alternative queries."
+    "Analysis of the research task and clear strategic rationale behind selecting the specific set of queries."
   ),
-  
-  primaryQuery: z.string().describe(
-    "The main comprehensive query designed to elicit a direct, cited answer"
-  ),
-  
-  alternativeQueries: z.array(z.string()).describe(
-    "Alternative formulations of the query optimized for the answer  endpoint, exploring different facets or phrasings to maximize comprehensive coverage."
+
+  queries: z.array(z.string()).describe(
+    "A strategic set of descriptive, nuanced queries designed collectively to comprehensively cover all significant and relevant aspects of the user's request without redundancy."
   ),
 });
 
 // Export the inferred type for convenience
-export type AnswerQueryOutput = z.infer<typeof answerQuerySchema>; 
+export type AnswerQueryOutput = z.infer<typeof answerQuerySchema>;

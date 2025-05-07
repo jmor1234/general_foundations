@@ -73,13 +73,13 @@ Context: ${context}
             });
             const queryGenOutput = answerQueryAgent.object as AnswerQueryOutput;
             queryReasoning = queryGenOutput.reasoning;
-            const { primaryQuery, alternativeQueries } = queryGenOutput;
-            logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_ANSWER_QUERIES', { reasoning: queryReasoning, primaryQuery, alternativeQueries });
-            console.log(`   [AnswerTool] Queries generated. Primary: "${primaryQuery}"`);
+            const { queries } = queryGenOutput;
+            logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_ANSWER_QUERIES', { reasoning: queryReasoning, queries });
+            console.log(`   [AnswerTool] Generated ${queries.length} strategic queries.`);
 
             // --- Step 2: Execute Exa /answer Calls Concurrently --- 
             console.log("   [AnswerTool] 2. Initiating Exa /answer calls concurrently...");
-            const queriesToRun = [primaryQuery, ...alternativeQueries];
+            const queriesToRun = queries;
             const config = { model: "exa-pro" as const };
             const MIN_DELAY = 1000; // Delay between starting calls (e.g., 1 second)
             
