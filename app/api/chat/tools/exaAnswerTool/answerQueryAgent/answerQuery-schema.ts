@@ -5,7 +5,7 @@ import { z } from 'zod';
 // Schema for the Answer Query Generation Agent's output
 export const answerQuerySchema = z.object({
   reasoning: z.string().describe(
-    "Your analysis of the research task and the rationale behind choosing the primary and alternative queries for the Exa /answer endpoint."
+    "Your analysis of the research task and the rationale behind choosing the primary and alternative queries."
   ),
   
   primaryQuery: z.string().describe(

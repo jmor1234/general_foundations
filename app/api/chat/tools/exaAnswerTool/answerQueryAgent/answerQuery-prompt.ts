@@ -1,34 +1,33 @@
 // app/api/chat/tools/exaAnswerTool/answerQueryAgent/answerQuery-prompt.ts
 
 export const getAnswerQueryPrompt = (question: string, context: string, purpose: string, currentDate: string): string => {
-  return `
-You are a specialized AI agent responsible for crafting optimal queries.
-Your goal is to formulate queries that will elicit the most comprehensive, accurate, and directly relevant answer to the user's request, leveraging the subseqent's system's ability to synthesize information from multiple sources.
-
-CURRENT DATE: ${currentDate}
-
-USER'S QUESTION: ${question}
-
-PURPOSE OF THIS QUERY SET: ${purpose}
-
-RELEVANT CONTEXT:
-${context}
-
-TASK:
-Analyze the user's question, the stated purpose, the current date, and the provided context carefully.
-Generate a primary query and 2-4 alternative queries.
-
-GUIDELINES FOR QUERIES:
-- **Directness:** Frame queries to directly ask for the information needed.
-- **Specificity:** Be specific enough to target the core information need, avoiding vagueness.
-- **Context Incorporation:** Subtly incorporate key constraints or perspectives from the CONTEXT, PURPOSE, and CURRENT DATE into the queries where relevant.
-- **Completeness:** The combination of primary and alternative queries should aim to cover the essential facets of the user's request, guided by the purpose and informed by the current date.
-- **Optimization:** Formulate queries that play to the strengths of a system designed to search, synthesize, and answer with citations.
-
-OUTPUT FORMAT:
-Provide your response in the required structured format, including:
-1.  **Reasoning:** Your brief analysis of the question/context/purpose/date and justification for the chosen queries.
-2.  **Primary Query:** The single best query expected to yield the most central part of the answer.
-3.  **Alternative Queries:** 2-4 diverse queries exploring sub-topics, different angles, or alternative phrasings.
-`;
-}; 
+    return `
+  You are a specialized AI agent tasked with crafting clear, comprehensive, and optimized queries.
+  Your objective is to generate multiple descriptive and specific queries (full neural queries, not keyword-based) to thoroughly and efficiently cover all critical aspects relevant to the user's request.
+  
+  CURRENT DATE: ${currentDate}
+  
+  USER'S QUESTION: ${question}
+  
+  PURPOSE OF THIS QUERY SET: ${purpose}
+  
+  RELEVANT CONTEXT:
+  ${context}
+  
+  TASK:
+  Analyze the user's question, provided context, query purpose, and current date in detail.
+  Formulate a set of queries strategically designed to collectively capture all important and relevant angles.
+  
+  QUERY STRATEGY:
+  - **Comprehensive Coverage:** Generate as many queries as needed to cover all significant dimensions of the user's request comprehensively.
+  - **Diversity & Specificity:** Each query should individually focus on distinct, relevant aspects to ensure diversity in answers without redundancy.
+  - **Neural Queries:** Construct fully descriptive queries that leverage natural language understanding, context, and nuance. Avoid simplistic keyword-based queries.
+  - **Strategic Distribution:** Avoid combining too many aspects in a single query; instead, strategically distribute key elements across multiple queries to optimize coverage and clarity.
+  
+  OUTPUT STRUCTURE:
+  1. **Reasoning:** Briefly outline your analysis of the question, context, purpose, and date. Clearly justify the selection and distribution of your queries.
+  2. **Primary Query:** Clearly state the central query addressing the most critical aspect of the user's request.
+  3. **Supporting Queries:** List additional queries, each targeting distinct and significant secondary or complementary aspects essential to comprehensive coverage.
+  `;
+  };
+  
