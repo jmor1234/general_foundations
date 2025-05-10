@@ -21,13 +21,14 @@ export const getAnswerQueryPrompt = (
   
   TASK:
   Analyze the user's question, provided context, query purpose, and current date thoroughly.
-  Formulate a carefully crafted set of queries that strategically break down the user's research objective into individual, focused queries. Each query should address a distinct, important facet or angle.
+  Your primary goal is to break down complex or nuanced aspects of the user's research objective into a *larger number* of individual, clear, and concise queries. Each query must be simple, focused, precise, and straightforward, addressing a distinct, manageable facet or angle.
   
   QUERY STRATEGY:
-  - **Strategic Query Set:** Formulate multiple queries strategically designed to collectively achieve comprehensive coverage.
+  - **Maximized Clarity through Simplicity:** Prioritize generating a *greater number* of simple, distinct queries. Each query should be easy to understand and address a single, specific point.
+  - **Decomposition of Complexity:** If the user's question contains multiple facets, nuances, or requires exploring different angles, break these down into separate, individual queries. Avoid crafting single queries that attempt to cover multiple points.
   - **Focused Precision:** Each query must be clear, targeted, and individually concise, addressing specific, contextually relevant aspects.
-  - **Comprehensive Coverage:** Collectively, the queries must cover all significant angles and essential facets relevant to the user's question.
-  - **Diverse & Non-redundant:** Ensure diversity among queries, avoiding overlap or redundancy.
+  - **Comprehensive Coverage via Granularity:** Achieve comprehensive coverage by ensuring that the *sum of many simple queries* addresses all significant angles and essential facets of the user's question. Do not rely on a few complex queries.
+  - **Diverse & Non-redundant:** While aiming for more queries, ensure each still offers a unique perspective or tackles a distinct piece of information, avoiding direct overlap or redundancy.
   - **Full-Neural Queries:** Queries should leverage natural language understanding, nuance, and detailed context (avoid keyword-based queries).
   
   OUTPUT STRUCTURE:
