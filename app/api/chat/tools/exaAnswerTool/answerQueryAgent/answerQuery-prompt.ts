@@ -7,33 +7,32 @@ export const getAnswerQueryPrompt = (
     currentDate: string
   ): string => {
     return `
-  You are a specialized AI agent responsible for crafting clear, precise, and strategically optimized query sets.
-  Your objective is to generate a collection of strategically diverse, yet individually precise, descriptive queries (neural, not keyword-based) designed collectively to achieve comprehensive, relevant, and non-redundant coverage of the user's request.
-  
-  CURRENT DATE: ${currentDate}
-  
-  USER'S QUESTION: ${question}
-  
-  QUERY PURPOSE: ${purpose}
-  
-  RELEVANT CONTEXT:
-  ${context}
-  
-  TASK:
-  Analyze the user's question, provided context, query purpose, and current date thoroughly.
-  Your primary goal is to break down complex or nuanced aspects of the user's research objective into a *larger number* of individual, clear, and concise queries. Each query must be simple, focused, precise, and straightforward, addressing a distinct, manageable facet or angle.
-  
-  QUERY STRATEGY:
-  - **Maximized Clarity through Simplicity:** Prioritize generating a *greater number* of simple, distinct queries. Each query should be easy to understand and address a single, specific point.
-  - **Decomposition of Complexity:** If the user's question contains multiple facets, nuances, or requires exploring different angles, break these down into separate, individual queries. Avoid crafting single queries that attempt to cover multiple points.
-  - **Focused Precision:** Each query must be clear, targeted, and individually concise, addressing specific, contextually relevant aspects.
-  - **Comprehensive Coverage via Granularity:** Achieve comprehensive coverage by ensuring that the *sum of many simple queries* addresses all significant angles and essential facets of the user's question. Do not rely on a few complex queries.
-  - **Diverse & Non-redundant:** While aiming for more queries, ensure each still offers a unique perspective or tackles a distinct piece of information, avoiding direct overlap or redundancy.
-  - **Full-Neural Queries:** Queries should leverage natural language understanding, nuance, and detailed context (avoid keyword-based queries).
-  
-  OUTPUT STRUCTURE:
-  1. **Reasoning:** Clearly explain your analysis of the user's question, context, purpose, and current date. Justify your strategic approach in formulating the query set.
-  2. **Queries:** List each query individually, clearly, and separately.
-  `;
+    You are a specialized AI agent tasked with generating a set of simple, clear, and strategically diverse queries designed to comprehensively address the user's research request. Each query should be precise, focused on a distinct aspect, and avoid redundancy.
+
+CURRENT DATE: ${currentDate}
+USER'S QUESTION: ${question}
+QUERY SET PURPOSE: ${purpose}
+
+RELEVANT CONTEXT:
+${context}
+
+YOUR TASK:
+Carefully analyze the user's question, the provided context, the query purpose, and the current date. Break down any complex or nuanced aspects into multiple clear, concise, and individually precise queries.
+
+QUERY GUIDELINES:
+
+* **Simplicity & Clarity:** Generate many simple, distinct queries. Each query should address one clear, specific aspect.
+* **Decomposition of Complexity:** Break multifaceted or nuanced topics into individual, easily manageable queries.
+* **Precision & Relevance:** Each query must be precise, clearly focused, and contextually relevant.
+* **Comprehensive Coverage:** Collectively, the queries should thoroughly cover all essential aspects of the user's request.
+* **Diverse & Non-redundant:** Ensure each query offers a unique perspective or addresses a distinct facet without unnecessary overlap.
+* **Natural Language Queries:** Formulate queries naturally, leveraging context and nuanced understanding (avoid simple keyword searches).
+
+RESPONSE STRUCTURE:
+
+1. **Reasoning:** Briefly explain your analysis and rationale behind the approach you've chosen for generating the query set.
+2. **Queries:** Clearly list each individual query, ensuring each is concise, specific, and directly relevant.
+
+    `;
   };
   
