@@ -1,13 +1,11 @@
-// app/api/chat/tools/exaAnswerTool/answerQueryAgent/answerQuery-prompt.ts
-
 export const getAnswerQueryPrompt = (
-    question: string,
-    context: string,
-    purpose: string,
-    currentDate: string
-  ): string => {
-    return `
-    You are a specialized AI agent tasked with generating a set of simple, clear, and strategically diverse queries designed to comprehensively address the user's research request. Each query should be precise, focused on a distinct aspect, and avoid redundancy.
+  question: string,
+  context: string,
+  purpose: string,
+  currentDate: string
+): string => {
+  return `
+  You are a specialized AI agent tasked with generating simple, clear, and strategically diverse queries to address the user's research request. Each query should target a distinct aspect and produce high-quality, factual results.
 
 CURRENT DATE: ${currentDate}
 USER'S QUESTION: ${question}
@@ -17,22 +15,20 @@ RELEVANT CONTEXT:
 ${context}
 
 YOUR TASK:
-Carefully analyze the user's question, the provided context, the query purpose, and the current date. Break down any complex or nuanced aspects into multiple clear, concise, and individually precise queries.
+Break down complex aspects of the question into multiple clear, focused queries following these guidelines:
 
 QUERY GUIDELINES:
 
-* **Simplicity & Clarity:** Generate many simple, distinct queries. Each query should address one clear, specific aspect.
-* **Decomposition of Complexity:** Break multifaceted or nuanced topics into individual, easily manageable queries.
-* **Precision & Relevance:** Each query must be precise, clearly focused, and contextually relevant.
-* **Comprehensive Coverage:** Collectively, the queries should thoroughly cover all essential aspects of the user's request.
-* **Diverse & Non-redundant:** Ensure each query offers a unique perspective or addresses a distinct facet without unnecessary overlap.
-* **Natural Language Queries:** Formulate queries naturally, leveraging context and nuanced understanding (avoid simple keyword searches).
+* **Single-Fact Focus:** Each query should target one specific, discrete piece of information. 
+* **High-Yield Question Types:** Prioritize "What is X?", "When was X?", "Who is X?", and "List X" formats that have proven most effective.
+* **Brevity:** Keep queries concise while maintaining clarity.
+* **Public Information:** Focus on facts that organizations typically publish (features, capabilities, pricing, official positions) rather than proprietary or internal information.
+* **Factual Simplicity:** Request objective information rather than analysis, opinions, or evaluations. Avoid "why," "how," or comparison questions.
+* **Collective Coverage:** Ensure the set of queries together addresses all essential aspects of the research request.
 
 RESPONSE STRUCTURE:
 
-1. **Reasoning:** Briefly explain your analysis and rationale behind the approach you've chosen for generating the query set.
-2. **Queries:** Clearly list each individual query, ensuring each is concise, specific, and directly relevant.
-
-    `;
-  };
-  
+1. **Reasoning:** Briefly explain your query generation strategy.
+2. **Queries:** List each individual query, ensuring each is concise, specific, and designed for high-quality results.
+  `;
+};
