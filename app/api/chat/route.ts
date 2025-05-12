@@ -2,7 +2,7 @@
 
 import { convertToCoreMessages, streamText, CoreMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
-import { google } from '@ai-sdk/google';
+import { anthropic } from '@ai-sdk/anthropic';
 
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
@@ -10,9 +10,6 @@ import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 // Import the REMAINING tools 
 import { exaAnswerTool } from './tools/exaAnswerTool/agent';
 import { thinkTool } from './tools/thinkTool/think-tool';
-
-// Allow responses up to 5 minutes
-export const maxDuration = 300;
 
 
 export async function POST(req: Request) {
@@ -53,18 +50,18 @@ export async function POST(req: Request) {
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: google("gemini-2.5-pro-preview-05-06"),
+            model: anthropic("claude-3-7-sonnet-20250219"),
              providerOptions: {
-              google: {
+              Anthropic: {
                 thinking: {
                   type: "enabled", 
-                  budgetTokens: 15000, // Adjust budget as needed
+                  budgetTokens: 30000, // Adjust budget as needed
                 },
               },
             },
             system: dynamicSystemPrompt,
             messages: coreMessages,
-            maxSteps: 20,
+            maxSteps: 50,
             toolChoice: 'auto',
             onStepFinish: ({ usage, toolCalls }) => {
                 // Log planning step *after* thinkTool execution
