@@ -8,7 +8,6 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
 // Import the REMAINING tools 
-import { exaAnswerTool } from './tools/exaAnswerTool/agent';
 import { thinkTool } from './tools/thinkTool/think-tool';
 
 
@@ -42,7 +41,6 @@ export async function POST(req: Request) {
 
         // --- Pass remaining tools directly --- 
         const tools = {
-            exaAnswerTool,
             thinkTool
         };
 
