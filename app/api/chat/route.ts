@@ -7,9 +7,6 @@ import { anthropic } from '@ai-sdk/anthropic';
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
-// Import the REMAINING tools 
-import { thinkTool } from './tools/thinkTool/think-tool';
-
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -38,12 +35,6 @@ export async function POST(req: Request) {
         }
         console.log(`\n🗓️ Current Date for Agent: ${formattedDate}`);
         console.log('\n🧠 Initializing primary agent stream...');
-
-        // --- Pass remaining tools directly --- 
-        const tools = {
-            thinkTool
-        };
-
         // Convert messages for the SDK
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
@@ -62,25 +53,10 @@ export async function POST(req: Request) {
             maxSteps: 50,
             toolChoice: 'auto',
             onStepFinish: ({ usage, toolCalls }) => {
-                // Log planning step *after* thinkTool execution
-                if (toolCalls?.some(call => call.toolName === 'thinkTool')) {
-                    const thinkCall = toolCalls.find(call => call.toolName === 'thinkTool');
-                    const thought = (thinkCall?.args as { thought?: string })?.thought;
-                    if (thought && typeof thought === 'string') {
-                        getLogger()?.logAgentPlanning(thought);
-                    } else {
-                         console.warn('[TraceLogger] ThinkTool call detected, but thought argument missing or invalid.');
-                    }
-                }
-                 console.log(`Step finished. Usage:`, usage);
-                 if (toolCalls?.length > 0) {
-                     toolCalls.forEach(call => {
-                         console.log(`🛠️ ${call.toolName} tool used during processing`);
-                     });
-                 }
             },
-            tools // Pass the remaining tools
         });
+        tools: [
+        ]
 
         console.log('\n📤 Starting response stream...\n');
         console.log('------------------------\n');
