@@ -8,7 +8,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
 // Import the researchPlannerTool
-import { researchPlannerTool } from './tools/researchOrchestratorTool/researchStrategy/agent';
+import { researchStrategyTool } from './tools/researchOrchestratorTool/researchStrategy/agent';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
         
         // Define tools array with researchPlannerTool
         const tools = {
-            researchPlannerTool
+            researchStrategyTool
         };
         
         // Convert messages for the SDK

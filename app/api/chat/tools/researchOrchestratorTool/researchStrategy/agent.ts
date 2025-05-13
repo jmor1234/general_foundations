@@ -10,9 +10,9 @@ import { getResearchPlannerPrompt } from "./prompt";
 // Import logger utility
 import { getLogger } from '../../../lib/traceLogger';
 
-const TOOL_NAME = 'researchPlannerTool';
+const TOOL_NAME = 'researchStrategyTool';
 
-export const researchPlannerTool = tool({
+export const researchStrategyTool = tool({
   description: 'Creates a strategic research plan by analyzing the query and context, determining the optimal approach (depth-first or breadth-first), and defining specialized sub-agents with clear objectives.',
   
   parameters: z.object({
