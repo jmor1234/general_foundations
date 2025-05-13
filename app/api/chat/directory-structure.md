@@ -23,7 +23,7 @@ app/api/chat/
         │   ├── schema.ts            # Schema defining research plan structure
         │   └── agent.ts             # Logic for research plan generation
         │
-        └── queryGeneration/  (not implemented yet -- this is the very next step)       # Query optimization component
+        └── queryGeneration/  (prompt, schema, types implemented so far, not agent.ts)       # Query optimization component
             ├── prompt.ts            # Instructions for generating Exa-optimized queries based on the sub research objective pathway
             ├── schema.ts            # Schema for keyword and neural query arrays
             └── agent.ts             # Logic for processing research objectives into optimized queries
