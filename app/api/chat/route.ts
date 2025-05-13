@@ -7,6 +7,8 @@ import { anthropic } from '@ai-sdk/anthropic';
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
+// Import the researchPlannerTool
+import { researchPlannerTool } from './tools/researchPlannerTool/agent';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -35,12 +37,18 @@ export async function POST(req: Request) {
         }
         console.log(`\n🗓️ Current Date for Agent: ${formattedDate}`);
         console.log('\n🧠 Initializing primary agent stream...');
+        
+        // Define tools array with researchPlannerTool
+        const tools = {
+            researchPlannerTool
+        };
+        
         // Convert messages for the SDK
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
             model: anthropic("claude-3-7-sonnet-20250219"),
-             providerOptions: {
+            providerOptions: {
               Anthropic: {
                 thinking: {
                   type: "enabled", 
@@ -53,10 +61,15 @@ export async function POST(req: Request) {
             maxSteps: 50,
             toolChoice: 'auto',
             onStepFinish: ({ usage, toolCalls }) => {
+                console.log(`Step finished. Usage:`, usage);
+                if (toolCalls?.length > 0) {
+                    toolCalls.forEach(call => {
+                        console.log(`🛠️ ${call.toolName} tool used during processing`);
+                    });
+                }
             },
+            tools // Pass the tools object to streamText
         });
-        tools: [
-        ]
 
         console.log('\n📤 Starting response stream...\n');
         console.log('------------------------\n');
