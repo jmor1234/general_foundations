@@ -8,7 +8,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
 // Import the researchPlannerTool
-import { researchPlannerTool } from './tools/researchPlannerTool/agent';
+import { researchPlannerTool } from './tools/researchOrchestratorTool/researchStrategy/agent';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');

@@ -1,4 +1,4 @@
-// app/api/chat/tools/researchPlannerTool/schema.ts
+// app/api/chat/tools/researchOrchestratorTool/researchStrategy/schema.ts
 
 import { z } from 'zod';
 

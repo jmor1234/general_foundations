@@ -1,14 +1,10 @@
-// app/api/chat/directory-structure.md
-
-# Directory Structure for app/api/chat
-
-This document outlines the file and directory structure for the chat API endpoint and its associated agent tools.
+# app/api/chat/directory-structure.md
 
 app/api/chat/
 │
 ├── route.ts                   # Main API route handler (POST endpoint)
 │                              # - Handles streaming responses
-│                              # - Initializes primary Claude agent
+│                              # - Initializes primary Claude agent  
 │                              # - Contains logic for detailed trace logging
 │
 ├── systemPrompt.ts            # Defines core instructions for the primary agent
@@ -20,11 +16,8 @@ app/api/chat/
 │
 └── tools/                     # Contains tool implementations callable by the primary agent
     │
-    └── researchPlannerTool/   # Tool for generating strategic research plans
-        ├── prompt.ts          # Prompt template function (structure defined, content pending)
-        ├── schema.ts          # Output schema definition using Zod
-        └── agent.ts           # Tool definition (pending implementation)
-
-
-
-``` 
+    └── researchOrchestratorTool/    # Top-level research orchestration tool
+        └── researchStrategy/        # Research planning component
+            ├── prompt.ts            # Prompt for generating strategic research plans
+            ├── schema.ts            # Schema defining research plan structure
+            └── agent.ts             # Logic for research plan generation

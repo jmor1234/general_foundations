@@ -1,4 +1,4 @@
-// app/api/chat/tools/researchPlannerTool/agent.ts
+// app/api/chat/tools/researchOrchestratorTool/researchStrategy/agent.ts
 
 import { tool, generateObject } from "ai";
 import { z } from "zod";
@@ -8,7 +8,7 @@ import { researchPlannerSchema, ResearchPlan } from "./schema";
 import { getResearchPlannerPrompt } from "./prompt";
 
 // Import logger utility
-import { getLogger } from '../../lib/traceLogger';
+import { getLogger } from '../../../lib/traceLogger';
 
 const TOOL_NAME = 'researchPlannerTool';
 

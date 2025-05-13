@@ -1,4 +1,4 @@
-// app/api/chat/tools/researchPlannerTool/prompt.ts
+// app/api/chat/tools/researchOrchestratorTool/researchStrategy/prompt.ts
 
 export const getResearchPlannerPrompt = (
     query: string,
