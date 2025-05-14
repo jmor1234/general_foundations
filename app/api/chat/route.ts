@@ -7,55 +7,55 @@ import { anthropic } from '@ai-sdk/anthropic';
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
-// Import the researchPlannerTool
+// Import the researchPlannerTool and its schema
 import { researchStrategyTool } from './tools/researchOrchestratorTool/researchStrategy/agent';
-// Import the query generation function and type
-import { generateQueriesForSubAgent } from './tools/researchOrchestratorTool/queryGeneration/agent';
-import { QueryGenerationPromptInput } from './tools/researchOrchestratorTool/queryGeneration/types';
+import { ResearchPlan } from './tools/researchOrchestratorTool/researchStrategy/schema';
+
+// Import the new orchestrator function
+import { orchestrateQueryGenerationPhase, SubAgentGeneratedQueries } from './tools/researchOrchestratorTool/researchOrchestrator';
+
+// Removed imports for generateQueriesForSubAgent and QueryGenerationPromptInput as they are now handled by the orchestrator
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
   const { messages: rawMessages } = await req.json();
 
-  // --- Initialize Logger --- 
   const enableLogging = process.env.ENABLE_DETAILED_TRACE_LOGGING === 'true';
-  const logger = new TraceLogger();
+  const logger = new TraceLogger(); // Instantiated once per request
   logger.setEnabled(enableLogging);
   logger.logInitialMessages(rawMessages);
 
-  // --- Run main logic within AsyncLocalStorage context --- 
   return asyncLocalStorage.run(logger, async () => {
     try {
         const lastMessage = rawMessages[rawMessages.length - 1];
         console.log('📝 Last User Message:', {
             role: lastMessage?.role,
-            content: lastMessage?.content
+            content: lastMessage?.content?.substring(0, 200) + (lastMessage?.content?.length > 200 ? '...' : '') // Log snippet
         });
 
         const currentDate = new Date();
         const formattedDate = currentDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
         const dynamicSystemPrompt = `Current date: ${formattedDate}\n\n${SYSTEM_PROMPT}`;
+        
         if (logger.isLoggerEnabled) {
             console.log(`[TraceLogger] Logging enabled for request: ${logger.requestId}`); 
         }
         console.log(`\n🗓️ Current Date for Agent: ${formattedDate}`);
         console.log('\n🧠 Initializing primary agent stream...');
         
-        // Define tools array with researchPlannerTool
         const tools = {
             researchStrategyTool
         };
         
-        // Convert messages for the SDK
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: anthropic("claude-3-7-sonnet-20250219"),
+            model: anthropic("claude-3-7-sonnet-20250219"), // Confirm model name
             providerOptions: {
               Anthropic: {
                 thinking: {
                   type: "enabled", 
-                  budgetTokens: 30000, // Adjust budget as needed
+                  budgetTokens: 30000,
                 },
               },
             },
@@ -64,85 +64,67 @@ export async function POST(req: Request) {
             maxSteps: 50,
             toolChoice: 'auto',
             onStepFinish: async ({ usage, toolCalls, toolResults }) => {
-                console.log(`Step finished. Usage:`, usage);
-                if (toolCalls?.length > 0) {
-                    toolCalls.forEach(call => {
-                        console.log(`🛠️ ${call.toolName} tool used during processing`);
+                const currentLogger = getLogger(); // Get logger instance for this scope
+                if (currentLogger?.isLoggerEnabled) { // Log step finish details
+                    currentLogger.logToolInternalStep('PrimaryAgent', 'ON_STEP_FINISH_CALLBACK', { 
+                        stepUsage: usage, 
+                        toolCallCount: toolCalls?.length || 0,
+                        toolResultCount: toolResults?.length || 0
                     });
                 }
-                // Check for researchStrategyTool results
+                console.log(`Primary agent step finished. Usage:`, usage);
+                if (toolCalls?.length > 0) {
+                    toolCalls.forEach(call => {
+                        console.log(`🛠️ Primary agent used tool: ${call.toolName}`);
+                    });
+                }
+
                 if (toolResults) {
                     for (const toolResult of toolResults) {
                         if (toolResult.toolName === 'researchStrategyTool') {
-                            const researchPlan = toolResult.result;
-                            let allGeneratedQueriesForSubAgents = [];
-                            const logger = getLogger(); // Get logger instance
+                            const researchPlan = toolResult.result as ResearchPlan; // Type assertion for clarity
 
-                            if (researchPlan && researchPlan.subAgents) {
-                                console.log(`\n🔄 Orchestrating query generation for ${researchPlan.subAgents.length} sub-agents...`);
-                                for (const subAgent of researchPlan.subAgents) {
-                                    const queryGenerationInput: QueryGenerationPromptInput = { 
-                                        subAgentObjective: subAgent.objective,
-                                        subAgentFocusAreas: subAgent.focusAreas,
-                                        overallResearchObjective: researchPlan.mainObjective,
-                                        keyOverallEntities: researchPlan.keyEntities,
-                                        overallResearchType: researchPlan.researchType,
-                                        currentDate: formattedDate // Using the same date from earlier in the POST handler
-                                    };
-                                    
-                                    if (logger && logger.isLoggerEnabled) { // Check if logger exists and is enabled
-                                        logger.logToolInternalStep('QueryOrchestration', 'PREPARE_SUB_AGENT_QUERIES', { 
-                                            subAgentId: subAgent.id, 
-                                            objective: subAgent.objective 
-                                        });
-                                    }
+                            if (currentLogger?.isLoggerEnabled) {
+                                currentLogger.logToolInternalStep('PrimaryAgent', 'RESEARCH_STRATEGY_RECEIVED', { 
+                                    planObjective: researchPlan.mainObjective,
+                                    subAgentCount: researchPlan.subAgents.length 
+                                });
+                            }
+                            
+                            try {
+                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for query generation phase...');
+                                // Call the new orchestrator function
+                                const generatedQueries: SubAgentGeneratedQueries[] = await orchestrateQueryGenerationPhase(
+                                    researchPlan,
+                                    formattedDate // Pass the same currentDate string
+                                );
+                                
+                                // Currently, the primary agent is prompted to synthesize its response based on the plan.
+                                // The generatedQueries are logged by the orchestrator.
+                                // No direct action is taken with `generatedQueries` in this `route.ts` for now.
+                                console.log(`\n✅ [API Route] Query generation phase completed by orchestrator. Count: ${generatedQueries.length}`);
 
-                                    try {
-                                        console.log(`   ➡️ Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective})`);
-                                        const generatedQueries = await generateQueriesForSubAgent(queryGenerationInput);
-                                        allGeneratedQueriesForSubAgents.push({
-                                            subAgentId: subAgent.id,
-                                            objective: subAgent.objective,
-                                            ...generatedQueries
-                                        });
-                                        if (logger && logger.isLoggerEnabled) {
-                                            logger.logToolInternalStep('QueryOrchestration', 'SUB_AGENT_QUERIES_GENERATED', { 
-                                                subAgentId: subAgent.id, 
-                                                keywordCount: generatedQueries.keywordQueries.length,
-                                                neuralCount: generatedQueries.neuralQueries.length
-                                            });
-                                        }
-                                    } catch (error) {
-                                        console.error(`Error generating queries for subAgent ${subAgent.id}:`, error);
-                                        if (logger && logger.isLoggerEnabled) {
-                                            logger.logToolInternalStep('QueryOrchestration', 'SUB_AGENT_QUERY_ERROR', { 
-                                                subAgentId: subAgent.id, 
-                                                error: error instanceof Error ? error.message : String(error) 
-                                            });
-                                        }
-                                        // Decide how to handle; for now, we continue to allow other sub-agents to process
-                                    }
-                                }
-                                console.log('\n✅ All generated queries for sub-agents:', JSON.stringify(allGeneratedQueriesForSubAgents, null, 2));
-                                if (logger && logger.isLoggerEnabled) {
-                                    logger.logToolInternalStep('QueryOrchestration', 'ALL_SUB_AGENT_QUERIES_PROCESSED', { 
-                                        count: allGeneratedQueriesForSubAgents.length 
+                            } catch (orchestrationError) {
+                                console.error("[API Route] Error during research orchestration (query generation phase):", orchestrationError);
+                                if (currentLogger?.isLoggerEnabled) {
+                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PHASE_ERROR', { 
+                                        phase: 'queryGeneration',
+                                        error: orchestrationError instanceof Error ? { message: orchestrationError.message, name: orchestrationError.name } : String(orchestrationError) 
                                     });
                                 }
-                                // NEXT STEP: Instead of just logging, these queries would be passed to the Exa search tool
-                                // For now, the primary agent will synthesize a response based on the plan and the fact that queries were generated.
+                                // The stream continues; the primary agent might not be aware of this specific error
+                                // unless we explicitly add a mechanism to feed this back.
                             }
                         }
                     }
                 }
             },
-            tools // Pass the tools object to streamText
+            tools
         });
 
-        console.log('\n📤 Starting response stream...\n');
+        console.log('\n📤 Starting response stream to client...\n');
         console.log('------------------------\n');
 
-        // Tee the stream for logging purposes ONLY if logging is enabled
         if (logger.isLoggerEnabled) {
             const [logStream] = result.textStream.tee(); 
             (async () => {
@@ -154,9 +136,10 @@ export async function POST(req: Request) {
                         if (done) {
                             const finalUsage = await result.usage;
                             const finishReason = await result.finishReason;
-                            getLogger()?.logAgentSynthesisStart();
-                            getLogger()?.logFinalResponse({ text: finalResponseText, usage: finalUsage, finishReason: finishReason as string });
-                            await getLogger()?.finalizeAndWriteLog().catch(console.error); 
+                            const currentLogger = getLogger();
+                            currentLogger?.logAgentSynthesisStart();
+                            currentLogger?.logFinalResponse({ text: finalResponseText, usage: finalUsage, finishReason: finishReason as string });
+                            await currentLogger?.finalizeAndWriteLog().catch(console.error); 
                             console.log('\n🏁 Log stream finished processing. Log finalization triggered.\n');
                             break;
                         }
@@ -167,24 +150,30 @@ export async function POST(req: Request) {
                     await getLogger()?.finalizeAndWriteLog(streamError).catch(console.error); 
                 }
             })(); 
-             return result.toDataStreamResponse({
-                 sendReasoning: true,
-                 getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
-             }); 
+
+            // Return response
+            return result.toDataStreamResponse({
+                sendReasoning: true,
+                getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
+            });
         } else {
-             return result.toDataStreamResponse({
-                 sendReasoning: true,
-                 getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
-             });
+            // Return response
+            return result.toDataStreamResponse({
+                sendReasoning: true,
+                getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
+            });
         }
 
     } catch (error) {
-        console.error("[API Route Error] Handling failed:", error);
-        const currentLogger = getLogger();
+        console.error("[API Route Error] Top-level handling failed:", error);
+        const currentLogger = getLogger(); // Attempt to get logger
         if (currentLogger && currentLogger.isLoggerEnabled) {
             await currentLogger.finalizeAndWriteLog(error).catch(console.error); 
-        } else if (enableLogging) {
-            new TraceLogger().finalizeAndWriteLog(error).catch(console.error);
+        } else if (enableLogging && !currentLogger) { // If logging was enabled but logger not in context
+            const fallbackLogger = new TraceLogger();
+            fallbackLogger.setEnabled(true);
+            // Consider logging initial messages if rawMessages is accessible or passed
+            await fallbackLogger.finalizeAndWriteLog(error).catch(console.error);
         }
         return new Response(JSON.stringify({ error: 'An internal server error occurred.' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
     }

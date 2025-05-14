@@ -18,16 +18,21 @@ app/api/chat/
 └── tools/                     # Contains tool implementations callable by the primary agent
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
+        ├── researchOrchestrator.ts  # Coordinates research execution phases
+        │                            # - Orchestrates the progression through different research stages
+        │                            # - Current: Handles query generation phase for all sub-agents
+        │                            # - Future: Will coordinate search, signal assessment, and other phases
+        │ 
         ├── researchStrategy/        # Research planning component
         │   ├── prompt.ts            # Prompt for generating strategic research plans
         │   ├── schema.ts            # Schema defining research plan structure
         │   └── agent.ts             # Logic for research plan generation
         │
-        └── queryGeneration/  (prompt, schema, types implemented so far, not agent.ts)       # Query optimization component
+        └── queryGeneration/         # Query optimization component
             ├── prompt.ts            # Instructions for generating Exa-optimized queries based on the sub research objective pathway
             ├── schema.ts            # Schema for keyword and neural query arrays
-            └── agent.ts             # Logic for processing research objectives into optimized queries
-            ├── types.ts
+            ├── agent.ts             # Logic for processing research objectives into optimized queries
+            └── types.ts             # Types for query generation input/output
 
 
     
