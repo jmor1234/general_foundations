@@ -17,6 +17,14 @@ export const researchPlannerSchema = z.object({
   keyEntities: z.array(z.string())
     .describe('Important entities, concepts, or terms that need to be researched'),
   
+  // Add temporal context fields - simple flat structure
+  timeContext: z.object({
+    startDate: z.string().optional().describe('Start date for content in YYYY-MM-DD format'),
+    endDate: z.string().optional().describe('End date for content in YYYY-MM-DD format'),
+    recencyRequired: z.enum(['high', 'medium', 'low']).default('medium')
+      .describe('How important recent information is to this research')
+  }).optional(),
+  
   // Sub-agent structure
   subAgents: z.array(z.object({
     id: z.string()

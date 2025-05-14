@@ -38,4 +38,20 @@ export interface QueryGenerationPromptInput {
      * Current date for temporal context in queries.
      */
     currentDate?: string;
+    
+    /**
+     * Suggested content categories to focus search queries on.
+     * e.g., ["company", "news", "research paper"]
+     */
+    suggestedCategories?: string[];
+
+    /**
+     * Temporal constraints for the research queries.
+     * Derived from ResearchPlan.timeContext
+     */
+    timeConstraints?: {
+        startDate?: string;
+        endDate?: string;
+        recencyRequired: 'high' | 'medium' | 'low';
+    };
 }

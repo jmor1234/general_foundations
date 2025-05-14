@@ -30,6 +30,13 @@ export const getResearchPlannerPrompt = (
   
   4. Provide each sub-agent with a specific, focused objective and key questions or areas to investigate.
   
+  Consider the temporal aspects of this research:
+  - Does it require very recent information (e.g., current events, breaking news)?
+  - Is there a specific time period relevant to this research?
+  - How important is the recency of information to answering this query?
+
+  Include appropriate time constraints if the research requires specific date ranges or focuses on recent events.
+  
   Briefly explain your rationale for selecting this structure and approach.
   
   Your plan will coordinate multiple sub-agents working in parallel to efficiently fulfill the research request.

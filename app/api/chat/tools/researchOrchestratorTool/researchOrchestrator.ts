@@ -44,8 +44,33 @@ export async function orchestrateQueryGenerationPhase(
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_QUERY_GENERATION_PHASE', {
         subAgentCount: researchPlan.subAgents.length,
         mainObjective: researchPlan.mainObjective,
+        timeContext: researchPlan.timeContext
     });
     console.log(`\n🔄 [ResearchOrchestrator] Orchestrating query generation for ${researchPlan.subAgents.length} sub-agents in parallel...`);
+
+    // Define suggested categories based on officially supported Exa API categories
+    const suggestedCategories = [
+        'company',
+        'research paper',
+        'news',
+        'linkedin profile',
+        'github',
+        'tweet',
+        'movie',
+        'song',
+        'personal site',
+        'pdf',
+        'financial report'
+    ];
+
+    // Log temporal context if available
+    if (researchPlan.timeContext) {
+        console.log(`\n⏱️ [ResearchOrchestrator] Research has temporal context:`, {
+            startDate: researchPlan.timeContext.startDate || 'not specified',
+            endDate: researchPlan.timeContext.endDate || 'not specified',
+            recencyRequired: researchPlan.timeContext.recencyRequired
+        });
+    }
 
     // Create all promises at once for parallel execution
     const queryGenerationPromises = researchPlan.subAgents.map(async (subAgent, index) => {
@@ -56,12 +81,21 @@ export async function orchestrateQueryGenerationPhase(
             keyOverallEntities: researchPlan.keyEntities,
             overallResearchType: researchPlan.researchType,
             currentDate: currentDate,
+            // Pass the suggested categories
+            suggestedCategories: suggestedCategories,
+            // Pass temporal context if available
+            timeConstraints: researchPlan.timeContext ? {
+                startDate: researchPlan.timeContext.startDate,
+                endDate: researchPlan.timeContext.endDate,
+                recencyRequired: researchPlan.timeContext.recencyRequired
+            } : undefined
         };
 
         if (logger?.isLoggerEnabled) {
             logger.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SUB_AGENT_QUERIES', {
                 subAgentId: subAgent.id,
                 objective: subAgent.objective,
+                timeConstraints: queryGenerationInput.timeConstraints
             });
         }
         

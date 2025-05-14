@@ -8,7 +8,9 @@ export const getQueryGenerationPrompt = ({
     overallResearchObjective,
     keyOverallEntities,
     overallResearchType = 'depth-first', // Default value if not provided
-    currentDate
+    currentDate,
+    suggestedCategories,
+    timeConstraints
 }: QueryGenerationPromptInput): string => {
     return `
 You are a specialized query formulation agent for an AI research system. Your role is to translate research objectives into optimized search queries for the Exa API.
@@ -25,6 +27,21 @@ ${subAgentFocusAreas.map(area => `- ${area}`).join('\n')}
 
 Key entities identified: ${keyOverallEntities.join(', ')}
 ${currentDate ? `\nCurrent date: ${currentDate}` : ''}
+${timeConstraints ? `
+Time constraints for this research:
+${timeConstraints.startDate ? `- Start date: ${timeConstraints.startDate}` : ''}
+${timeConstraints.endDate ? `- End date: ${timeConstraints.endDate}` : ''}
+- Recency required: ${timeConstraints.recencyRequired}
+
+Ensure your queries reflect these temporal constraints appropriately.
+` : ''}
+${suggestedCategories?.length ? 
+  `
+Consider these content categories for your search:
+${suggestedCategories.map(cat => `- ${cat}`).join('\n')}
+
+For each query, identify which category would yield the most relevant results for your objective.
+` : ''}
 
 ## Exa Search Capabilities
 Exa supports two complementary search approaches:
