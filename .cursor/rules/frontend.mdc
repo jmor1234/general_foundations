@@ -1,7 +1,7 @@
 ---
-description: **UI/UX Goals:**
+description: 
 globs: 
-alwaysApply: true
+alwaysApply: false
 ---
 **UI/UX Goals:**
 
