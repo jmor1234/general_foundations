@@ -19,7 +19,12 @@ export async function generateQueriesForSubAgent(
   input: QueryGenerationPromptInput
 ): Promise<QueryGenerationOutput> {
   const logger = getLogger();
-  logger?.logToolCallStart(TOOL_NAME, input);
+  // Log a reduced set of input arguments for conciseness
+  logger?.logToolCallStart(TOOL_NAME, { 
+    subAgentObjective: input.subAgentObjective, 
+    currentDate: input.currentDate 
+    // Other detailed fields from 'input' are available in earlier ResearchPlan logs
+  });
   
   let error: unknown = null;
   let queryResult: QueryGenerationOutput | null = null;

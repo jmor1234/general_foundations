@@ -106,6 +106,7 @@ export async function orchestrateInitialExaSearch(
           query: task.originalQuery,
           queryType: task.queryType,
           resultsCount: results.length,
+          retrievedResults: results
         });
         console.log(`      ✅ [${phaseName}] SUCCESS for ${task.queryType} query "${task.originalQuery.substring(0,30)}...". Got ${results.length} results.`);
         
