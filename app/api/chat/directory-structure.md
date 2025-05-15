@@ -22,6 +22,8 @@ app/api/chat/
         │                            # - Orchestrates the progression through different research stages
         │                            # - Current: Handles query generation phase for all sub-agents
         │                            # - Future: Will coordinate search, signal assessment, and other phases
+        │
+        ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 
         ├── researchStrategy/        # Research planning component
         │   ├── prompt.ts            # Prompt for generating strategic research plans
