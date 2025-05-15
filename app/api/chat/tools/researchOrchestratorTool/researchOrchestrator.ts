@@ -48,21 +48,6 @@ export async function orchestrateQueryGenerationPhase(
     });
     console.log(`\n🔄 [ResearchOrchestrator] Orchestrating query generation for ${researchPlan.subAgents.length} sub-agents in parallel...`);
 
-    // Define suggested categories based on officially supported Exa API categories
-    const suggestedCategories = [
-        'company',
-        'research paper',
-        'news',
-        'linkedin profile',
-        'github',
-        'tweet',
-        'movie',
-        'song',
-        'personal site',
-        'pdf',
-        'financial report'
-    ];
-
     // Log temporal context if available
     if (researchPlan.timeContext) {
         console.log(`\n⏱️ [ResearchOrchestrator] Research has temporal context:`, {
@@ -81,8 +66,8 @@ export async function orchestrateQueryGenerationPhase(
             keyOverallEntities: researchPlan.keyEntities,
             overallResearchType: researchPlan.researchType,
             currentDate: currentDate,
-            // Pass the suggested categories
-            suggestedCategories: suggestedCategories,
+            // Use the recommended categories from the subAgent
+            suggestedCategories: subAgent.recommendedCategories,
             // Pass temporal context if available
             timeConstraints: researchPlan.timeContext ? {
                 startDate: researchPlan.timeContext.startDate,
@@ -95,7 +80,8 @@ export async function orchestrateQueryGenerationPhase(
             logger.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SUB_AGENT_QUERIES', {
                 subAgentId: subAgent.id,
                 objective: subAgent.objective,
-                timeConstraints: queryGenerationInput.timeConstraints
+                timeConstraints: queryGenerationInput.timeConstraints,
+                categories: subAgent.recommendedCategories
             });
         }
         
@@ -107,6 +93,7 @@ export async function orchestrateQueryGenerationPhase(
             }
             
             console.log(`   ➡️ [ResearchOrchestrator] Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective})`);
+            console.log(`      Categories: ${subAgent.recommendedCategories.join(', ')}`);
             const generatedQueriesOutput = await generateQueriesForSubAgent(queryGenerationInput);
             
             if (logger?.isLoggerEnabled) {

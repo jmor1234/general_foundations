@@ -1,5 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/researchStrategy/prompt.ts
 
+import { EXA_CATEGORIES } from '../constants';
+
 export const getResearchPlannerPrompt = (
     query: string,
     context: string,
@@ -29,6 +31,11 @@ export const getResearchPlannerPrompt = (
   3. Propose an effective team of specialized sub-agents, each focused on a specific aspect of the research.
   
   4. Provide each sub-agent with a specific, focused objective and key questions or areas to investigate.
+  
+  5. For each sub-agent, select the most appropriate Exa content categories from this list:
+     ${EXA_CATEGORIES.map(category => `- ${category}`).join('\n     ')}
+     
+     Choose only categories that will yield the most relevant results for each sub-agent's specific objective.
   
   Consider the temporal aspects of this research:
   - Does it require very recent information (e.g., current events, breaking news)?

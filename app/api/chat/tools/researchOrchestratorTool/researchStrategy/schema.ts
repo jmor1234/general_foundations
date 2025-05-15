@@ -1,6 +1,10 @@
 // app/api/chat/tools/researchOrchestratorTool/researchStrategy/schema.ts
 
 import { z } from 'zod';
+import { EXA_CATEGORIES } from '../constants';
+
+// Create the enum schema from the array
+const exaCategoryEnum = z.enum(EXA_CATEGORIES);
 
 export const researchPlannerSchema = z.object({
   // Core research classification
@@ -34,7 +38,10 @@ export const researchPlannerSchema = z.object({
       .describe('Clear, specific research objective for this sub-agent'),
     
     focusAreas: z.array(z.string())
-      .describe('Specific aspects or questions this sub-agent should investigate')
+      .describe('Specific aspects or questions this sub-agent should investigate'),
+      
+    recommendedCategories: z.array(exaCategoryEnum)
+      .describe('Specific Exa content categories most relevant to this sub-agent\'s research focus')
   }))
 });
 
