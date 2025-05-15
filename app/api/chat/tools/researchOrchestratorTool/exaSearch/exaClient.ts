@@ -1,0 +1,106 @@
+// app/api/chat/tools/researchOrchestratorTool/exaSearch/exaClient.ts
+
+import Exa from 'exa-js';
+import { ExaSearchConfig, ExaSearchHit } from './types';
+import { ExaCategory } from '../constants'; // For SDK options typing
+
+const exaApiKey = process.env.EXA_API_KEY;
+
+if (!exaApiKey) {
+  console.error('EXA_API_KEY is not set. Please set it in your environment variables.');
+  // Consider throwing an error to halt execution if the key is critical for startup
+  // For now, Exa client will throw if key is missing/invalid upon first API call.
+}
+
+const exa = new Exa(exaApiKey);
+
+// Define a more specific options type for the Exa SDK call if needed,
+// or rely on the SDK's own exported types if available and compatible.
+// For now, constructing options dynamically based on ExaSearchConfig.
+interface ExaSDKSearchOptions {
+  numResults?: number;
+  text?: boolean | { maxCharacters?: number; includeHtmlTags?: boolean };
+  highlights?: boolean | { query?: string; numSentences?: number; highlightsPerUrl?: number };
+  summary?: boolean;
+  includeDomains?: string[];
+  excludeDomains?: string[];
+  startCrawlDate?: string;
+  endCrawlDate?: string;
+  startPublishedDate?: string;
+  endPublishedDate?: string;
+  useAutoprompt?: boolean;
+  type?: 'keyword' | 'neural' | 'auto';
+  category?: ExaCategory;
+  livecrawl?: 'auto' | 'always' | 'fallback' | 'never';
+}
+
+/**
+ * Executes a search query using the Exa SDK and returns processed results.
+ * @param config The search configuration for this specific query.
+ * @param useAutopromptFlag Explicit flag to enable or disable autoprompt for this call.
+ * @returns A promise that resolves to an array of ExaSearchHit objects.
+ */
+export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: boolean): Promise<ExaSearchHit[]> {
+  const sdkOptions: ExaSDKSearchOptions = {
+    numResults: config.numResults,
+    type: config.type,
+    useAutoprompt: useAutopromptFlag,
+  };
+
+  if (config.category) {
+    sdkOptions.category = config.category;
+  }
+  if (config.startPublishedDate) {
+    sdkOptions.startPublishedDate = config.startPublishedDate;
+  }
+  if (config.endPublishedDate) {
+    sdkOptions.endPublishedDate = config.endPublishedDate;
+  }
+
+  // Add livecrawl if specified in config
+  if (config.contents?.livecrawl) {
+    sdkOptions.livecrawl = config.contents.livecrawl;
+  }
+
+  sdkOptions.text = false; // Explicitly avoid fetching full text
+
+  if (config.contents?.highlights) {
+    sdkOptions.highlights = {
+      numSentences: config.contents.highlights.numSentences,
+      highlightsPerUrl: config.contents.highlights.highlightsPerUrl,
+    };
+    // The SDK docs show highlights can be a boolean or an object.
+    // If config.contents.highlights.query is relevant, add it here.
+    if (config.contents.highlights.query) {
+        (sdkOptions.highlights as any).query = config.contents.highlights.query;
+    }
+  } else {
+    // If we don't want highlights, we might need to set it to false or omit it.
+    // The SDK documentation shows `highlights: true` or an object. Let's ensure it's not requested if not in config.
+    sdkOptions.highlights = false; 
+  }
+
+  if (config.contents?.summary) {
+    sdkOptions.summary = true;
+  } else {
+    sdkOptions.summary = false; // Explicitly don't request summary if not specified
+  }
+  
+  try {
+    // The SDK's searchAndContents method matches the provided documentation structure
+    const response = await exa.searchAndContents(config.query, sdkOptions as any); // Using `as any` for options due to complex SDK types
+
+    return response.results.map((hit: any) => ({
+      url: hit.url,
+      title: hit.title, // Already string | null in ExaSearchHit
+      highlights: hit.highlights, // Property should exist if highlights were requested and successful
+      summary: hit.summary, // Property should exist if summary was requested and successful
+      publishedDate: hit.publishedDate,
+      author: hit.author,
+      exaScore: hit.score,
+    }));
+  } catch (error) {
+    console.error(`[exaClient] Error calling Exa API for query "${config.query.substring(0,50)}...":`, error);
+    throw error;
+  }
+} 

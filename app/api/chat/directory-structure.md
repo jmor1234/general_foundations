@@ -19,12 +19,17 @@ app/api/chat/
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates research execution phases
-        │                            # - Orchestrates the progression through different research stages
-        │                            # - Current: Handles query generation phase for all sub-agents
-        │                            # - Future: Will coordinate search, signal assessment, and other phases
+        │                            # - Orchestrates query generation and initial Exa search.
+        │                            # - Future: Will coordinate further research stages.
         │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 
+        ├── exaSearch/               # Module for Exa API interaction (initial search phase)
+        │   ├── executor.ts          # Orchestrates initial Exa search calls for highlights/summaries.
+        │   ├── exaClient.ts         # Wrapper for Exa SDK (exa-js) client.
+        │   ├── types.ts             # TypeScript types for Exa search config, hits, and outcomes.
+        │   └── constants.ts         # Constants for Exa search (e.g., default options, delay).
+        │
         ├── researchStrategy/        # Research planning component
         │   ├── prompt.ts            # Prompt for generating strategic research plans
         │   ├── schema.ts            # Schema defining research plan structure

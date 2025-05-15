@@ -12,7 +12,8 @@ import { researchStrategyTool } from './tools/researchOrchestratorTool/researchS
 import { ResearchPlan } from './tools/researchOrchestratorTool/researchStrategy/schema';
 
 // Import the new orchestrator function
-import { orchestrateQueryGenerationPhase, SubAgentGeneratedQueries } from './tools/researchOrchestratorTool/researchOrchestrator';
+import { orchestrateResearchExecution, SubAgentGeneratedQueries } from './tools/researchOrchestratorTool/researchOrchestrator';
+import { SingleExaQueryOutcome } from './tools/researchOrchestratorTool/exaSearch/types';
 
 // Removed imports for generateQueriesForSubAgent and QueryGenerationPromptInput as they are now handled by the orchestrator
 
@@ -64,8 +65,8 @@ export async function POST(req: Request) {
             maxSteps: 50,
             toolChoice: 'auto',
             onStepFinish: async ({ usage, toolCalls, toolResults }) => {
-                const currentLogger = getLogger(); // Get logger instance for this scope
-                if (currentLogger?.isLoggerEnabled) { // Log step finish details
+                const currentLogger = getLogger();
+                if (currentLogger?.isLoggerEnabled) { 
                     currentLogger.logToolInternalStep('PrimaryAgent', 'ON_STEP_FINISH_CALLBACK', { 
                         stepUsage: usage, 
                         toolCallCount: toolCalls?.length || 0,
@@ -82,7 +83,7 @@ export async function POST(req: Request) {
                 if (toolResults) {
                     for (const toolResult of toolResults) {
                         if (toolResult.toolName === 'researchStrategyTool') {
-                            const researchPlan = toolResult.result as ResearchPlan; // Type assertion for clarity
+                            const researchPlan = toolResult.result as ResearchPlan;
 
                             if (currentLogger?.isLoggerEnabled) {
                                 currentLogger.logToolInternalStep('PrimaryAgent', 'RESEARCH_STRATEGY_RECEIVED', { 
@@ -92,28 +93,27 @@ export async function POST(req: Request) {
                             }
                             
                             try {
-                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for query generation phase...');
-                                // Call the new orchestrator function
-                                const generatedQueries: SubAgentGeneratedQueries[] = await orchestrateQueryGenerationPhase(
+                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline...');
+                                // Call the new top-level orchestrator function
+                                const exaSearchOutcomes: SingleExaQueryOutcome[] = await orchestrateResearchExecution(
                                     researchPlan,
-                                    formattedDate // Pass the same currentDate string
+                                    formattedDate 
                                 );
                                 
                                 // Currently, the primary agent is prompted to synthesize its response based on the plan.
-                                // The generatedQueries are logged by the orchestrator.
-                                // No direct action is taken with `generatedQueries` in this `route.ts` for now.
-                                console.log(`\n✅ [API Route] Query generation phase completed by orchestrator. Count: ${generatedQueries.length}`);
+                                // The exaSearchOutcomes are logged by the orchestrator.
+                                // No direct action is taken with `exaSearchOutcomes` in this `route.ts` for now, 
+                                // as the next step (Signal Quality Assessment) is not yet implemented.
+                                // The primary agent will still formulate its response based on the research plan provided.
+                                console.log(`\n✅ [API Route] Research execution pipeline completed. Exa outcomes count: ${exaSearchOutcomes.length}`);
 
                             } catch (orchestrationError) {
-                                console.error("[API Route] Error during research orchestration (query generation phase):", orchestrationError);
+                                console.error("[API Route] Error during research orchestration pipeline:", orchestrationError);
                                 if (currentLogger?.isLoggerEnabled) {
-                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PHASE_ERROR', { 
-                                        phase: 'queryGeneration',
+                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_ERROR', { 
                                         error: orchestrationError instanceof Error ? { message: orchestrationError.message, name: orchestrationError.name } : String(orchestrationError) 
                                     });
                                 }
-                                // The stream continues; the primary agent might not be aware of this specific error
-                                // unless we explicitly add a mechanism to feed this back.
                             }
                         }
                     }
@@ -151,13 +151,11 @@ export async function POST(req: Request) {
                 }
             })(); 
 
-            // Return response
             return result.toDataStreamResponse({
                 sendReasoning: true,
                 getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
             });
         } else {
-            // Return response
             return result.toDataStreamResponse({
                 sendReasoning: true,
                 getErrorMessage: () => 'An error occurred while generating the response. Please try again.'
@@ -166,13 +164,12 @@ export async function POST(req: Request) {
 
     } catch (error) {
         console.error("[API Route Error] Top-level handling failed:", error);
-        const currentLogger = getLogger(); // Attempt to get logger
+        const currentLogger = getLogger();
         if (currentLogger && currentLogger.isLoggerEnabled) {
             await currentLogger.finalizeAndWriteLog(error).catch(console.error); 
-        } else if (enableLogging && !currentLogger) { // If logging was enabled but logger not in context
+        } else if (enableLogging && !currentLogger) { 
             const fallbackLogger = new TraceLogger();
             fallbackLogger.setEnabled(true);
-            // Consider logging initial messages if rawMessages is accessible or passed
             await fallbackLogger.finalizeAndWriteLog(error).catch(console.error);
         }
         return new Response(JSON.stringify({ error: 'An internal server error occurred.' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
