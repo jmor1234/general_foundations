@@ -19,8 +19,8 @@ app/api/chat/
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates research execution phases
-        │                            # - Orchestrates query generation and initial Exa search.
-        │                            # - Future: Will coordinate further research stages.
+        │                            # - Orchestrates query generation, initial Exa search, and signal quality assessment.
+        │                            # - Future: Will coordinate further research stages like full content retrieval and analysis.
         │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 
@@ -40,6 +40,11 @@ app/api/chat/
             ├── schema.ts            # Schema for keyword and neural query arrays
             ├── agent.ts             # Logic for processing research objectives into optimized queries
             └── types.ts             # Types for query generation input/output
+        └── signalQualityAssessment/ # Module for assessing relevance of initial Exa results
+            ├── agent.ts             # Logic for the SQA agent (evaluates highlights/summaries).
+            ├── prompt.ts            # Prompt for the SQA AI model.
+            ├── schema.ts            # Zod schema for the SQA agent's structured output.
+            └── types.ts             # TypeScript types for SQA input and output.
 
 
     

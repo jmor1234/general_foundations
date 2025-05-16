@@ -6,7 +6,11 @@ import { QueryGenerationPromptInput } from './queryGeneration/types';
 import { QueryGenerationOutput } from './queryGeneration/schema';
 import { ResearchPlan } from './researchStrategy/schema';
 import { orchestrateInitialExaSearch } from './exaSearch/executor';
-import { SingleExaQueryOutcome } from './exaSearch/types';
+import { SingleExaQueryOutcome, ExaSearchHit } from './exaSearch/types';
+
+// SQA Imports
+import { SQAInputForSingleUrl, SQAOutputItem } from './signalQualityAssessment/types';
+import { assessSignalQualityForUrl } from './signalQualityAssessment/agent';
 
 // Define a clear type for the output of this specific orchestration phase
 export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
@@ -19,6 +23,10 @@ export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
  * @param ms Milliseconds to delay
  */
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Constants for SQA Phase
+const CONCURRENT_SQA_CALLS_LIMIT = 30;
+const DELAY_BETWEEN_SQA_BATCHES_MS = 100;
 
 /**
  * Orchestrates the generation of search queries for all sub-agents defined in a research plan.
@@ -50,7 +58,6 @@ export async function orchestrateQueryGenerationPhase(
     });
     console.log(`\n🔄 [ResearchOrchestrator] Orchestrating query generation for ${researchPlan.subAgents.length} sub-agents...`);
 
-    // Log temporal context if available
     if (researchPlan.timeContext) {
         console.log(`\n⏱️ [ResearchOrchestrator] Research has temporal context:`, {
             startDate: researchPlan.timeContext.startDate || 'not specified',
@@ -59,7 +66,6 @@ export async function orchestrateQueryGenerationPhase(
         });
     }
 
-    // Create all promises at once for parallel execution
     const queryGenerationPromises = researchPlan.subAgents.map(async (subAgent, index) => {
         const queryGenerationInput: QueryGenerationPromptInput = {
             subAgentObjective: subAgent.objective,
@@ -68,9 +74,7 @@ export async function orchestrateQueryGenerationPhase(
             keyOverallEntities: researchPlan.keyEntities,
             overallResearchType: researchPlan.researchType,
             currentDate: currentDate,
-            // Use the recommended categories from the subAgent
             suggestedCategories: subAgent.recommendedCategories,
-            // Pass temporal context if available
             timeConstraints: researchPlan.timeContext ? {
                 startDate: researchPlan.timeContext.startDate,
                 endDate: researchPlan.timeContext.endDate,
@@ -88,13 +92,12 @@ export async function orchestrateQueryGenerationPhase(
         }
         
         try {
-            // Add a 1-second delay before each query generation call
             if (index > 0) {
-                console.log(`   ⏱️ [ResearchOrchestrator] Adding 1 second delay before generating queries for sub-agent: ${subAgent.id}`);
-                await delay(1000);
+                // console.log(`   ⏱️ [ResearchOrchestrator] Adding delay before generating queries for sub-agent: ${subAgent.id}`); // Optional delay
+                // await delay(1000); 
             }
             
-            console.log(`   ➡️ [ResearchOrchestrator] Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective})`);
+            console.log(`   ➡️ [ResearchOrchestrator] Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective.substring(0,50)}...)`);
             if(subAgent.recommendedCategories?.length > 0) {
                  console.log(`      Categories: ${subAgent.recommendedCategories.join(', ')}`);
             }
@@ -118,21 +121,17 @@ export async function orchestrateQueryGenerationPhase(
             if (logger?.isLoggerEnabled) {
                 logger.logToolInternalStep('ResearchOrchestrator', 'SUB_AGENT_QUERY_GENERATION_ERROR', {
                     subAgentId: subAgent.id,
-                    error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack } : String(error),
+                    error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0,200) } : String(error),
                 });
             }
-            // Return null for failed queries; we'll filter these out
             return null;
         }
     });
 
-    // Execute all promises concurrently
     const results = await Promise.all(queryGenerationPromises);
-    
-    // Filter out any null results from errors
     const allGeneratedQueries = results.filter(Boolean) as SubAgentGeneratedQueries[];
 
-    console.log('\n✅ [ResearchOrchestrator] All generated queries for sub-agents:', JSON.stringify(allGeneratedQueries.map(q => ({subAgentId: q.subAgentId, objective: q.objective, keywords: q.keywordQueries.length, neurals: q.neuralQueries.length })), null, 2));
+    console.log('\n✅ [ResearchOrchestrator] All generated queries for sub-agents:', JSON.stringify(allGeneratedQueries.map(q => ({subAgentId: q.subAgentId, objective: q.objective.substring(0,50) + '...', keywords: q.keywordQueries.length, neurals: q.neuralQueries.length })), null, 2));
     if (logger?.isLoggerEnabled) {
         logger.logToolInternalStep('ResearchOrchestrator', 'ALL_SUB_AGENT_QUERIES_PROCESSED_IN_PHASE', {
             count: allGeneratedQueries.length,
@@ -141,24 +140,148 @@ export async function orchestrateQueryGenerationPhase(
         });
     }
     
-    // In future steps, this function might call another orchestrator function
-    // e.g., await orchestrateExaSearchPhase(allGeneratedQueries);
-    // For now, it returns the queries.
     return allGeneratedQueries;
 }
 
 /**
+ * Orchestrates the Signal Quality Assessment (SQA) phase.
+ * Evaluates highlights and summaries from initial Exa search to identify high-quality URLs.
+ *
+ * @param initialExaResults Results from the orchestrateInitialExaSearch phase.
+ * @param researchPlan The overall research plan.
+ * @returns A promise that resolves to an array of SQAOutputItem for high-signal URLs.
+ */
+async function orchestrateSignalQualityAssessmentPhase(
+    initialExaResults: SingleExaQueryOutcome[],
+    researchPlan: ResearchPlan
+): Promise<SQAOutputItem[]> {
+    const logger = getLogger();
+    const phaseName = 'SignalQualityAssessmentPhase';
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
+        totalInitialExaOutcomes: initialExaResults.length,
+        concurrencyLimit: CONCURRENT_SQA_CALLS_LIMIT
+    });
+    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName}...`);
+
+    const sqaTasks: SQAInputForSingleUrl[] = [];
+    for (const exaOutcome of initialExaResults) {
+        if (exaOutcome.success && exaOutcome.results && exaOutcome.results.length > 0) {
+            const subAgent = researchPlan.subAgents.find(sa => sa.id === exaOutcome.subAgentId);
+            if (!subAgent) {
+                logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_SUB_AGENT_NOT_FOUND_WARN', {
+                    subAgentId: exaOutcome.subAgentId,
+                    urlCount: exaOutcome.results.length
+                });
+                console.warn(`[${phaseName}] Sub-agent with ID ${exaOutcome.subAgentId} not found in research plan. Skipping its ${exaOutcome.results.length} Exa results.`);
+                continue;
+            }
+            for (const searchHit of exaOutcome.results) {
+                if (!searchHit.url) {
+                    logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_SKIP_URL_MISSING_WARN', {
+                        query: exaOutcome.originalQuery,
+                        title: searchHit.title
+                    });
+                    console.warn(`[${phaseName}] Skipping Exa result with no URL: Title "${searchHit.title}" from query "${exaOutcome.originalQuery.substring(0,50)}..."`);
+                    continue;
+                }
+                const sqaInput: SQAInputForSingleUrl = {
+                    url: searchHit.url,
+                    exaQuery: exaOutcome.originalQuery,
+                    exaQueryType: exaOutcome.queryType,
+                    exaHighlights: searchHit.highlights,
+                    exaSummary: searchHit.summary,
+                    subAgentObjective: subAgent.objective,
+                    exaScore: searchHit.exaScore,
+                    publishedDate: searchHit.publishedDate
+                };
+                sqaTasks.push(sqaInput);
+            }
+        }
+    }
+
+    console.log(`  ➡️ Total URLs to assess for signal quality: ${sqaTasks.length}`);
+    if (sqaTasks.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}_EMPTY`, { 
+            message: 'No valid URLs with highlights/summaries to assess.' 
+        });
+        console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. No URLs to assess.`);
+        return [];
+    }
+
+    const allSqaAssessments: SQAOutputItem[] = [];
+    for (let i = 0; i < sqaTasks.length; i += CONCURRENT_SQA_CALLS_LIMIT) {
+        const batchTasks = sqaTasks.slice(i, i + CONCURRENT_SQA_CALLS_LIMIT);
+        console.log(`    🌀 [${phaseName}] Processing SQA batch ${Math.floor(i / CONCURRENT_SQA_CALLS_LIMIT) + 1} of ${Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT)}. Batch size: ${batchTasks.length}`);
+
+        const promisesInBatch = batchTasks.map(async (task) => {
+            logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SQA_AGENT_CALL', {
+                url: task.url,
+                subAgentObjective: task.subAgentObjective.substring(0, 100) + '...'
+            });
+            try {
+                const assessmentResult = await assessSignalQualityForUrl(task);
+                return assessmentResult;
+            } catch (error) {
+                logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_AGENT_CALL_ERROR', {
+                    url: task.url,
+                    error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0,200) } : String(error)
+                });
+                console.error(`      ❌ [${phaseName}] Error assessing URL ${task.url}:`, error instanceof Error ? error.message : String(error));
+                return null; // Mark as failed for filtering
+            }
+        });
+
+        const batchResults = await Promise.all(promisesInBatch);
+        allSqaAssessments.push(...batchResults.filter(Boolean) as SQAOutputItem[]); // Filter out nulls
+
+        if (DELAY_BETWEEN_SQA_BATCHES_MS > 0 && (i + CONCURRENT_SQA_CALLS_LIMIT < sqaTasks.length)) {
+            console.log(`    ⏱️ [${phaseName}] Batch processed. Waiting ${DELAY_BETWEEN_SQA_BATCHES_MS}ms...`);
+            await delay(DELAY_BETWEEN_SQA_BATCHES_MS);
+        }
+    }
+
+    const highSignalOutcomes = allSqaAssessments.filter(item => item.isHighSignal);
+    logger?.logToolInternalStep('ResearchOrchestrator', 'HIGH_SIGNAL_FILTER_COMPLETE', {
+        totalAssessed: allSqaAssessments.length,
+        highSignalCount: highSignalOutcomes.length
+    });
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
+        processedUrlCount: sqaTasks.length,
+        highSignalUrlCount: highSignalOutcomes.length,
+        totalBatches: Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT)
+    });
+    console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Identified ${highSignalOutcomes.length} high-signal URLs out of ${allSqaAssessments.length} successfully assessed URLs.`);
+    
+    // Log summary of high signal SQA outcomes for quick overview
+    if (highSignalOutcomes.length > 0) {
+        const sqaSummary = highSignalOutcomes.map(item => ({
+            url: item.url,
+            rationale: item.rationale?.substring(0,100) + '...',
+            objective: item.subAgentObjective.substring(0,70) + '...',
+            query: item.originalExaQuery.substring(0,70) + '...',
+            snippetsCount: item.influentialSnippets?.length || 0
+        }));
+        console.log('\n📊 SQA High-Signal Outcomes Summary:', JSON.stringify(sqaSummary, null, 2));
+        logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_HIGH_SIGNAL_SUMMARY_LOGGED', { summary: sqaSummary });
+    }
+
+    return highSignalOutcomes;
+}
+
+/**
  * Orchestrates the entire research process after the initial plan is formulated.
- * This now includes query generation and the initial Exa search phase.
+ * This now includes query generation, initial Exa search, and signal quality assessment.
  *
  * @param researchPlan The detailed research plan from the researchStrategyTool.
  * @param currentDate The current date string, used for temporal context.
- * @returns A promise that resolves to an array of Exa search outcomes.
+ * @returns A promise that resolves to an array of SQAOutputItem for high-signal URLs.
  */
 export async function orchestrateResearchExecution(
     researchPlan: ResearchPlan,
     currentDate: string
-): Promise<SingleExaQueryOutcome[]> { // Output is now Exa search outcomes
+): Promise<SQAOutputItem[]> { // Output is now SQAOutputItem[]
     const logger = getLogger();
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', {
         researchPlanObjective: researchPlan.mainObjective,
@@ -169,8 +292,8 @@ export async function orchestrateResearchExecution(
     const generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
 
     if (!generatedQueries || generatedQueries.length === 0) {
-        console.log('⚠️ [ResearchOrchestrator] No queries were generated. Skipping Exa search phase.');
-        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_EXA_SEARCH_NO_QUERIES', {});
+        console.log('⚠️ [ResearchOrchestrator] No queries were generated. Skipping Exa search and SQA phases.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_EXA_AND_SQA_NO_QUERIES', {});
         return []; // Early exit if no queries
     }
 
@@ -180,16 +303,19 @@ export async function orchestrateResearchExecution(
         researchPlan
     });
 
-    // For now, we just log and return these outcomes.
-    // Future: Pass to Signal Quality Assessment phase.
+    if (!exaSearchOutcomes || exaSearchOutcomes.length === 0) {
+        console.log('⚠️ [ResearchOrchestrator] No Exa search outcomes. Skipping SQA phase.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_SQA_NO_EXA_OUTCOMES', {});
+        return []; // Early exit if no Exa results
+    }
+    
     console.log('\n🏁 [ResearchOrchestrator] Exa initial search phase completed. Total outcomes:', exaSearchOutcomes.length);
     logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_SEARCH_PHASE_COMPLETED', {
         outcomesCount: exaSearchOutcomes.length,
         successfulSearches: exaSearchOutcomes.filter(o => o.success).length
     });
     
-    // Log summary of outcomes for quick overview
-    const outcomeSummary = exaSearchOutcomes.map(outcome => ({
+    const exaOutcomeSummary = exaSearchOutcomes.map(outcome => ({
         subAgentId: outcome.subAgentId,
         query: outcome.originalQuery.substring(0, 70) + (outcome.originalQuery.length > 70 ? '...' : ''),
         type: outcome.queryType,
@@ -197,16 +323,24 @@ export async function orchestrateResearchExecution(
         resultsCount: outcome.results?.length || 0,
         error: outcome.error ? outcome.error.message.substring(0,50) : null
     }));
-    console.log('\n📊 Exa Search Outcomes Summary:', JSON.stringify(outcomeSummary, null, 2));
+    console.log('\n📊 Exa Search Outcomes Summary:', JSON.stringify(exaOutcomeSummary, null, 2));
+    logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_SEARCH_SUMMARY_LOGGED', { summary: exaOutcomeSummary });
 
+    // Phase 3: Signal Quality Assessment
+    const highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
 
-    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE', {
-        finalOutcomeCount: exaSearchOutcomes.length
+    logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_PHASE_COMPLETED_IN_PIPELINE', {
+        highSignalUrlCount: highSignalSqaItems.length
     });
 
-    return exaSearchOutcomes;
+    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE', {
+        finalHighSignalUrlCount: highSignalSqaItems.length
+    });
+
+    return highSignalSqaItems;
 }
 
 // --- Future Orchestration Phases will be added below ---
 // e.g., 
-// export async function orchestrateSignalAssessmentPhase(searchResults: SingleExaQueryOutcome[]): Promise<HighQualityUrls[]> { ... } 
+// export async function orchestrateContentRetrievalPhase(highSignalUrls: SQAOutputItem[]): Promise<FullContentItem[]> { ... }
+// export async function orchestrateContentAnalysisPhase(fullContentItems: FullContentItem[], researchPlan: ResearchPlan): Promise<AnalyzedContent[]> { ... } 
