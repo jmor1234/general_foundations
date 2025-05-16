@@ -41,6 +41,7 @@ export async function orchestrateQueryGenerationPhase(
     currentDate: string
 ): Promise<SubAgentGeneratedQueries[]> {
     const logger = getLogger(); // Relies on asyncLocalStorage being set in route.ts
+    logger?.startLogSection('query_generation_phase');
     
     if (!researchPlan || !researchPlan.subAgents || researchPlan.subAgents.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'QUERY_GENERATION_SKIPPED', {
@@ -156,6 +157,7 @@ async function orchestrateSignalQualityAssessmentPhase(
     researchPlan: ResearchPlan
 ): Promise<SQAOutputItem[]> {
     const logger = getLogger();
+    logger?.startLogSection('sqa_phase');
     const phaseName = 'SignalQualityAssessmentPhase';
 
     logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
@@ -298,6 +300,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 2: Execute Initial Exa Search
+    logger?.startLogSection('exa_initial_search_phase');
     const exaSearchOutcomes = await orchestrateInitialExaSearch({
         generatedQueriesPerSubAgent: generatedQueries,
         researchPlan

@@ -25,6 +25,8 @@ export async function POST(req: Request) {
   const logger = new TraceLogger(); // Instantiated once per request
   logger.setEnabled(enableLogging);
   logger.logInitialMessages(rawMessages);
+  // Start the main flow section immediately after logger is ready
+  // logger.startLogSection('primary_agent_flow'); // No longer needed, primary_agent_flow is now default
 
   return asyncLocalStorage.run(logger, async () => {
     try {
