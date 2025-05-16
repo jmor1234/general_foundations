@@ -2,7 +2,7 @@
 
 import { convertToCoreMessages, streamText, CoreMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
-import { anthropic } from '@ai-sdk/anthropic';
+import { google } from '@ai-sdk/google';
 
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
@@ -51,9 +51,9 @@ export async function POST(req: Request) {
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: anthropic("claude-3-7-sonnet-20250219"), // Confirm model name
+            model: google("gemini-2.5-pro-preview-05-06"),
             providerOptions: {
-              Anthropic: {
+              google: {
                 thinking: {
                   type: "enabled", 
                   budgetTokens: 30000,
