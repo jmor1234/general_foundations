@@ -50,6 +50,11 @@ app/api/chat/
             ├── prompt.ts            # Prompt for the SQA AI model.
             ├── schema.ts            # Zod schema for the SQA agent's structured output.
             └── types.ts             # TypeScript types for SQA input and output.
+        │
+        └── contentAnalysis/         # Module for analyzing full text content against research objectives
+            ├── types.ts             # TypeScript types for content analysis input and output.
+            ├── schema.ts            # Zod schema for the content analysis agent's structured output.
+            └── prompt.ts            # Prompt for the content analysis AI model (outline structure).
 
 
     
