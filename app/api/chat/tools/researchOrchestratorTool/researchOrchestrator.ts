@@ -12,6 +12,10 @@ import { SingleExaQueryOutcome, ExaSearchHit } from './exaSearch/types';
 import { SQAInputForSingleUrl, SQAOutputItem } from './signalQualityAssessment/types';
 import { assessSignalQualityForUrl } from './signalQualityAssessment/agent';
 
+// New Content Retrieval Imports
+import { orchestrateContentRetrievalPhase } from './contentRetrieval/executor';
+import { FullContentItem } from './contentRetrieval/types';
+
 // Define a clear type for the output of this specific orchestration phase
 export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
     subAgentId: string;
@@ -43,6 +47,16 @@ export interface ConsolidatedUrlInfo {
   assessments: SqaAssessmentContext[];
   allUniqueSubAgentObjectives: string[];
   allUniqueInfluentialSnippets: string[];
+}
+
+// New type for the overall research execution result
+export interface ResearchExecutionResult {
+    researchPlan: ResearchPlan;
+    generatedQueries: SubAgentGeneratedQueries[];
+    exaSearchOutcomes: SingleExaQueryOutcome[];
+    highSignalSqaItems: SQAOutputItem[];
+    consolidatedResearchLeads: ConsolidatedUrlInfo[];
+    fullContentItems: FullContentItem[]; 
 }
 
 /**
@@ -359,29 +373,36 @@ function consolidateAndDeduplicateSqaResults(
 
 /**
  * Orchestrates the entire research process after the initial plan is formulated.
- * This now includes query generation, initial Exa search, and signal quality assessment.
+ * This now includes query generation, initial Exa search, SQA, URL consolidation, and full content retrieval.
  *
  * @param researchPlan The detailed research plan from the researchStrategyTool.
  * @param currentDate The current date string, used for temporal context.
- * @returns A promise that resolves to an array of SQAOutputItem for high-signal URLs.
+ * @returns A promise that resolves to a ResearchExecutionResult object containing outcomes of all phases.
  */
 export async function orchestrateResearchExecution(
     researchPlan: ResearchPlan,
     currentDate: string
-): Promise<ConsolidatedUrlInfo[]> { // <<<< UPDATED RETURN TYPE
+): Promise<ResearchExecutionResult> { 
     const logger = getLogger();
-    logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', {
+    const initialPipelineLogData = {
         researchPlanObjective: researchPlan.mainObjective,
         subAgentCount: researchPlan.subAgents.length
-    });
+    };
+    logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', initialPipelineLogData);
 
     // Phase 1: Generate Queries
     const generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
-
     if (!generatedQueries || generatedQueries.length === 0) {
-        console.log('⚠️ [ResearchOrchestrator] No queries were generated. Skipping Exa search and SQA phases.');
-        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_EXA_AND_SQA_NO_QUERIES', {});
-        return []; // Early exit if no queries
+        console.log('⚠️ [ResearchOrchestrator] No queries were generated. Ending execution pipeline early.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'END_PIPELINE_NO_QUERIES', initialPipelineLogData);
+        return {
+            researchPlan,
+            generatedQueries: [],
+            exaSearchOutcomes: [],
+            highSignalSqaItems: [],
+            consolidatedResearchLeads: [],
+            fullContentItems: [],
+        };
     }
 
     // Phase 2: Execute Initial Exa Search
@@ -390,19 +411,18 @@ export async function orchestrateResearchExecution(
         generatedQueriesPerSubAgent: generatedQueries,
         researchPlan
     });
-
-    if (!exaSearchOutcomes || exaSearchOutcomes.length === 0) {
-        console.log('⚠️ [ResearchOrchestrator] No Exa search outcomes. Skipping SQA phase.');
-        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_SQA_NO_EXA_OUTCOMES', {});
-        return []; // Early exit if no Exa results
+    if (!exaSearchOutcomes || exaSearchOutcomes.filter(o => o.success && o.results && o.results.length > 0).length === 0) {
+        console.log('⚠️ [ResearchOrchestrator] No successful Exa search outcomes with results. Ending execution pipeline early.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'END_PIPELINE_NO_EXA_RESULTS', initialPipelineLogData);
+        return {
+            researchPlan,
+            generatedQueries,
+            exaSearchOutcomes,
+            highSignalSqaItems: [],
+            consolidatedResearchLeads: [],
+            fullContentItems: [],
+        };
     }
-    
-    console.log('\n🏁 [ResearchOrchestrator] Exa initial search phase completed. Total outcomes:', exaSearchOutcomes.length);
-    logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_SEARCH_PHASE_COMPLETED', {
-        outcomesCount: exaSearchOutcomes.length,
-        successfulSearches: exaSearchOutcomes.filter(o => o.success).length
-    });
-    
     const exaOutcomeSummary = exaSearchOutcomes.map(outcome => ({
         subAgentId: outcome.subAgentId,
         query: outcome.originalQuery.substring(0, 70) + (outcome.originalQuery.length > 70 ? '...' : ''),
@@ -414,26 +434,69 @@ export async function orchestrateResearchExecution(
     console.log('\n📊 Exa Search Outcomes Summary:', JSON.stringify(exaOutcomeSummary, null, 2));
     logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_SEARCH_SUMMARY_LOGGED', { summary: exaOutcomeSummary });
 
-    // Phase 3: Signal Quality Assessment
+    // Phase 3: Signal Quality Assessment (was Phase 3 in previous thought, log refers to it as SQA phase)
     const highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
-
+    if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
+        console.log('⚠️ [ResearchOrchestrator] No high-signal URLs identified by SQA. Ending execution pipeline early.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'END_PIPELINE_NO_SQA_HIGH_SIGNAL', initialPipelineLogData);
+        return {
+            researchPlan,
+            generatedQueries,
+            exaSearchOutcomes,
+            highSignalSqaItems: [],
+            consolidatedResearchLeads: [],
+            fullContentItems: [],
+        };
+    }
     logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_PHASE_COMPLETED_IN_PIPELINE', {
-        assessedUrlCount: exaSearchOutcomes.reduce((acc, curr) => acc + (curr.results?.length || 0) ,0), // Count actual URLs that went into SQA
-        rawHighSignalSqaItemCount: highSignalSqaItems.length // Count before deduplication
+        assessedUrlCount: exaSearchOutcomes.reduce((acc, curr) => acc + (curr.results?.length || 0) ,0),
+        rawHighSignalSqaItemCount: highSignalSqaItems.length
     });
 
-    // Phase 4: URL Consolidation and Deduplication
-    logger?.startLogSection('url_consolidation_phase'); // Start a new log section for this phase
-    const consolidatedUrls = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
-
-    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_PRE_CONTENT_FETCH', {
-        finalUniqueHighSignalUrlCount: consolidatedUrls.length,
-        // Optionally, add a summary of how many SQA items were consolidated
+    // Phase 4: URL Consolidation and Deduplication (was Phase 4)
+    logger?.startLogSection('url_consolidation_phase'); 
+    const consolidatedResearchLeads = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
+    if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
+        console.log('⚠️ [ResearchOrchestrator] No URLs after consolidation. Ending execution pipeline early.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'END_PIPELINE_NO_CONSOLIDATED_URLS', initialPipelineLogData);
+        return {
+            researchPlan,
+            generatedQueries,
+            exaSearchOutcomes,
+            highSignalSqaItems,
+            consolidatedResearchLeads: [],
+            fullContentItems: [],
+        };
+    }
+    logger?.logToolInternalStep('ResearchOrchestrator', 'URL_CONSOLIDATION_COMPLETED_IN_PIPELINE', {
+        finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
         rawSqaItemsConsolidated: highSignalSqaItems.length 
     });
-    console.log(`🏁 [ResearchOrchestrator] Full pre-content fetch execution pipeline completed. Identified ${consolidatedUrls.length} unique high-signal URLs for content retrieval.`);
 
-    return consolidatedUrls; // <<<< RETURN CONSOLIDATED URLS
+    // Phase 5: Comprehensive Content Retrieval (New Phase - was Phase 6 in roadmap)
+    logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_CONTENT_RETRIEVAL_PHASE', {
+         consolidatedUrlCount: consolidatedResearchLeads.length 
+    });
+    const fullContentItems = await orchestrateContentRetrievalPhase({ consolidatedResearchLeads });
+    logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_RETRIEVAL_PHASE_COMPLETED_IN_PIPELINE', {
+        retrievedContentCount: fullContentItems.filter(item => item.success).length,
+        totalAttempted: fullContentItems.length
+    });
+
+    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_FULL', {
+        finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
+        successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length
+    });
+    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline (up to content retrieval) completed. Identified ${consolidatedResearchLeads.length} unique high-signal URLs, fetched full text for ${fullContentItems.filter(item => item.success).length}.`);
+
+    return {
+        researchPlan,
+        generatedQueries,
+        exaSearchOutcomes,
+        highSignalSqaItems,
+        consolidatedResearchLeads,
+        fullContentItems, 
+    };
 }
 
 // --- Future Orchestration Phases will be added below ---

@@ -95,16 +95,19 @@ export async function POST(req: Request) {
                             }
                             
                             try {
-                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline (including SQA and Consolidation)...');
-                                // Call the orchestrator function - now returns ConsolidatedUrlInfo[]
-                                const consolidatedResearchLeads: ConsolidatedUrlInfo[] = await orchestrateResearchExecution(
+                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline...');
+                                
+                                const researchExecutionOutcome = await orchestrateResearchExecution(
                                     researchPlan,
                                     formattedDate 
                                 );
                                 
-                                console.log(`\n✅ [API Route] Research execution pipeline completed. Found ${consolidatedResearchLeads.length} unique high-signal URLs after consolidation.`);
-                                if (consolidatedResearchLeads.length > 0) {
-                                    const consolidatedSummaryForRoute = consolidatedResearchLeads.map(item => ({ 
+                                // Access the consolidated leads from the result object
+                                const actualConsolidatedLeads = researchExecutionOutcome.consolidatedResearchLeads;
+
+                                console.log(`\n✅ [API Route] Research execution pipeline completed. Found ${actualConsolidatedLeads.length} unique high-signal URLs after consolidation.`);
+                                if (actualConsolidatedLeads.length > 0) {
+                                    const consolidatedSummaryForRoute = actualConsolidatedLeads.map(item => ({ 
                                         url: item.url, 
                                         relevantObjectiveCount: item.allUniqueSubAgentObjectives.length,
                                         totalAssessments: item.assessments.length
@@ -114,8 +117,8 @@ export async function POST(req: Request) {
 
                                 if (currentLogger?.isLoggerEnabled) {
                                     currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_COMPLETED', { 
-                                        consolidatedUrlCount: consolidatedResearchLeads.length,
-                                        sampleConsolidatedUrls: consolidatedResearchLeads.slice(0, 3).map(item => ({url: item.url, objectives: item.allUniqueSubAgentObjectives.length})) 
+                                        consolidatedUrlCount: actualConsolidatedLeads.length,
+                                        sampleConsolidatedUrls: actualConsolidatedLeads.slice(0, 3).map(item => ({url: item.url, objectives: item.allUniqueSubAgentObjectives.length})) 
                                     });
                                 }
                                 

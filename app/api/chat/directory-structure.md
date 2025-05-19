@@ -19,17 +19,21 @@ app/api/chat/
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates research execution phases
-        │                            # - Orchestrates query generation, initial Exa search, and signal quality assessment.
-        │                            # - Performs URL consolidation and deduplication of SQA results.
-        │                            # - Future: Will coordinate further research stages like full content retrieval and analysis.
+        │                            # - Orchestrates query generation, initial Exa search, signal quality assessment, URL consolidation, and comprehensive content retrieval.
+        │                            # - Future: Will coordinate further research stages like content analysis and synthesis.
         │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 
-        ├── exaSearch/               # Module for Exa API interaction (initial search phase)
+        ├── exaSearch/               # Module for Exa API interaction (initial search phase and content retrieval)
         │   ├── executor.ts          # Orchestrates initial Exa search calls for highlights/summaries.
-        │   ├── exaClient.ts         # Wrapper for Exa SDK (exa-js) client.
+        │   ├── exaClient.ts         # Wrapper for Exa SDK (exa-js) client. Includes functions for searchAndContents and getContents (full text).
         │   ├── types.ts             # TypeScript types for Exa search config, hits, and outcomes.
         │   └── constants.ts         # Constants for Exa search (e.g., default options, delay).
+        │
+        ├── contentRetrieval/        # Module for retrieving full textual content of high-signal URLs
+        │   ├── executor.ts          # Orchestrates batch retrieval of full text from Exa for a list of URLs.
+        │   ├── types.ts             # TypeScript types for content retrieval inputs (e.g., list of consolidated URLs) and outputs (e.g., URL with its full text and original SQA context).
+        │   └── constants.ts         # Constants for content retrieval (e.g., Exa call concurrency limits for getContents, delays).
         │
         ├── researchStrategy/        # Research planning component
         │   ├── prompt.ts            # Prompt for generating strategic research plans

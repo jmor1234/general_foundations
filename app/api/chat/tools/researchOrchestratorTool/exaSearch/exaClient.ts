@@ -3,6 +3,7 @@
 import Exa from 'exa-js';
 import { ExaSearchConfig, ExaSearchHit } from './types';
 import { ExaCategory } from '../constants'; // For SDK options typing
+import { getLogger } from '../../../lib/traceLogger'; // Import getLogger
 
 const exaApiKey = process.env.EXA_API_KEY;
 
@@ -102,5 +103,81 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
   } catch (error) {
     console.error(`[exaClient] Error calling Exa API for query "${config.query.substring(0,50)}...":`, error);
     throw error;
+  }
+}
+
+/**
+ * Fetches the full textual content for a batch of URLs using Exa's getContents API.
+ * @param urls An array of URL strings to fetch content for.
+ * @returns A promise that resolves to an array of objects, each indicating success/failure and the content for a URL.
+ */
+export async function fetchFullTextContents(
+  urls: string[]
+): Promise<Array<{ url: string; fullText: string | null; success: boolean; error?: any }>> {
+  const logger = getLogger();
+  const toolName = 'ExaContentsClient'; // For logging
+
+  if (!urls || urls.length === 0) {
+    return [];
+  }
+
+  logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_START', {
+    urlCount: urls.length,
+    urlsToFetch: urls,
+  });
+
+  try {
+    // Request only text content. Omitting highlights and summary options.
+    const exaResults = await exa.getContents(urls, { text: true });
+
+    logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_SUCCESS', {
+      requestedUrlCount: urls.length,
+      receivedResultsCount: exaResults.results?.length || 0,
+      sampleUrlsProcessed: exaResults.results?.slice(0,3).map(r => r.url)
+    });
+
+    const processedResults = urls.map(requestedUrl => {
+      const resultForUrl = exaResults.results?.find(r => r.url === requestedUrl);
+      
+      if (resultForUrl) {
+        const textContent = resultForUrl.text || null;
+        const isSuccess = !!textContent && textContent.length > 0;
+        let errorForUrl: { message: string; name: string } | undefined = undefined;
+
+        if (!isSuccess && textContent === null) { // Only consider it an error if text was explicitly null
+            errorForUrl = { message: 'No text content returned or content was null', name: 'NoContentError' };
+        }
+
+        return {
+          url: requestedUrl,
+          fullText: textContent,
+          success: isSuccess,
+          error: errorForUrl 
+        };
+      } else {
+        return {
+          url: requestedUrl,
+          fullText: null,
+          success: false,
+          error: { message: 'URL not found in Exa batch response', name: 'ContentRetrievalMismatchError' }
+        };
+      }
+    });
+
+    return processedResults;
+
+  } catch (error: any) {
+    logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_ERROR', {
+      urlCount: urls.length,
+      urlsAttempted: urls,
+      error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) } : String(error),
+    });
+    console.error(`[${toolName}] Error calling Exa getContents API for URLs:`, urls, error);
+    return urls.map(url => ({
+      url,
+      fullText: null,
+      success: false,
+      error: error instanceof Error ? { message: error.message, name: error.name, statusCode: (error as any).status } : { message: String(error), name: 'ExaBatchError' },
+    }));
   }
 } 
