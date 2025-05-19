@@ -28,6 +28,23 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const CONCURRENT_SQA_CALLS_LIMIT = 30;
 const DELAY_BETWEEN_SQA_BATCHES_MS = 100;
 
+// New Types for URL Consolidation
+interface SqaAssessmentContext {
+  subAgentObjective: string;
+  originalExaQuery: string;
+  influentialSnippets: string[];
+  rationale?: string;
+  exaScore?: number;
+  publishedDate?: string;
+}
+
+export interface ConsolidatedUrlInfo {
+  url: string;
+  assessments: SqaAssessmentContext[];
+  allUniqueSubAgentObjectives: string[];
+  allUniqueInfluentialSnippets: string[];
+}
+
 /**
  * Orchestrates the generation of search queries for all sub-agents defined in a research plan.
  * This is the first phase of executing the research plan after its creation.
@@ -273,6 +290,74 @@ async function orchestrateSignalQualityAssessmentPhase(
 }
 
 /**
+ * Consolidates and deduplicates SQA results, grouping assessments by unique URL
+ * and aggregating objectives and influential snippets.
+ *
+ * @param highSignalSqaItems Array of SQAOutputItem objects, all with isHighSignal: true.
+ * @param logger The TraceLogger instance for detailed logging.
+ * @returns An array of ConsolidatedUrlInfo objects.
+ */
+function consolidateAndDeduplicateSqaResults(
+    highSignalSqaItems: SQAOutputItem[],
+    logger: ReturnType<typeof getLogger>
+): ConsolidatedUrlInfo[] {
+    const phaseName = 'UrlConsolidationAndDeduplicationPhase';
+    logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
+        inputSqaItemCount: highSignalSqaItems.length
+    });
+    console.log(`🔄 [ResearchOrchestrator] Starting ${phaseName} for ${highSignalSqaItems.length} high-signal SQA items...`);
+
+    const consolidatedUrlMap = new Map<string, ConsolidatedUrlInfo>();
+
+    for (const sqaItem of highSignalSqaItems) {
+        const assessmentContext: SqaAssessmentContext = {
+            subAgentObjective: sqaItem.subAgentObjective,
+            originalExaQuery: sqaItem.originalExaQuery,
+            influentialSnippets: sqaItem.influentialSnippets || [],
+            rationale: sqaItem.rationale,
+            exaScore: sqaItem.exaScore,
+            publishedDate: sqaItem.publishedDate,
+        };
+
+        if (!consolidatedUrlMap.has(sqaItem.url)) {
+            consolidatedUrlMap.set(sqaItem.url, {
+                url: sqaItem.url,
+                assessments: [assessmentContext],
+                allUniqueSubAgentObjectives: [sqaItem.subAgentObjective],
+                allUniqueInfluentialSnippets: [...new Set(assessmentContext.influentialSnippets)],
+            });
+        } else {
+            const existingEntry = consolidatedUrlMap.get(sqaItem.url)!;
+            existingEntry.assessments.push(assessmentContext);
+
+            const updatedObjectives = new Set([...existingEntry.allUniqueSubAgentObjectives, sqaItem.subAgentObjective]);
+            existingEntry.allUniqueSubAgentObjectives = Array.from(updatedObjectives);
+
+            const updatedSnippets = new Set([...existingEntry.allUniqueInfluentialSnippets, ...assessmentContext.influentialSnippets]);
+            existingEntry.allUniqueInfluentialSnippets = Array.from(updatedSnippets);
+        }
+    }
+
+    const finalConsolidatedUrls = Array.from(consolidatedUrlMap.values());
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
+        uniqueUrlCount: finalConsolidatedUrls.length,
+        sampleConsolidatedUrls: finalConsolidatedUrls.slice(0, 3).map(u => ({
+            url: u.url,
+            assessmentCount: u.assessments.length,
+            objectiveCount: u.allUniqueSubAgentObjectives.length,
+            snippetCount: u.allUniqueInfluentialSnippets.length,
+        }))
+    });
+    console.log(`✅ [ResearchOrchestrator] ${phaseName} complete. Found ${finalConsolidatedUrls.length} unique high-signal URLs.`);
+    if (finalConsolidatedUrls.length > 0) {
+        console.log('   Sample Consolidated URLs (first 1):', JSON.stringify(finalConsolidatedUrls.slice(0,1).map(u => ({ url: u.url, objectives: u.allUniqueSubAgentObjectives.length, assessmentCount: u.assessments.length, uniqueSnippets: u.allUniqueInfluentialSnippets.length })), null, 2));
+    }
+
+    return finalConsolidatedUrls;
+}
+
+/**
  * Orchestrates the entire research process after the initial plan is formulated.
  * This now includes query generation, initial Exa search, and signal quality assessment.
  *
@@ -283,7 +368,7 @@ async function orchestrateSignalQualityAssessmentPhase(
 export async function orchestrateResearchExecution(
     researchPlan: ResearchPlan,
     currentDate: string
-): Promise<SQAOutputItem[]> { // Output is now SQAOutputItem[]
+): Promise<ConsolidatedUrlInfo[]> { // <<<< UPDATED RETURN TYPE
     const logger = getLogger();
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', {
         researchPlanObjective: researchPlan.mainObjective,
@@ -333,14 +418,22 @@ export async function orchestrateResearchExecution(
     const highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
 
     logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_PHASE_COMPLETED_IN_PIPELINE', {
-        highSignalUrlCount: highSignalSqaItems.length
+        assessedUrlCount: exaSearchOutcomes.reduce((acc, curr) => acc + (curr.results?.length || 0) ,0), // Count actual URLs that went into SQA
+        rawHighSignalSqaItemCount: highSignalSqaItems.length // Count before deduplication
     });
 
-    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE', {
-        finalHighSignalUrlCount: highSignalSqaItems.length
-    });
+    // Phase 4: URL Consolidation and Deduplication
+    logger?.startLogSection('url_consolidation_phase'); // Start a new log section for this phase
+    const consolidatedUrls = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
 
-    return highSignalSqaItems;
+    logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_PRE_CONTENT_FETCH', {
+        finalUniqueHighSignalUrlCount: consolidatedUrls.length,
+        // Optionally, add a summary of how many SQA items were consolidated
+        rawSqaItemsConsolidated: highSignalSqaItems.length 
+    });
+    console.log(`🏁 [ResearchOrchestrator] Full pre-content fetch execution pipeline completed. Identified ${consolidatedUrls.length} unique high-signal URLs for content retrieval.`);
+
+    return consolidatedUrls; // <<<< RETURN CONSOLIDATED URLS
 }
 
 // --- Future Orchestration Phases will be added below ---

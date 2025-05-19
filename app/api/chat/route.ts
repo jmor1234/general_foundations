@@ -12,8 +12,8 @@ import { researchStrategyTool } from './tools/researchOrchestratorTool/researchS
 import { ResearchPlan } from './tools/researchOrchestratorTool/researchStrategy/schema';
 
 // Import the orchestrator function and SQA types
-import { orchestrateResearchExecution } from './tools/researchOrchestratorTool/researchOrchestrator';
-import { SQAOutputItem } from './tools/researchOrchestratorTool/signalQualityAssessment/types';
+import { orchestrateResearchExecution, ConsolidatedUrlInfo } from './tools/researchOrchestratorTool/researchOrchestrator';
+// import { SQAOutputItem } from './tools/researchOrchestratorTool/signalQualityAssessment/types'; // No longer directly used here
 
 // Removed imports for generateQueriesForSubAgent and QueryGenerationPromptInput as they are now handled by the orchestrator
 
@@ -95,38 +95,38 @@ export async function POST(req: Request) {
                             }
                             
                             try {
-                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline (including SQA)...');
-                                // Call the orchestrator function - now returns SQAOutputItem[]
-                                const highSignalSqaItems: SQAOutputItem[] = await orchestrateResearchExecution(
+                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline (including SQA and Consolidation)...');
+                                // Call the orchestrator function - now returns ConsolidatedUrlInfo[]
+                                const consolidatedResearchLeads: ConsolidatedUrlInfo[] = await orchestrateResearchExecution(
                                     researchPlan,
                                     formattedDate 
                                 );
                                 
-                                console.log(`\n✅ [API Route] Research execution pipeline (including SQA) completed. High-signal SQA items count: ${highSignalSqaItems.length}`);
-                                if (highSignalSqaItems.length > 0) {
-                                    const sqaSummaryForRoute = highSignalSqaItems.map(item => ({ 
+                                console.log(`\n✅ [API Route] Research execution pipeline completed. Found ${consolidatedResearchLeads.length} unique high-signal URLs after consolidation.`);
+                                if (consolidatedResearchLeads.length > 0) {
+                                    const consolidatedSummaryForRoute = consolidatedResearchLeads.map(item => ({ 
                                         url: item.url, 
-                                        objective: item.subAgentObjective.substring(0,70) + '...',
-                                        query: item.originalExaQuery.substring(0,70) + '...'
+                                        relevantObjectiveCount: item.allUniqueSubAgentObjectives.length,
+                                        totalAssessments: item.assessments.length
                                     })).slice(0, 3); 
-                                    console.log('   Sample SQA High-Signal Items (URLs & Objectives):', JSON.stringify(sqaSummaryForRoute, null, 2));
+                                    console.log('   Sample Consolidated High-Signal URLs (URL & Objective Count):', JSON.stringify(consolidatedSummaryForRoute, null, 2));
                                 }
 
                                 if (currentLogger?.isLoggerEnabled) {
-                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_COMPLETED_WITH_SQA', { 
-                                        highSignalSqaItemCount: highSignalSqaItems.length,
-                                        sampleHighSignalUrls: highSignalSqaItems.slice(0, 3).map(item => item.url) 
+                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_COMPLETED', { 
+                                        consolidatedUrlCount: consolidatedResearchLeads.length,
+                                        sampleConsolidatedUrls: consolidatedResearchLeads.slice(0, 3).map(item => ({url: item.url, objectives: item.allUniqueSubAgentObjectives.length})) 
                                     });
                                 }
                                 
                                 // CURRENT BEHAVIOR:
                                 // The primary agent is still prompted to synthesize its response based on the original plan.
-                                // The highSignalSqaItems are now available here, but the current primary agent's prompt
+                                // The consolidatedResearchLeads are now available here, but the current primary agent's prompt
                                 // (from systemPrompt.ts) doesn't instruct it to use them in this immediate turn.
-                                // This is fine for now, as the SQA results will be used by subsequent architectural phases.
+                                // This is fine for now, as the consolidatedResearchLeads will be used by subsequent architectural phases.
 
                             } catch (orchestrationError) {
-                                console.error("[API Route] Error during research orchestration pipeline (including SQA):", orchestrationError);
+                                console.error("[API Route] Error during research orchestration pipeline (including SQA and Consolidation):", orchestrationError);
                                 if (currentLogger?.isLoggerEnabled) {
                                     currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_ERROR', { 
                                         error: orchestrationError instanceof Error ? { message: orchestrationError.message, name: orchestrationError.name } : String(orchestrationError) 

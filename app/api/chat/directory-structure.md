@@ -20,6 +20,7 @@ app/api/chat/
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates research execution phases
         │                            # - Orchestrates query generation, initial Exa search, and signal quality assessment.
+        │                            # - Performs URL consolidation and deduplication of SQA results.
         │                            # - Future: Will coordinate further research stages like full content retrieval and analysis.
         │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
