@@ -13,8 +13,8 @@ const findingSchema = z.object({
   supportingExcerpts: z.array(z.string()).min(1).describe(
     "One or more precise, verbatim text excerpts from the document that directly support and provide evidence for the insight. Each excerpt should be a direct quote."
   ),
-  addressedObjective: z.string().describe(
-    "The specific research sub-objective (verbatim, as provided in the input) that this insight primarily addresses."
+  addressedObjectives: z.array(z.string()).min(1).describe(
+    "The specific research sub-objectives (verbatim, as provided in the input) that this insight addresses. List all applicable."
   )
 });
 
@@ -26,8 +26,11 @@ const newlyIdentifiedEntitySchema = z.object({
   entity: z.string().describe(
     "A specific entity (e.g., person, organization, product, technology, specific concept, keyword) newly identified in the document as being highly relevant to the overall research goals."
   ),
-  relevanceToObjectives: z.string().describe(
+  relevanceExplanation: z.string().describe(
     "A brief explanation of why this newly identified entity is considered highly relevant to achieving the original research objectives, potentially offering new avenues for investigation or refining understanding."
+  ),
+  relatedSubObjectives: z.array(z.string()).optional().describe(
+    "Specific objectives that this newly identified entity is particularly pertinent to. Omit if relevance is general or not directly tied to specific input objectives."
   )
 });
 
@@ -36,8 +39,8 @@ const newlyIdentifiedEntitySchema = z.object({
  * This output synthesizes information relevant to the given research objectives.
  */
 export const contentAnalysisAgentOutputSchema = z.object({
-  findings: z.array(findingSchema).describe(
-    "A list of key insights and their supporting evidence extracted from the document. Each finding is linked to a specific research sub-objective it addresses. If no relevant insights are found for any objectives, this array can be empty."
+  findings: z.array(findingSchema).optional().describe(
+    "A list of key insights and their supporting evidence extracted from the document. Each finding is linked to specific research sub-objectives it addresses. If no relevant insights are found for any objectives, this array can be empty."
   ),
   newlyIdentifiedRelevantEntities: z.array(newlyIdentifiedEntitySchema).optional().describe(
     "A list of new, significant entities or keywords discovered in this document that were not explicitly part of the initial queries or objectives but are identified as highly relevant for potentially refining future research or deepening understanding. Omit this field if no such new, highly relevant entities are found."

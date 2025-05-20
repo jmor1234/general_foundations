@@ -52,6 +52,8 @@ app/api/chat/
             └── types.ts             # TypeScript types for SQA input and output.
         │
         └── contentAnalysis/         # Module for analyzing full text content against research objectives
+            ├── agent.ts             # Logic for the Content Analysis Agent (analyzes full text against objectives).
+            ├── constants.ts         # Constants for content analysis (e.g., concurrency limits, delays).
             ├── types.ts             # TypeScript types for content analysis input and output.
             ├── schema.ts            # Zod schema for the content analysis agent's structured output.
             └── prompt.ts            # Prompt for the content analysis AI model (outline structure).

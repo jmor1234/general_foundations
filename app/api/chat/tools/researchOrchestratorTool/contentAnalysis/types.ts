@@ -1,6 +1,8 @@
 // app/api/chat/tools/researchOrchestratorTool/contentAnalysis/types.ts
 
-import { ExaCategory } from '../constants'; // For targetSourceTypes
+import { z } from 'zod';
+import { ExaCategory } from '../constants'; // For targetSourceTypes - Not used here, but good for consistency if needed later
+import { contentAnalysisAgentOutputSchema } from './schema';
 
 /**
  * Defines the input structure for the Content Analysis Agent.
@@ -24,4 +26,21 @@ export interface ContentAnalysisAgentInput {
 
   /** The current date (e.g., "YYYY-MM-DD") when the analysis is being performed. Provides "as of" context. */
   currentDate: string;
+}
+
+/**
+ * TypeScript type inferred from the contentAnalysisAgentOutputSchema.
+ * Represents the direct structured data returned by the LLM after analyzing a single document.
+ */
+export type ContentAnalysisAgentOutput = z.infer<typeof contentAnalysisAgentOutputSchema>;
+
+/**
+ * Represents the fully processed output for a single analyzed document,
+ * combining the LLM's analysis with essential input context.
+ */
+export interface AnalyzedDocument extends ContentAnalysisAgentOutput {
+  url: string;
+  relevantSubAgentObjectives: string[];
+  mainResearchObjective: string; // Pass through for easier access by subsequent phases
+  documentPublishedDate?: string; // Pass through
 }

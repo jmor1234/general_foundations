@@ -16,6 +16,11 @@ import { assessSignalQualityForUrl } from './signalQualityAssessment/agent';
 import { orchestrateContentRetrievalPhase } from './contentRetrieval/executor';
 import { FullContentItem } from './contentRetrieval/types';
 
+// Content Analysis Imports
+import { analyzeDocument } from './contentAnalysis/agent';
+import { ContentAnalysisAgentInput, AnalyzedDocument } from './contentAnalysis/types';
+import { CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT, DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS } from './contentAnalysis/constants';
+
 // Define a clear type for the output of this specific orchestration phase
 export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
     subAgentId: string;
@@ -57,6 +62,7 @@ export interface ResearchExecutionResult {
     highSignalSqaItems: SQAOutputItem[];
     consolidatedResearchLeads: ConsolidatedUrlInfo[];
     fullContentItems: FullContentItem[]; 
+    analyzedDocuments: AnalyzedDocument[];
 }
 
 /**
@@ -124,10 +130,10 @@ export async function orchestrateQueryGenerationPhase(
         }
         
         try {
-            if (index > 0) {
-                // console.log(`   ⏱️ [ResearchOrchestrator] Adding delay before generating queries for sub-agent: ${subAgent.id}`); // Optional delay
-                // await delay(1000); 
-            }
+            // Optional delay removed for faster execution, can be re-added if rate limits become an issue.
+            // if (index > 0) { 
+            //     await delay(100); 
+            // }
             
             console.log(`   ➡️ [ResearchOrchestrator] Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective.substring(0,50)}...)`);
             if(subAgent.recommendedCategories?.length > 0) {
@@ -245,7 +251,10 @@ async function orchestrateSignalQualityAssessmentPhase(
     const allSqaAssessments: SQAOutputItem[] = [];
     for (let i = 0; i < sqaTasks.length; i += CONCURRENT_SQA_CALLS_LIMIT) {
         const batchTasks = sqaTasks.slice(i, i + CONCURRENT_SQA_CALLS_LIMIT);
-        console.log(`    🌀 [${phaseName}] Processing SQA batch ${Math.floor(i / CONCURRENT_SQA_CALLS_LIMIT) + 1} of ${Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT)}. Batch size: ${batchTasks.length}`);
+        const batchNumber = Math.floor(i / CONCURRENT_SQA_CALLS_LIMIT) + 1;
+        const totalBatches = Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT);
+        
+        console.log(`    🌀 [${phaseName}] Processing SQA batch ${batchNumber}/${totalBatches}. Batch size: ${batchTasks.length}`);
 
         const promisesInBatch = batchTasks.map(async (task) => {
             logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SQA_AGENT_CALL', {
@@ -287,16 +296,15 @@ async function orchestrateSignalQualityAssessmentPhase(
     });
     console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Identified ${highSignalOutcomes.length} high-signal URLs out of ${allSqaAssessments.length} successfully assessed URLs.`);
     
-    // Log summary of high signal SQA outcomes for quick overview
     if (highSignalOutcomes.length > 0) {
-        const sqaSummary = highSignalOutcomes.map(item => ({
+        const sqaSummary = highSignalOutcomes.slice(0, 5).map(item => ({ // Log sample of 5
             url: item.url,
             rationale: item.rationale?.substring(0,100) + '...',
             objective: item.subAgentObjective.substring(0,70) + '...',
             query: item.originalExaQuery.substring(0,70) + '...',
             snippetsCount: item.influentialSnippets?.length || 0
         }));
-        console.log('\n📊 SQA High-Signal Outcomes Summary:', JSON.stringify(sqaSummary, null, 2));
+        console.log('\n📊 SQA High-Signal Outcomes Summary (Sample):', JSON.stringify(sqaSummary, null, 2));
         logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_HIGH_SIGNAL_SUMMARY_LOGGED', { summary: sqaSummary });
     }
 
@@ -372,8 +380,118 @@ function consolidateAndDeduplicateSqaResults(
 }
 
 /**
+ * Orchestrates the Content Analysis phase for a list of full-text documents.
+ * @param fullContentItems Array of FullContentItem objects from the retrieval phase.
+ * @param researchPlan The overall research plan for context.
+ * @param currentDate The current date for temporal context.
+ * @returns A promise that resolves to an array of AnalyzedDocument objects.
+ */
+async function orchestrateContentAnalysisPhase(
+    fullContentItems: FullContentItem[],
+    researchPlan: ResearchPlan,
+    currentDate: string
+): Promise<AnalyzedDocument[]> {
+    const logger = getLogger();
+    const phaseName = 'ContentAnalysisPhase';
+    logger?.startLogSection('content_analysis_phase'); // Dedicated log section
+
+    const validItemsToAnalyze = fullContentItems.filter(
+        item => item.success && item.fullText && item.fullText.trim() !== ''
+    );
+
+    if (validItemsToAnalyze.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', `NO_DOCUMENTS_FOR_${phaseName.toUpperCase()}`, {
+            message: 'No valid full-text documents to analyze.',
+        });
+        console.log(`[${phaseName}] No documents to analyze. Skipping.`);
+        return [];
+    }
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
+        totalDocumentsToAnalyze: validItemsToAnalyze.length,
+        batchSize: CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT,
+        delayBetweenBatches: DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS,
+    });
+    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${validItemsToAnalyze.length} documents.`);
+
+    const allAnalyzedOutputs: AnalyzedDocument[] = [];
+    // Prepare all inputs first
+    const analysisTasksInputs: ContentAnalysisAgentInput[] = validItemsToAnalyze.map(item => {
+        let docPublishedDate: string | undefined = undefined;
+        if (item.originalConsolidatedUrlInfo.assessments && item.originalConsolidatedUrlInfo.assessments.length > 0) {
+            // Attempt to find a publishedDate from any assessment for this URL
+            docPublishedDate = item.originalConsolidatedUrlInfo.assessments.find(a => a.publishedDate)?.publishedDate;
+        }
+        return {
+            url: item.url,
+            fullText: item.fullText!, // Already filtered for non-null by validItemsToAnalyze
+            mainResearchObjective: researchPlan.mainObjective,
+            relevantSubAgentObjectives: item.originalConsolidatedUrlInfo.allUniqueSubAgentObjectives,
+            documentPublishedDate: docPublishedDate,
+            currentDate: currentDate,
+        };
+    });
+
+    for (let i = 0; i < analysisTasksInputs.length; i += CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT) {
+        const batchInputs = analysisTasksInputs.slice(i, i + CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT);
+        const batchNumber = Math.floor(i / CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT) + 1;
+        const totalBatches = Math.ceil(analysisTasksInputs.length / CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT);
+
+        logger?.logToolInternalStep('ResearchOrchestrator', 'ANALYZING_CONTENT_BATCH', {
+            batchNumber,
+            totalBatches,
+            batchSize: batchInputs.length,
+            sampleUrlInBatch: batchInputs.length > 0 ? batchInputs[0].url : "N/A",
+        });
+        console.log(`  🌀 [${phaseName}] Processing batch ${batchNumber}/${totalBatches}. Analyzing ${batchInputs.length} documents.`);
+
+        const promisesInBatch = batchInputs.map(input =>
+            analyzeDocument(input).catch(error => {
+                console.error(`[${phaseName}] Error analyzing document ${input.url} during batch processing:`, error.message);
+                logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_ANALYSIS_ITEM_PROCESSING_ERROR', {
+                     url: input.url,
+                     batchNumber,
+                     error: error instanceof Error ? { message: error.message, name: error.name } : String(error)
+                });
+                return null; // So Promise.all doesn't fail the whole batch, error is logged by analyzeDocument itself too
+            })
+        );
+
+        const batchResults = await Promise.all(promisesInBatch);
+        
+        batchResults.forEach((result, indexInBatch) => {
+            if (result) { // Filter out nulls (failed items)
+                allAnalyzedOutputs.push(result);
+                // The result is AnalyzedDocument which includes the URL, so direct access is fine.
+                logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_ANALYSIS_ITEM_COMPLETED_SUCCESS', {
+                    url: result.url,
+                    findingsCount: result.findings.length,
+                    summaryLength: result.summaryOfAnalysis.length,
+                });
+            }
+        });
+
+        if (i + CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT < analysisTasksInputs.length && DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS > 0) {
+             logger?.logToolInternalStep('ResearchOrchestrator', 'DELAYING_BEFORE_NEXT_CONTENT_ANALYSIS_BATCH', {
+                delayMs: DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS,
+             });
+             console.log(`    ⏱️ [${phaseName}] Batch ${batchNumber} processed. Waiting ${DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS}ms...`);
+             await delay(DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS);
+        }
+    }
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
+        totalDocumentsAttempted: analysisTasksInputs.length,
+        successfulAnalyses: allAnalyzedOutputs.length,
+        failedAnalyses: analysisTasksInputs.length - allAnalyzedOutputs.length,
+    });
+    console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Successfully analyzed ${allAnalyzedOutputs.length} out of ${analysisTasksInputs.length} documents.`);
+    return allAnalyzedOutputs;
+}
+
+/**
  * Orchestrates the entire research process after the initial plan is formulated.
- * This now includes query generation, initial Exa search, SQA, URL consolidation, and full content retrieval.
+ * This now includes query generation, initial Exa search, SQA, URL consolidation, full content retrieval, and content analysis.
  *
  * @param researchPlan The detailed research plan from the researchStrategyTool.
  * @param currentDate The current date string, used for temporal context.
@@ -402,6 +520,7 @@ export async function orchestrateResearchExecution(
             highSignalSqaItems: [],
             consolidatedResearchLeads: [],
             fullContentItems: [],
+            analyzedDocuments: [],
         };
     }
 
@@ -421,6 +540,7 @@ export async function orchestrateResearchExecution(
             highSignalSqaItems: [],
             consolidatedResearchLeads: [],
             fullContentItems: [],
+            analyzedDocuments: [],
         };
     }
     const exaOutcomeSummary = exaSearchOutcomes.map(outcome => ({
@@ -434,7 +554,7 @@ export async function orchestrateResearchExecution(
     console.log('\n📊 Exa Search Outcomes Summary:', JSON.stringify(exaOutcomeSummary, null, 2));
     logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_SEARCH_SUMMARY_LOGGED', { summary: exaOutcomeSummary });
 
-    // Phase 3: Signal Quality Assessment (was Phase 3 in previous thought, log refers to it as SQA phase)
+    // Phase 3: Signal Quality Assessment
     const highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
     if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
         console.log('⚠️ [ResearchOrchestrator] No high-signal URLs identified by SQA. Ending execution pipeline early.');
@@ -446,6 +566,7 @@ export async function orchestrateResearchExecution(
             highSignalSqaItems: [],
             consolidatedResearchLeads: [],
             fullContentItems: [],
+            analyzedDocuments: [],
         };
     }
     logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_PHASE_COMPLETED_IN_PIPELINE', {
@@ -453,7 +574,7 @@ export async function orchestrateResearchExecution(
         rawHighSignalSqaItemCount: highSignalSqaItems.length
     });
 
-    // Phase 4: URL Consolidation and Deduplication (was Phase 4)
+    // Phase 4: URL Consolidation and Deduplication
     logger?.startLogSection('url_consolidation_phase'); 
     const consolidatedResearchLeads = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
     if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
@@ -466,6 +587,7 @@ export async function orchestrateResearchExecution(
             highSignalSqaItems,
             consolidatedResearchLeads: [],
             fullContentItems: [],
+            analyzedDocuments: [],
         };
     }
     logger?.logToolInternalStep('ResearchOrchestrator', 'URL_CONSOLIDATION_COMPLETED_IN_PIPELINE', {
@@ -473,7 +595,7 @@ export async function orchestrateResearchExecution(
         rawSqaItemsConsolidated: highSignalSqaItems.length 
     });
 
-    // Phase 5: Comprehensive Content Retrieval (New Phase - was Phase 6 in roadmap)
+    // Phase 5: Comprehensive Content Retrieval
     logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_CONTENT_RETRIEVAL_PHASE', {
          consolidatedUrlCount: consolidatedResearchLeads.length 
     });
@@ -482,12 +604,34 @@ export async function orchestrateResearchExecution(
         retrievedContentCount: fullContentItems.filter(item => item.success).length,
         totalAttempted: fullContentItems.length
     });
+    // Early exit if no content items were successfully retrieved with text
+    if (!fullContentItems.some(item => item.success && item.fullText && item.fullText.trim() !== '')) {
+        console.log('⚠️ [ResearchOrchestrator] No full text content successfully retrieved. Ending execution pipeline before content analysis.');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'END_PIPELINE_NO_RETRIEVED_FULL_TEXT', initialPipelineLogData);
+        return {
+            researchPlan,
+            generatedQueries,
+            exaSearchOutcomes,
+            highSignalSqaItems,
+            consolidatedResearchLeads,
+            fullContentItems, // Return the (empty or failed) fullContentItems
+            analyzedDocuments: [],
+        };
+    }
+
+    // Phase 6: Content Analysis (New Phase)
+    const analyzedDocuments = await orchestrateContentAnalysisPhase(fullContentItems, researchPlan, currentDate);
+    logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_ANALYSIS_PHASE_COMPLETED_IN_PIPELINE', {
+        analyzedDocumentCount: analyzedDocuments.length,
+        documentsAttemptedForAnalysis: fullContentItems.filter(item => item.success && item.fullText && item.fullText.trim() !== '').length
+    });
 
     logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_FULL', {
         finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
-        successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length
+        successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length,
+        successfullyAnalyzedDocumentCount: analyzedDocuments.length
     });
-    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline (up to content retrieval) completed. Identified ${consolidatedResearchLeads.length} unique high-signal URLs, fetched full text for ${fullContentItems.filter(item => item.success).length}.`);
+    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline (up to content analysis) completed. Identified ${consolidatedResearchLeads.length} unique high-signal URLs, fetched full text for ${fullContentItems.filter(item => item.success).length}, analyzed ${analyzedDocuments.length} documents.`);
 
     return {
         researchPlan,
@@ -495,11 +639,13 @@ export async function orchestrateResearchExecution(
         exaSearchOutcomes,
         highSignalSqaItems,
         consolidatedResearchLeads,
-        fullContentItems, 
+        fullContentItems,
+        analyzedDocuments, 
     };
 }
 
 // --- Future Orchestration Phases will be added below ---
 // e.g., 
-// export async function orchestrateContentRetrievalPhase(highSignalUrls: SQAOutputItem[]): Promise<FullContentItem[]> { ... }
-// export async function orchestrateContentAnalysisPhase(fullContentItems: FullContentItem[], researchPlan: ResearchPlan): Promise<AnalyzedContent[]> { ... } 
+// export async function orchestrateContentAnalysisPhase(fullContentItems: FullContentItem[], researchPlan: ResearchPlan): Promise<AnalyzedDocument[]> { ... }
+// export async function orchestrateIterativeRefinementPhase(analyzedDocs: AnalyzedDocument[], researchPlan: ResearchPlan): Promise<...> { ... }
+// export async function orchestrateFinalSynthesisPhase(allAnalyzedData: ...): Promise<FinalReport> { ... } 
