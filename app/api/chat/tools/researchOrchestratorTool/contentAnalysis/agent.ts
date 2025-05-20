@@ -54,7 +54,7 @@ export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise
       usage,
       // Log a summary of the assessment to avoid overly verbose logs with full findings
       assessmentSummary: {
-        findingsCount: llmOutput.findings.length,
+        findingsCount: llmOutput.findings?.length || 0,
         newEntitiesCount: llmOutput.newlyIdentifiedRelevantEntities?.length || 0,
         summaryLength: llmOutput.summaryOfAnalysis.length,
       },
