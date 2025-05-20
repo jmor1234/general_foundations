@@ -2,45 +2,54 @@
 import { z } from 'zod';
 
 /**
- * Defines the structured output of the Iterative Refinement Evaluation Agent.
- * Assesses research sufficiency and guides further iterations if needed.
+ * Structured schema defining the evaluation outcome of the Iterative Refinement Agent.
+ * Determines sufficiency of research findings and clearly directs subsequent research actions.
  */
 export const iterativeRefinementAgentOutputSchema = z.object({
-  /** True if current research is sufficient; false if another iteration is needed. */
+  /** 
+   * Indicates whether the current research adequately covers the primary research objectives.
+   * True means objectives have been sufficiently met; false means further iteration is required.
+   */
   isSufficient: z.boolean().describe(
-    "Decision on whether the current research findings are sufficient."
-  ),
-
-  /** Concise rationale for the isSufficient decision. */
-  evaluationRationale: z.string().describe(
-    "Explanation for the sufficiency assessment."
+    "Determines if the current research findings sufficiently address the main research objective."
   ),
 
   /** 
-   * Summary of missing information to guide the next research iteration.
-   * Populated only if isSufficient is false.
+   * Provides a clear and concise explanation supporting the sufficiency assessment.
+   * Must explicitly reference evaluation criteria and key insights from analyzed documents.
+   */
+  evaluationRationale: z.string().describe(
+    "Detailed rationale explaining why the research is or isn't sufficient."
+  ),
+
+  /** 
+   * Summarizes critical gaps or uncertainties still present in the research.
+   * Required only when isSufficient is false.
    */
   missingInformationSummary: z.string().optional().describe(
-    "Details of information gaps if research is insufficient."
-  ),
-  
-  /** 
-   * Optional specific prompts or questions for the next research iteration.
-   * Used if isSufficient is false.
-   */
-  refinedResearchPrompts: z.array(z.string()).optional().describe(
-    "Actionable prompts for the next research round if current is insufficient."
+    "Summarizes remaining critical information gaps needing resolution in the next iteration."
   ),
 
-  /** True if research is concluded due to diminishing returns, not absolute completeness. */
+  /** 
+   * Specific, actionable research prompts or questions to address identified gaps.
+   * Provided only if further research is required (isSufficient is false).
+   */
+  refinedResearchPrompts: z.array(z.string()).optional().describe(
+    "Targeted questions or prompts to guide subsequent research efforts."
+  ),
+
+  /** 
+   * Indicates if research concluded primarily due to diminishing returns rather than full completeness.
+   * Defaults to false. Set to true explicitly when diminishing returns justifies concluding research.
+   */
   stoppedDueToDiminishingReturns: z.boolean().default(false).describe(
-    "Indicates if conclusion is due to diminishing returns."
+    "Specifies if the decision to stop was due to diminishing returns, not complete objective fulfillment."
   )
 }).describe(
-  "Output determining research sufficiency and guiding next steps."
+  "Structured evaluation results guiding the sufficiency decision and actionable next research steps."
 );
 
 /**
- * TypeScript type inferred from the iterativeRefinementAgentOutputSchema.
+ * TypeScript type inferred from iterativeRefinementAgentOutputSchema.
  */
 export type IterativeRefinementAgentOutput = z.infer<typeof iterativeRefinementAgentOutputSchema>;
