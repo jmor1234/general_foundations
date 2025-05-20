@@ -7,9 +7,6 @@ export const getContentAnalysisPrompt = ({
     fullText,
     mainResearchObjective,
     relevantSubAgentObjectives,
-    contributingExaQueries,
-    sqaInfluentialSnippets,
-    sqaRationales,
     documentPublishedDate,
     currentDate
 }: ContentAnalysisAgentInput): string => {

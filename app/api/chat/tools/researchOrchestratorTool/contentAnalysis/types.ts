@@ -19,21 +19,6 @@ export interface ContentAnalysisAgentInput {
   /** Specific sub-agent objectives that this URL's fullText is intended to address. */
   relevantSubAgentObjectives: string[];
 
-  /**
-   * The Exa query (or queries) that originally surfaced this URL and led to its SQA assessment.
-   * Provides direct context on the search terms used.
-   */
-  contributingExaQueries: string[];
-
-  /**
-   * Influential snippets from SQA phase (based on highlights/summaries).
-   * Provided as guidance; agent must review fullText comprehensively.
-   */
-  sqaInfluentialSnippets: string[];
-
-  /** Rationales from SQA phase explaining why the URL was flagged. */
-  sqaRationales: string[];
-
   /** The published date of the document (e.g., "YYYY-MM-DD"), if available. Provides temporal context. */
   documentPublishedDate?: string;
 
