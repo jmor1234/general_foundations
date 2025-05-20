@@ -21,6 +21,10 @@ import { analyzeDocument } from './contentAnalysis/agent';
 import { ContentAnalysisAgentInput, AnalyzedDocument } from './contentAnalysis/types';
 import { CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT, DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS } from './contentAnalysis/constants';
 
+// Iterative Refinement Imports
+import { evaluateResearchIteration } from './iterativeRefinement/agent';
+import { IterativeRefinementAgentOutput } from './iterativeRefinement/schema';
+
 // Define a clear type for the output of this specific orchestration phase
 export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
     subAgentId: string;
@@ -63,6 +67,7 @@ export interface ResearchExecutionResult {
     consolidatedResearchLeads: ConsolidatedUrlInfo[];
     fullContentItems: FullContentItem[]; 
     analyzedDocuments: AnalyzedDocument[];
+    iterativeRefinementEvaluation?: IterativeRefinementAgentOutput;
 }
 
 /**
@@ -465,7 +470,7 @@ async function orchestrateContentAnalysisPhase(
                 // The result is AnalyzedDocument which includes the URL, so direct access is fine.
                 logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_ANALYSIS_ITEM_COMPLETED_SUCCESS', {
                     url: result.url,
-                    findingsCount: result.findings.length,
+                    findingsCount: result.findings?.length || 0,
                     summaryLength: result.summaryOfAnalysis.length,
                 });
             }
@@ -491,7 +496,8 @@ async function orchestrateContentAnalysisPhase(
 
 /**
  * Orchestrates the entire research process after the initial plan is formulated.
- * This now includes query generation, initial Exa search, SQA, URL consolidation, full content retrieval, and content analysis.
+ * This now includes query generation, initial Exa search, SQA, URL consolidation, full content retrieval, content analysis,
+ * and an initial call to the iterative refinement agent.
  *
  * @param researchPlan The detailed research plan from the researchStrategyTool.
  * @param currentDate The current date string, used for temporal context.
@@ -521,6 +527,7 @@ export async function orchestrateResearchExecution(
             consolidatedResearchLeads: [],
             fullContentItems: [],
             analyzedDocuments: [],
+            iterativeRefinementEvaluation: undefined,
         };
     }
 
@@ -541,6 +548,7 @@ export async function orchestrateResearchExecution(
             consolidatedResearchLeads: [],
             fullContentItems: [],
             analyzedDocuments: [],
+            iterativeRefinementEvaluation: undefined,
         };
     }
     const exaOutcomeSummary = exaSearchOutcomes.map(outcome => ({
@@ -567,6 +575,7 @@ export async function orchestrateResearchExecution(
             consolidatedResearchLeads: [],
             fullContentItems: [],
             analyzedDocuments: [],
+            iterativeRefinementEvaluation: undefined,
         };
     }
     logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_PHASE_COMPLETED_IN_PIPELINE', {
@@ -588,6 +597,7 @@ export async function orchestrateResearchExecution(
             consolidatedResearchLeads: [],
             fullContentItems: [],
             analyzedDocuments: [],
+            iterativeRefinementEvaluation: undefined,
         };
     }
     logger?.logToolInternalStep('ResearchOrchestrator', 'URL_CONSOLIDATION_COMPLETED_IN_PIPELINE', {
@@ -616,22 +626,72 @@ export async function orchestrateResearchExecution(
             consolidatedResearchLeads,
             fullContentItems, // Return the (empty or failed) fullContentItems
             analyzedDocuments: [],
+            iterativeRefinementEvaluation: undefined,
         };
     }
 
-    // Phase 6: Content Analysis (New Phase)
+    // Phase 6: Content Analysis
     const analyzedDocuments = await orchestrateContentAnalysisPhase(fullContentItems, researchPlan, currentDate);
     logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_ANALYSIS_PHASE_COMPLETED_IN_PIPELINE', {
         analyzedDocumentCount: analyzedDocuments.length,
         documentsAttemptedForAnalysis: fullContentItems.filter(item => item.success && item.fullText && item.fullText.trim() !== '').length
     });
 
+    // Phase 7: Initial Iterative Refinement Evaluation
+    let iterativeRefinementEvaluation: IterativeRefinementAgentOutput | undefined = undefined;
+    if (analyzedDocuments.length > 0) { 
+        logger?.startLogSection('iterative_refinement_evaluation_phase');
+        const iterationInput = {
+            analyzedDocuments,
+            researchPlan,
+            iterationCount: 1, 
+            previousMissingInformationSummary: undefined,
+        };
+
+        logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_ITERATIVE_REFINEMENT_AGENT', {
+            iterationCount: iterationInput.iterationCount,
+            analyzedDocumentCount: iterationInput.analyzedDocuments.length,
+            researchPlanObjective: iterationInput.researchPlan.mainObjective.substring(0, 70) + '...',
+        });
+        console.log(`\n🔄 [ResearchOrchestrator] Calling Iterative Refinement Agent for initial evaluation (Iteration ${iterationInput.iterationCount})...`);
+
+        try {
+            iterativeRefinementEvaluation = await evaluateResearchIteration(iterationInput);
+            logger?.logToolInternalStep('ResearchOrchestrator', 'ITERATIVE_REFINEMENT_SUCCESS', {
+                evaluationOutput: iterativeRefinementEvaluation,
+            });
+            console.log(`✅ [ResearchOrchestrator] Iterative Refinement evaluation successful. Sufficient: ${iterativeRefinementEvaluation.isSufficient}, Stopped due to diminishing returns: ${iterativeRefinementEvaluation.stoppedDueToDiminishingReturns}`);
+            if (iterativeRefinementEvaluation.refinedResearchPrompts && iterativeRefinementEvaluation.refinedResearchPrompts.length > 0) {
+                console.log(`   🔎 Refined prompts suggested: ${iterativeRefinementEvaluation.refinedResearchPrompts.length}`);
+            }
+        } catch (refinementError) {
+            logger?.logToolInternalStep('ResearchOrchestrator', 'ITERATIVE_REFINEMENT_ERROR', {
+                iterationCount: iterationInput.iterationCount,
+                error: refinementError instanceof Error ? { message: refinementError.message, name: refinementError.name } : String(refinementError),
+            });
+            console.error(`❌ [ResearchOrchestrator] Error during Iterative Refinement evaluation (Iteration ${iterationInput.iterationCount}):`, refinementError);
+            // Logged error, iterativeRefinementEvaluation remains undefined.
+        }
+    } else {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'SKIPPING_ITERATIVE_REFINEMENT_NO_DOCS', {
+            message: 'No analyzed documents to evaluate, skipping iterative refinement call.'
+        });
+        console.log('🟡 [ResearchOrchestrator] No analyzed documents. Skipping iterative refinement evaluation.');
+    }
+
+
     logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_FULL', {
         finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
         successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length,
-        successfullyAnalyzedDocumentCount: analyzedDocuments.length
+        successfullyAnalyzedDocumentCount: analyzedDocuments.length,
+        iterativeRefinementWasCalled: analyzedDocuments.length > 0, // True if we attempted the call
+        isResearchSufficientInitialEval: iterativeRefinementEvaluation?.isSufficient,
     });
-    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline (up to content analysis) completed. Identified ${consolidatedResearchLeads.length} unique high-signal URLs, fetched full text for ${fullContentItems.filter(item => item.success).length}, analyzed ${analyzedDocuments.length} documents.`);
+    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline (up to initial iterative refinement evaluation) completed. Analyzed ${analyzedDocuments.length} documents.`);
+    if (iterativeRefinementEvaluation) {
+        console.log(`   Initial Evaluation: Sufficient: ${iterativeRefinementEvaluation.isSufficient}, Diminishing Returns: ${iterativeRefinementEvaluation.stoppedDueToDiminishingReturns}`);
+    }
+
 
     return {
         researchPlan,
@@ -641,6 +701,7 @@ export async function orchestrateResearchExecution(
         consolidatedResearchLeads,
         fullContentItems,
         analyzedDocuments, 
+        iterativeRefinementEvaluation,
     };
 }
 

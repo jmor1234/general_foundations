@@ -18,7 +18,7 @@ app/api/chat/
 └── tools/                     # Contains tool implementations callable by the primary agent
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
-        ├── researchOrchestrator.ts  # Coordinates research execution phases
+        ├── researchOrchestrator.ts  # Coordinates research execution phases: query generation, initial Exa search, signal quality assessment, URL consolidation, comprehensive content retrieval, content analysis, and an initial call to the iterative refinement agent for evaluation.
         │                            # - Orchestrates query generation, initial Exa search, signal quality assessment, URL consolidation, and comprehensive content retrieval.
         │                            # - Future: Will coordinate further research stages like content analysis and synthesis.
         │
@@ -59,7 +59,7 @@ app/api/chat/
             └── prompt.ts            # Prompt for the content analysis AI model (outline structure).
         │
         └── iterativeRefinement/     # Module for evaluating research completeness and deciding on further iterations.
-            ├── agent.ts             # Logic for the Iterative Refinement Evaluation Agent.
+            ├── agent.ts             # Logic for the Iterative Refinement Evaluation Agent; assesses findings against the research plan, identifies gaps, and determines if further research iterations are needed or if research should conclude based on sufficiency or diminishing returns.
             ├── prompt.ts            # Prompt for the Iterative Refinement AI model.
             ├── schema.ts            # Zod schema for the Iterative Refinement agent's input and output.
             └── types.ts             # TypeScript types for Iterative Refinement input and output.
