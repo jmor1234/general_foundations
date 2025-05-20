@@ -57,6 +57,12 @@ app/api/chat/
             ├── types.ts             # TypeScript types for content analysis input and output.
             ├── schema.ts            # Zod schema for the content analysis agent's structured output.
             └── prompt.ts            # Prompt for the content analysis AI model (outline structure).
+        │
+        └── iterativeRefinement/     # Module for evaluating research completeness and deciding on further iterations.
+            ├── agent.ts             # Logic for the Iterative Refinement Evaluation Agent.
+            ├── prompt.ts            # Prompt for the Iterative Refinement AI model.
+            ├── schema.ts            # Zod schema for the Iterative Refinement agent's input and output.
+            └── types.ts             # TypeScript types for Iterative Refinement input and output.
 
 
     
