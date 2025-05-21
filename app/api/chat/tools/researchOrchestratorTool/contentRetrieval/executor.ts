@@ -16,7 +16,6 @@ export async function orchestrateContentRetrievalPhase(
 ): Promise<FullContentItem[]> {
   const logger = getLogger();
   const phaseName = 'ContentRetrievalPhase';
-  logger?.startLogSection('content_retrieval_phase');
 
   if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
     logger?.logToolInternalStep('ResearchOrchestrator', `NO_URLS_FOR_${phaseName.toUpperCase()}` , {

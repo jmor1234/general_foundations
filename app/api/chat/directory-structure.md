@@ -63,6 +63,18 @@ app/api/chat/
             ├── prompt.ts            # Prompt for the Iterative Refinement AI model.
             ├── schema.ts            # Zod schema for the Iterative Refinement agent's input and output.
             └── types.ts             # TypeScript types for Iterative Refinement input and output.
+        │
+        └── refinedResearchStrategy/ # Module for generating a new, targeted research plan based on feedback from iterative refinement.
+            ├── agent.ts             # Logic for the Refined Research Strategy Agent; consumes evaluation feedback to create a new ResearchPlan.
+            ├── prompt.ts            # Prompt for the Refined Research Strategy AI model.
+            ├── schema.ts            # Re-exports the researchPlannerSchema to ensure output consistency with the initial ResearchPlan.
+            └── types.ts             # TypeScript types for the input to the refined research strategy agent.
+        │
+        └── finalSynthesis/          # Module for synthesizing all research findings into a final, coherent report. (Status: Next to implement)
+            ├── agent.ts             # Logic for the Final Synthesis Agent; consumes all analyzed documents and evaluation context to produce a Markdown report.
+            ├── prompt.ts            # Prompt for the Final Synthesis AI model.
+            ├── schema.ts            # Zod schema for the (optional) structured output of the synthesis, e.g., { reportMarkdown: string }.
+            └── types.ts             # TypeScript types for the input to the final synthesis agent.
 
 
     
