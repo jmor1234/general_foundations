@@ -70,7 +70,7 @@ app/api/chat/
             ├── schema.ts            # Re-exports the researchPlannerSchema to ensure output consistency with the initial ResearchPlan.
             └── types.ts             # TypeScript types for the input to the refined research strategy agent.
         │
-        └── finalSynthesis/          # Module for synthesizing all research findings into a final, coherent report. (Status: Next to implement)
+        └── finalSynthesis/          # Module for synthesizing all research findings into a final, coherent report.
             ├── agent.ts             # Logic for the Final Synthesis Agent; consumes all analyzed documents and evaluation context to produce a Markdown report.
             ├── prompt.ts            # Prompt for the Final Synthesis AI model.
             ├── schema.ts            # Zod schema for the (optional) structured output of the synthesis, e.g., { reportMarkdown: string }.
