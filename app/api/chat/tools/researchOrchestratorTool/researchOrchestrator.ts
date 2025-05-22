@@ -28,6 +28,10 @@ import { IterativeRefinementAgentOutput } from './iterativeRefinement/schema';
 // Placeholder import for the new refined research planning function
 import { generateRefinedResearchPlan } from './refinedResearchStrategy/agent';
 
+// Import for Final Synthesis
+import { generateFinalReport } from './finalSynthesis/agent';
+import { FinalSynthesisAgentOutput } from './finalSynthesis/schema';
+
 // Define a clear type for the output of this specific orchestration phase
 export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
     subAgentId: string;
@@ -72,6 +76,7 @@ export interface ResearchExecutionResult {
     analyzedDocuments: AnalyzedDocument[];
     iterativeRefinementEvaluation?: IterativeRefinementAgentOutput;
     iterationCount?: number;
+    finalSynthesisReport?: FinalSynthesisAgentOutput | null;
 }
 
 /**
@@ -532,6 +537,9 @@ export async function orchestrateResearchExecution(
     let lastIterationConsolidatedResearchLeads: ConsolidatedUrlInfo[] = [];
     let lastIterationFullContentItems: FullContentItem[] = [];
 
+    // Variable to hold the final synthesis output
+    let finalReportOutput: FinalSynthesisAgentOutput | null = null;
+
     const initialPipelineLogData = {
         researchPlanObjective: originalResearchPlan.mainObjective,
         subAgentCount: originalResearchPlan.subAgents.length
@@ -711,6 +719,46 @@ export async function orchestrateResearchExecution(
     } // --- End Iterative Loop ---
 
 
+    // --- V. Final Synthesis Phase (after loop completion) ---
+    if (finalEvaluationResult && cumulativeAnalyzedDocuments.length > 0) {
+        logger?.startLogSection('final_synthesis_phase');
+        logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
+            analyzedDocCount: cumulativeAnalyzedDocuments.length,
+            mainObjective: originalResearchPlan.mainObjective.substring(0, 70) + '...',
+            evaluationSufficient: finalEvaluationResult.isSufficient,
+            evaluationStoppedDiminishing: finalEvaluationResult.stoppedDueToDiminishingReturns
+        });
+        console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase...`);
+
+        try {
+            finalReportOutput = await generateFinalReport({
+                analyzedDocuments: cumulativeAnalyzedDocuments,
+                researchPlan: originalResearchPlan, // Use the original plan for context
+                iterativeRefinementEvaluation: finalEvaluationResult
+            });
+            logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SUCCESS', {
+                reportOutlineLength: finalReportOutput.reportOutline?.length || 0,
+                reportMarkdownLength: finalReportOutput.reportMarkdown.length
+            });
+            console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.reportMarkdown.length}`);
+        } catch (synthesisError: any) {
+            logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_ERROR', {
+                error: synthesisError instanceof Error ? { message: synthesisError.message, name: synthesisError.name, stack: synthesisError.stack?.substring(0, 300) } : String(synthesisError)
+            });
+            console.error(`   ❌ [ResearchOrchestrator] Error during Final Synthesis Phase:`, synthesisError);
+            // finalReportOutput remains null. The overall result will still be returned.
+        }
+    } else {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SKIPPED', {
+            reason: !finalEvaluationResult ? "No final evaluation result from iterative refinement." : "No cumulative documents to synthesize.",
+            hasFinalEvaluation: !!finalEvaluationResult,
+            cumulativeDocCount: cumulativeAnalyzedDocuments.length
+        });
+        console.log(`   ⚠️ [ResearchOrchestrator] Final Synthesis Agent skipped: ${!finalEvaluationResult ? "No final evaluation from iterative refinement." : "No cumulative documents to synthesize."}`);
+    }
+    // --- End of Final Synthesis Phase ---
+
+
     // Initial early exits will now be caught by the loop logic or by final result checks
     // The return statement needs to be adapted to use the loop-managed variables.
 
@@ -731,7 +779,9 @@ export async function orchestrateResearchExecution(
         successfullyAnalyzedDocumentCount: cumulativeAnalyzedDocuments.length,
         iterativeRefinementWasCalled: iterationCount > 0 && cumulativeAnalyzedDocuments.length > 0,
         isResearchSufficientInitialEval: finalEvaluationResult?.isSufficient, // This is the final evaluation
-        totalIterations: iterationCount
+        totalIterations: iterationCount,
+        finalSynthesisAttempted: !!finalEvaluationResult && cumulativeAnalyzedDocuments.length > 0, // Log if synthesis was attempted
+        finalSynthesisSuccessful: !!finalReportOutput // Log if synthesis produced an output
     });
     console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline completed after ${iterationCount} iteration(s). Analyzed ${cumulativeAnalyzedDocuments.length} documents in total.`);
     if (finalEvaluationResult) {
@@ -747,12 +797,7 @@ export async function orchestrateResearchExecution(
         fullContentItems: lastIterationFullContentItems,
         analyzedDocuments: cumulativeAnalyzedDocuments,
         iterativeRefinementEvaluation: finalEvaluationResult,
-        iterationCount: iterationCount 
+        iterationCount: iterationCount, 
+        finalSynthesisReport: finalReportOutput
     };
 }
-
-// --- Future Orchestration Phases will be added below ---
-// e.g., 
-// export async function orchestrateContentAnalysisPhase(fullContentItems: FullContentItem[], researchPlan: ResearchPlan): Promise<AnalyzedDocument[]> { ... }
-// export async function orchestrateIterativeRefinementPhase(analyzedDocs: AnalyzedDocument[], researchPlan: ResearchPlan): Promise<...> { ... }
-// export async function orchestrateFinalSynthesisPhase(allAnalyzedData: ...): Promise<FinalReport> { ... } 
