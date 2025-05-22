@@ -11,7 +11,7 @@ export const finalSynthesisAgentOutputSchema = z.object({
    * This allows the agent to first think about the document structure, 
    * key sections, and the flow of information before generating the full Markdown.
    */
-  reportOutline: z.string().optional().describe(
+  reportOutline: z.string().describe(
     "The proposed outline or plan for the research report. Enables a structured approach to synthesis."
   ),
 
