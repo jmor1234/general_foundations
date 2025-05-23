@@ -21,6 +21,11 @@ import { analyzeDocument } from './contentAnalysis/agent';
 import { ContentAnalysisAgentInput, AnalyzedDocument } from './contentAnalysis/types';
 import { CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT, DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS } from './contentAnalysis/constants';
 
+// Research Consolidation Imports
+import { consolidateDocument } from './researchConsolidation/agent';
+import { ResearchConsolidationAgentInput } from './researchConsolidation/types';
+import { ConsolidatedDocument } from './researchConsolidation/schema';
+
 // Iterative Refinement Imports
 import { evaluateResearchIteration } from './iterativeRefinement/agent';
 import { IterativeRefinementAgentOutput } from './iterativeRefinement/schema';
@@ -48,6 +53,10 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const CONCURRENT_SQA_CALLS_LIMIT = 30;
 const DELAY_BETWEEN_SQA_BATCHES_MS = 100;
 
+// Constants for Research Consolidation Phase
+const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 30;
+const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 100;
+
 // New Types for URL Consolidation
 interface SqaAssessmentContext {
   subAgentObjective: string;
@@ -74,6 +83,7 @@ export interface ResearchExecutionResult {
     consolidatedResearchLeads: ConsolidatedUrlInfo[];
     fullContentItems: FullContentItem[]; 
     analyzedDocuments: AnalyzedDocument[];
+    consolidatedDocuments: ConsolidatedDocument[];
     iterativeRefinementEvaluation?: IterativeRefinementAgentOutput;
     iterationCount?: number;
     finalSynthesisReport?: FinalSynthesisAgentOutput | null;
@@ -501,6 +511,101 @@ async function orchestrateContentAnalysisPhase(
 }
 
 /**
+ * Orchestrates the Research Consolidation phase for analyzed documents.
+ * Distills each analyzed document to its essential contributions.
+ * 
+ * @param analyzedDocuments Array of AnalyzedDocument objects from content analysis phase.
+ * @param mainObjective The main research objective for evaluation context.
+ * @returns A promise that resolves to an array of ConsolidatedDocument objects.
+ */
+async function orchestrateResearchConsolidationPhase(
+    analyzedDocuments: AnalyzedDocument[],
+    mainObjective: string
+): Promise<ConsolidatedDocument[]> {
+    const logger = getLogger();
+    const phaseName = 'ResearchConsolidationPhase';
+
+    if (!analyzedDocuments || analyzedDocuments.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', `NO_DOCUMENTS_FOR_${phaseName.toUpperCase()}`, {
+            message: 'No analyzed documents to consolidate.',
+        });
+        console.log(`[${phaseName}] No documents to consolidate. Skipping.`);
+        return [];
+    }
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
+        totalDocumentsToConsolidate: analyzedDocuments.length,
+        batchSize: CONCURRENT_CONSOLIDATION_CALLS_LIMIT,
+        delayBetweenBatches: DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS,
+    });
+    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${analyzedDocuments.length} documents.`);
+
+    const allConsolidatedDocuments: ConsolidatedDocument[] = [];
+    
+    // Prepare consolidation inputs
+    const consolidationInputs: ResearchConsolidationAgentInput[] = analyzedDocuments.map(doc => ({
+        analyzedDocument: doc,
+        mainResearchObjective: mainObjective
+    }));
+
+    for (let i = 0; i < consolidationInputs.length; i += CONCURRENT_CONSOLIDATION_CALLS_LIMIT) {
+        const batchInputs = consolidationInputs.slice(i, i + CONCURRENT_CONSOLIDATION_CALLS_LIMIT);
+        const batchNumber = Math.floor(i / CONCURRENT_CONSOLIDATION_CALLS_LIMIT) + 1;
+        const totalBatches = Math.ceil(consolidationInputs.length / CONCURRENT_CONSOLIDATION_CALLS_LIMIT);
+
+        logger?.logToolInternalStep('ResearchOrchestrator', 'CONSOLIDATING_DOCUMENTS_BATCH', {
+            batchNumber,
+            totalBatches,
+            batchSize: batchInputs.length,
+            sampleUrlInBatch: batchInputs.length > 0 ? batchInputs[0].analyzedDocument.url : "N/A",
+        });
+        console.log(`  🌀 [${phaseName}] Processing batch ${batchNumber}/${totalBatches}. Consolidating ${batchInputs.length} documents.`);
+
+        const promisesInBatch = batchInputs.map(input =>
+            consolidateDocument(input).catch(error => {
+                console.error(`[${phaseName}] Error consolidating document ${input.analyzedDocument.url}:`, error instanceof Error ? error.message : String(error));
+                logger?.logToolInternalStep('ResearchOrchestrator', 'CONSOLIDATION_ITEM_PROCESSING_ERROR', {
+                    url: input.analyzedDocument.url,
+                    batchNumber,
+                    error: error instanceof Error ? { message: error.message, name: error.name } : String(error)
+                });
+                return null; // So Promise.all doesn't fail the whole batch
+            })
+        );
+
+        const batchResults = await Promise.all(promisesInBatch);
+        
+        batchResults.forEach((result) => {
+            if (result) { // Filter out nulls (failed items)
+                allConsolidatedDocuments.push(result);
+                logger?.logToolInternalStep('ResearchOrchestrator', 'CONSOLIDATION_ITEM_COMPLETED_SUCCESS', {
+                    url: result.url,
+                    essentialFindingsCount: result.essentialFindings.length,
+                    primaryContributionLength: result.primaryContribution.length,
+                });
+            }
+        });
+
+        if (i + CONCURRENT_CONSOLIDATION_CALLS_LIMIT < consolidationInputs.length && DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS > 0) {
+            logger?.logToolInternalStep('ResearchOrchestrator', 'DELAYING_BEFORE_NEXT_CONSOLIDATION_BATCH', {
+                delayMs: DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS,
+            });
+            console.log(`    ⏱️ [${phaseName}] Batch ${batchNumber} processed. Waiting ${DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS}ms...`);
+            await delay(DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS);
+        }
+    }
+
+    logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
+        totalDocumentsAttempted: consolidationInputs.length,
+        successfulConsolidations: allConsolidatedDocuments.length,
+        failedConsolidations: consolidationInputs.length - allConsolidatedDocuments.length,
+    });
+    console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Successfully consolidated ${allConsolidatedDocuments.length} out of ${consolidationInputs.length} documents.`);
+    
+    return allConsolidatedDocuments;
+}
+
+/**
  * Orchestrates the entire research process after the initial plan is formulated.
  * This now includes query generation, initial Exa search, SQA, URL consolidation, full content retrieval, content analysis,
  * and an initial call to the iterative refinement agent.
@@ -523,6 +628,7 @@ export async function orchestrateResearchExecution(
     const maxIterations: number = 3; // Maximum number of iterations
 
     let cumulativeAnalyzedDocuments: AnalyzedDocument[] = [];
+    let cumulativeConsolidatedDocuments: ConsolidatedDocument[] = [];
     let finalEvaluationResult: IterativeRefinementAgentOutput | undefined = undefined;
     let previousMissingInformationSummary: string | undefined = undefined;
 
@@ -600,6 +706,7 @@ export async function orchestrateResearchExecution(
         let consolidatedResearchLeadsThisIteration: ConsolidatedUrlInfo[] = [];
         let fullContentItemsThisIteration: FullContentItem[] = [];
         let analyzedDocumentsForThisIteration: AnalyzedDocument[] = [];
+        let consolidatedDocumentsForThisIteration: ConsolidatedDocument[] = [];
 
         // Phase 1: Generate Queries
         generatedQueriesThisIteration = await orchestrateQueryGenerationPhase(currentPlan, currentDate);
@@ -639,6 +746,15 @@ export async function orchestrateResearchExecution(
                             // Phase 6: Content Analysis
                             logger?.startLogSection(`content_analysis_phase_iter_${iterationCount}`);
                             analyzedDocumentsForThisIteration = await orchestrateContentAnalysisPhase(fullContentItemsThisIteration, currentPlan, currentDate);
+                            
+                            // Phase 6.5: Research Consolidation
+                            if (analyzedDocumentsForThisIteration.length > 0) {
+                                logger?.startLogSection(`research_consolidation_phase_iter_${iterationCount}`);
+                                consolidatedDocumentsForThisIteration = await orchestrateResearchConsolidationPhase(
+                                    analyzedDocumentsForThisIteration,
+                                    originalResearchPlan.mainObjective
+                                );
+                            }
                         }
                     }
                 }
@@ -646,12 +762,15 @@ export async function orchestrateResearchExecution(
         }
         
         cumulativeAnalyzedDocuments.push(...analyzedDocumentsForThisIteration);
+        cumulativeConsolidatedDocuments.push(...consolidatedDocumentsForThisIteration);
         logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_CONTENT_ANALYSIS_COMPLETED`, { 
             iterationCount, 
             newDocsAnalyzedThisIteration: analyzedDocumentsForThisIteration.length,
-            totalCumulativeDocs: cumulativeAnalyzedDocuments.length 
+            newDocsConsolidatedThisIteration: consolidatedDocumentsForThisIteration.length,
+            totalCumulativeDocs: cumulativeAnalyzedDocuments.length,
+            totalCumulativeConsolidatedDocs: cumulativeConsolidatedDocuments.length
         });
-        console.log(`   📄 [Iteration ${iterationCount}] Analyzed ${analyzedDocumentsForThisIteration.length} new documents. Total cumulative documents: ${cumulativeAnalyzedDocuments.length}.`);
+        console.log(`   📄 [Iteration ${iterationCount}] Analyzed ${analyzedDocumentsForThisIteration.length} new documents. Consolidated to ${consolidatedDocumentsForThisIteration.length}. Total cumulative: ${cumulativeAnalyzedDocuments.length} analyzed, ${cumulativeConsolidatedDocuments.length} consolidated.`);
 
         // --- III. Evaluate Current State (Iterative Refinement - Phase 7) ---
         if (cumulativeAnalyzedDocuments.length === 0) {
@@ -720,19 +839,20 @@ export async function orchestrateResearchExecution(
 
 
     // --- V. Final Synthesis Phase (after loop completion) ---
-    if (finalEvaluationResult && cumulativeAnalyzedDocuments.length > 0) {
+    if (finalEvaluationResult && cumulativeConsolidatedDocuments.length > 0) {
         logger?.startLogSection('final_synthesis_phase');
         logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
             analyzedDocCount: cumulativeAnalyzedDocuments.length,
+            consolidatedDocCount: cumulativeConsolidatedDocuments.length,
             mainObjective: originalResearchPlan.mainObjective.substring(0, 70) + '...',
             evaluationSufficient: finalEvaluationResult.isSufficient,
             evaluationStoppedDiminishing: finalEvaluationResult.stoppedDueToDiminishingReturns
         });
-        console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase...`);
+        console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase with ${cumulativeConsolidatedDocuments.length} consolidated documents...`);
 
         try {
             finalReportOutput = await generateFinalReport({
-                analyzedDocuments: cumulativeAnalyzedDocuments,
+                consolidatedDocuments: cumulativeConsolidatedDocuments,
                 researchPlan: originalResearchPlan, // Use the original plan for context
                 iterativeRefinementEvaluation: finalEvaluationResult
             });
@@ -750,11 +870,12 @@ export async function orchestrateResearchExecution(
         }
     } else {
         logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SKIPPED', {
-            reason: !finalEvaluationResult ? "No final evaluation result from iterative refinement." : "No cumulative documents to synthesize.",
+            reason: !finalEvaluationResult ? "No final evaluation result from iterative refinement." : "No consolidated documents to synthesize.",
             hasFinalEvaluation: !!finalEvaluationResult,
-            cumulativeDocCount: cumulativeAnalyzedDocuments.length
+            cumulativeDocCount: cumulativeAnalyzedDocuments.length,
+            cumulativeConsolidatedDocCount: cumulativeConsolidatedDocuments.length
         });
-        console.log(`   ⚠️ [ResearchOrchestrator] Final Synthesis Agent skipped: ${!finalEvaluationResult ? "No final evaluation from iterative refinement." : "No cumulative documents to synthesize."}`);
+        console.log(`   ⚠️ [ResearchOrchestrator] Final Synthesis Agent skipped: ${!finalEvaluationResult ? "No final evaluation from iterative refinement." : "No consolidated documents to synthesize."}`);
     }
     // --- End of Final Synthesis Phase ---
 
@@ -777,13 +898,14 @@ export async function orchestrateResearchExecution(
         finalUniqueHighSignalUrlCount: lastIterationConsolidatedResearchLeads.length, // From last iteration
         successfullyFetchedFullContentCount: lastIterationFullContentItems.filter(item => item.success).length, // From last iteration
         successfullyAnalyzedDocumentCount: cumulativeAnalyzedDocuments.length,
+        successfullyConsolidatedDocumentCount: cumulativeConsolidatedDocuments.length,
         iterativeRefinementWasCalled: iterationCount > 0 && cumulativeAnalyzedDocuments.length > 0,
         isResearchSufficientInitialEval: finalEvaluationResult?.isSufficient, // This is the final evaluation
         totalIterations: iterationCount,
-        finalSynthesisAttempted: !!finalEvaluationResult && cumulativeAnalyzedDocuments.length > 0, // Log if synthesis was attempted
+        finalSynthesisAttempted: !!finalEvaluationResult && cumulativeConsolidatedDocuments.length > 0, // Log if synthesis was attempted
         finalSynthesisSuccessful: !!finalReportOutput // Log if synthesis produced an output
     });
-    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline completed after ${iterationCount} iteration(s). Analyzed ${cumulativeAnalyzedDocuments.length} documents in total.`);
+    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline completed after ${iterationCount} iteration(s). Analyzed ${cumulativeAnalyzedDocuments.length} documents, consolidated to ${cumulativeConsolidatedDocuments.length}.`);
     if (finalEvaluationResult) {
         console.log(`   Final Evaluation: Sufficient: ${finalEvaluationResult.isSufficient}, Diminishing Returns: ${finalEvaluationResult.stoppedDueToDiminishingReturns}`);
     }
@@ -796,6 +918,7 @@ export async function orchestrateResearchExecution(
         consolidatedResearchLeads: lastIterationConsolidatedResearchLeads,
         fullContentItems: lastIterationFullContentItems,
         analyzedDocuments: cumulativeAnalyzedDocuments,
+        consolidatedDocuments: cumulativeConsolidatedDocuments,
         iterativeRefinementEvaluation: finalEvaluationResult,
         iterationCount: iterationCount, 
         finalSynthesisReport: finalReportOutput

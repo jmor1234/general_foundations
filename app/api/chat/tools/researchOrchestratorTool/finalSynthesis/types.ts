@@ -1,20 +1,20 @@
 // app/api/chat/tools/researchOrchestratorTool/finalSynthesis/types.ts
 
-import { AnalyzedDocument } from '../contentAnalysis/types';
+import { ConsolidatedDocument } from '../researchConsolidation/schema';
 import { ResearchPlan } from '../researchStrategy/schema';
 import { IterativeRefinementAgentOutput } from '../iterativeRefinement/schema';
 
 /**
  * Defines the input structure for the Final Synthesis Agent.
- * This agent takes the cumulative analyzed research data and the overall research context
+ * This agent takes the consolidated research data and the overall research context
  * to generate a final, coherent Markdown report.
  */
 export interface FinalSynthesisAgentInput {
   /** 
-   * An array of all analyzed documents from all successful content analysis phases 
-   * across all research iterations. This contains the core findings, excerpts, and summaries.
+   * An array of consolidated documents from the research consolidation phase.
+   * Each document contains its essential contributions, distilled findings, and evidence.
    */
-  analyzedDocuments: AnalyzedDocument[];
+  consolidatedDocuments: ConsolidatedDocument[];
 
   /** 
    * The original research plan that guided the entire research effort. 

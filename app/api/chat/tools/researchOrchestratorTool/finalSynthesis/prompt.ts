@@ -6,7 +6,7 @@ export const getFinalSynthesisPrompt = (
   input: FinalSynthesisAgentInput
 ): string => {
   const {
-    analyzedDocuments,
+    consolidatedDocuments,
     researchPlan,
     iterativeRefinementEvaluation
   } = input;
@@ -31,59 +31,58 @@ ${researchPlan.subAgents.map(sa => `  - "${sa.objective}"`).join('\n')}`;
 ${iterativeRefinementEvaluation.stoppedDueToDiminishingReturns ? '- **Note:** Research concluded due to diminishing returns.' : ''}
 ${iterativeRefinementEvaluation.missingInformationSummary ? `- **Remaining Information Gaps:** ${iterativeRefinementEvaluation.missingInformationSummary}` : ''}`;
 
-  const analyzedDocumentsContext = analyzedDocuments.length > 0 ? `
-### Analyzed Documents & Insights
-${analyzedDocuments.map((doc, index) => `
+  const consolidatedInsightsContext = consolidatedDocuments.length > 0 ? `
+### Essential Research Insights
+${consolidatedDocuments.map((doc, index) => `
 ---
-**Document ${index + 1}**
-- **URL:** ${doc.url}
-- **Published Date:** ${doc.documentPublishedDate || 'Not Available'}
-- **Summary:** ${doc.summaryOfAnalysis}
-${doc.findings?.length ? `- **Key Findings:**
-${doc.findings.map(f => `  - Insight: "${f.insight}"
-    - Objectives Addressed: ${f.addressedObjectives.join(', ')}
-    - Supporting Evidence: ${f.supportingExcerpts.map(e => `"${e}"`).join(' | ')}`).join('\n')}` : '- **Key Findings:** None relevant.'}
-${doc.newlyIdentifiedRelevantEntities?.length ? `- **New Entities Identified:**
-${doc.newlyIdentifiedRelevantEntities.map(e => `  - "${e.entity}": ${e.relevanceExplanation}`).join('\n')}` : '- **New Entities Identified:** None.'}
+**Source ${index + 1}: ${doc.url}**
+- **Primary Contribution:** ${doc.primaryContribution}
+- **Addresses:** ${doc.addressedObjectives}
+${doc.essentialFindings.length > 0 ? `- **Essential Findings:**
+${doc.essentialFindings.map(f => `  - Finding: ${f.finding}
+    - Evidence: ${f.evidence}
+    - Significance: ${f.significance}`).join('\n')}` : ''}
 ---`).join('\n')}` : `
-### Analyzed Documents & Insights
-- No documents were analyzed.`;
+### Essential Research Insights
+- No consolidated insights available.`;
 
   return `
-You are a specialized Final Synthesis Agent. Your task is to synthesize comprehensive research data into a coherent, structured, evidence-driven final report that thoroughly addresses the main research objective.
+You are the Final Synthesis Agent. Your mission is to construct a coherent, evidence-based research report from essential insights that have already been identified and distilled.
 
-## Research Context Overview
+## Context
+The research pipeline has already:
+- Identified high-signal sources
+- Analyzed full documents
+- Distilled each source to its essential contributions
+
+You are receiving the refined essence of this research, not raw data.
+
+## Research Context
 ${researchPlanContext}
 ${evaluationContext}
-${analyzedDocumentsContext}
+${consolidatedInsightsContext}
 
-## Task Outline
+## Your Mission
 
-You will complete this synthesis in two distinct phases:
+### Phase 1: Strategic Report Structure
+Design an outline that:
+- Organizes the essential insights into a logical narrative flow
+- Maps specific findings to sections where they best support the story
+- Ensures the structure directly addresses the main research objective
 
-### Phase 1: Report Outline Creation
-Create a clear and logical outline for the final report, structured as follows:
-- Clearly defined major sections and subsections
-- Mapping of specific key insights from analyzed documents to appropriate report sections
-- Ensuring comprehensive coverage and logical progression toward addressing the main objective
-- Preliminary indication of where citations will be integrated
+### Phase 2: Construct the Final Report
+Build a comprehensive report that:
+- **Tells a Clear Story:** Weave the essential findings into a coherent narrative that answers the main objective
+- **Preserves Evidence:** Include the provided evidence as citations in format [domain.com](URL)
+- **Identifies Patterns:** Connect insights across sources to reveal broader implications
+- **Maintains Quality:** Ensure logical flow and professional presentation
 
-### Phase 2: Final Comprehensive Synthesis Report
-Utilizing your outline, produce a cohesive final report that meets the following criteria:
+## Key Principles
 
-- **Direct Response:** Explicitly and clearly addresses the Main Research Objective
-- **Integrated Insights:** Synthesizes insights across multiple documents to uncover patterns, broader implications, and deeper understandings
-- **Evidence-Based:** Directly supports claims and conclusions with verbatim excerpts from provided analyzed documents, cited clearly as Markdown links ([domain.com](URL))
-- **Logical Flow:** Ensures smooth and logical transitions between sections and subsections
-- **Balanced Perspective:** Recognizes and transparently discusses both the strengths and the limitations of the research
+- **Trust the Distillation:** The insights you're receiving are already deemed essential - focus on narrative construction
+- **Quality over Quantity:** Every finding has already been evaluated for significance
+- **Address Gaps Honestly:** If the evaluation indicates limitations or missing information, acknowledge them clearly
 
-## Additional Requirements
-
-- **Acknowledgment of Limitations:** If research is incomplete or stopped due to diminishing returns, clearly state these limitations and their impact on conclusions.
-- **Address Information Gaps:** Explicitly distinguish known findings from remaining uncertainties.
-- **Focus on Synthesis:** Go beyond summarizing; integrate insights to highlight significant relationships and implications across sources.
-- **Professional Tone:** Maintain an objective, scholarly, and professional writing style throughout the report.
-
-Your synthesized report should provide robust, actionable insights and conclusions that distinctly address the main research objective, offering substantial value beyond the information contained in individual documents alone.
+Your report should deliver clear, actionable understanding that directly addresses the main research objective.
 `;
 };
