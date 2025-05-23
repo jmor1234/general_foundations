@@ -7,15 +7,8 @@ import { google } from '@ai-sdk/google';
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
-// Import the researchPlannerTool and its schema
-import { researchStrategyTool } from './tools/researchOrchestratorTool/researchStrategy/agent';
-import { ResearchPlan } from './tools/researchOrchestratorTool/researchStrategy/schema';
-
-// Import the orchestrator function and SQA types
-import { orchestrateResearchExecution, ConsolidatedUrlInfo } from './tools/researchOrchestratorTool/researchOrchestrator';
-// import { SQAOutputItem } from './tools/researchOrchestratorTool/signalQualityAssessment/types'; // No longer directly used here
-
-// Removed imports for generateQueriesForSubAgent and QueryGenerationPromptInput as they are now handled by the orchestrator
+// Import the research orchestrator tool
+import { researchOrchestratorTool } from './tools/researchOrchestratorTool/researchOrchestratorTool';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -47,7 +40,7 @@ export async function POST(req: Request) {
         console.log('\n🧠 Initializing primary agent stream...');
         
         const tools = {
-            researchStrategyTool
+            researchOrchestratorTool
         };
         
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
@@ -80,64 +73,6 @@ export async function POST(req: Request) {
                     toolCalls.forEach(call => {
                         console.log(`🛠️ Primary agent used tool: ${call.toolName}`);
                     });
-                }
-
-                if (toolResults) {
-                    for (const toolResult of toolResults) {
-                        if (toolResult.toolName === 'researchStrategyTool') {
-                            const researchPlan = toolResult.result as ResearchPlan;
-
-                            if (currentLogger?.isLoggerEnabled) {
-                                currentLogger.logToolInternalStep('PrimaryAgent', 'RESEARCH_STRATEGY_RECEIVED', { 
-                                    planObjective: researchPlan.mainObjective,
-                                    subAgentCount: researchPlan.subAgents.length 
-                                });
-                            }
-                            
-                            try {
-                                console.log('\n🚀 [API Route] Handing off to ResearchOrchestrator for full execution pipeline...');
-                                
-                                const researchExecutionOutcome = await orchestrateResearchExecution(
-                                    researchPlan,
-                                    formattedDate 
-                                );
-                                
-                                // Access the consolidated leads from the result object
-                                const actualConsolidatedLeads = researchExecutionOutcome.consolidatedResearchLeads;
-
-                                console.log(`\n✅ [API Route] Research execution pipeline completed. Found ${actualConsolidatedLeads.length} unique high-signal URLs after consolidation.`);
-                                if (actualConsolidatedLeads.length > 0) {
-                                    const consolidatedSummaryForRoute = actualConsolidatedLeads.map(item => ({ 
-                                        url: item.url, 
-                                        relevantObjectiveCount: item.allUniqueSubAgentObjectives.length,
-                                        totalAssessments: item.assessments.length
-                                    })).slice(0, 3); 
-                                    console.log('   Sample Consolidated High-Signal URLs (URL & Objective Count):', JSON.stringify(consolidatedSummaryForRoute, null, 2));
-                                }
-
-                                if (currentLogger?.isLoggerEnabled) {
-                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_COMPLETED', { 
-                                        consolidatedUrlCount: actualConsolidatedLeads.length,
-                                        sampleConsolidatedUrls: actualConsolidatedLeads.slice(0, 3).map(item => ({url: item.url, objectives: item.allUniqueSubAgentObjectives.length})) 
-                                    });
-                                }
-                                
-                                // CURRENT BEHAVIOR:
-                                // The primary agent is still prompted to synthesize its response based on the original plan.
-                                // The consolidatedResearchLeads are now available here, but the current primary agent's prompt
-                                // (from systemPrompt.ts) doesn't instruct it to use them in this immediate turn.
-                                // This is fine for now, as the consolidatedResearchLeads will be used by subsequent architectural phases.
-
-                            } catch (orchestrationError) {
-                                console.error("[API Route] Error during research orchestration pipeline (including SQA and Consolidation):", orchestrationError);
-                                if (currentLogger?.isLoggerEnabled) {
-                                    currentLogger.logToolInternalStep('PrimaryAgent', 'ORCHESTRATION_PIPELINE_ERROR', { 
-                                        error: orchestrationError instanceof Error ? { message: orchestrationError.message, name: orchestrationError.name } : String(orchestrationError) 
-                                    });
-                                }
-                            }
-                        }
-                    }
                 }
             },
             tools

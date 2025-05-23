@@ -8,9 +8,68 @@ import { researchPlannerSchema, ResearchPlan } from "./schema";
 import { getResearchPlannerPrompt } from "./prompt";
 
 // Import logger utility
-import { getLogger } from '../../../lib/traceLogger';
+import { getLogger, type TraceLogger } from '../../../lib/traceLogger';
 
 const TOOL_NAME = 'researchStrategyTool';
+
+/**
+ * Generates a strategic research plan by analyzing the query and context.
+ * This is the internal implementation extracted from researchStrategyTool.
+ * 
+ * @param args - Research planning inputs including query, context, and conversation history
+ * @param currentDate - The current date string for temporal context
+ * @returns Promise<ResearchPlan> - The generated research plan
+ */
+export async function generateResearchStrategy(args: {
+  query: string;
+  context: string;
+  conversationHistory?: Array<{ role: string; content: string }>;
+}, currentDate: string): Promise<ResearchPlan> {
+  const logger = getLogger();
+  
+  // Log function call with internal step
+  logger?.logToolInternalStep('generateResearchStrategy', 'FUNCTION_CALLED', {
+    query: args.query,
+    context: args.context,
+    hasConversationHistory: !!args.conversationHistory,
+    currentDate: currentDate
+  });
+
+  const { query, context, conversationHistory } = args;
+  
+  try {
+    // Generate the research plan using the provided prompting
+    const result = await generateObject({
+      model: google("gemini-2.5-pro-preview-05-06"),
+      schema: researchPlannerSchema,
+      prompt: getResearchPlannerPrompt(
+        query, 
+        context, 
+        currentDate, 
+        conversationHistory
+      ),
+    });
+    
+    const researchPlan = result.object as ResearchPlan;
+    
+    logger?.logToolInternalStep('generateResearchStrategy', 'GENERATE_RESEARCH_PLAN', {
+      researchType: researchPlan.researchType,
+      mainObjective: researchPlan.mainObjective,
+      subAgentCount: researchPlan.subAgents.length,
+      subAgents: researchPlan.subAgents.map(agent => ({
+        id: agent.id,
+        objective: agent.objective
+      }))
+    });
+    
+    return researchPlan;
+  } catch (e) {
+    logger?.logToolInternalStep('generateResearchStrategy', 'ERROR', {
+      error: e instanceof Error ? e.message : String(e)
+    });
+    throw new Error(`Research plan generation failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 export const researchStrategyTool = tool({
   description: 'Creates a strategic research plan by analyzing the query and context, determining the optimal approach (depth-first or breadth-first), and defining specialized sub-agents with clear objectives.',
@@ -54,28 +113,8 @@ Conversation History: ${conversationHistory ? 'Provided' : 'None'}
     let researchPlan: ResearchPlan | null = null;
     
     try {
-      // Generate the research plan using the provided prompting
-      const result = await generateObject({
-        model: google("gemini-2.5-pro-preview-05-06"),
-        schema: researchPlannerSchema,
-        prompt: getResearchPlannerPrompt(
-          query, 
-          context, 
-          formattedDate, 
-          conversationHistory
-        ),
-      });
-      
-      researchPlan = result.object as ResearchPlan;
-      logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_RESEARCH_PLAN', {
-        researchType: researchPlan.researchType,
-        mainObjective: researchPlan.mainObjective,
-        subAgentCount: researchPlan.subAgents.length,
-        subAgents: researchPlan.subAgents.map(agent => ({
-          id: agent.id,
-          objective: agent.objective
-        }))
-      });
+      // Call the extracted function
+      researchPlan = await generateResearchStrategy(args, formattedDate);
       
       console.log(`   [${TOOL_NAME}] Successfully created research plan:`);
       console.log(`   - Research Type: ${researchPlan.researchType}`);

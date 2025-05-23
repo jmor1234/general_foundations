@@ -22,6 +22,11 @@ app/api/chat/
         │                            # - Orchestrates query generation, initial Exa search, signal quality assessment, URL consolidation, and comprehensive content retrieval.
         │                            # - Future: Will coordinate further research stages like content analysis and synthesis.
         │
+        ├── researchOrchestratorTool.ts  # Tool interface for complete research execution
+        │                                 # - Wraps the entire research pipeline for Primary Agent use
+        │                                 # - Combines strategy generation and orchestration
+        │                                 # - Returns final synthesis report to user
+        │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 
         ├── exaSearch/               # Module for Exa API interaction (initial search phase and content retrieval)
@@ -38,7 +43,8 @@ app/api/chat/
         ├── researchStrategy/        # Research planning component
         │   ├── prompt.ts            # Prompt for generating strategic research plans
         │   ├── schema.ts            # Schema defining research plan structure
-        │   └── agent.ts             # Logic for research plan generation
+        │   └── agent.ts             # Contains both the researchStrategyTool (for external calls) 
+        │                            # and generateResearchStrategy function (for internal use)
         │
         └── queryGeneration/         # Query optimization component
             ├── prompt.ts            # Instructions for generating Exa-optimized queries based on the sub research objective pathway
