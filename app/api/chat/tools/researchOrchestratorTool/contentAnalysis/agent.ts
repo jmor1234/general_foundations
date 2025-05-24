@@ -28,7 +28,6 @@ export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise
   const prompt = getContentAnalysisPrompt(input);
   logger?.logToolInternalStep(TOOL_NAME, 'PROMPT_GENERATED', {
     url,
-    promptLength: prompt.length,
   });
 
   let llmOutput: ContentAnalysisAgentOutput | null = null;
@@ -59,7 +58,7 @@ export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise
         summaryLength: llmOutput.summaryOfAnalysis.length,
       },
     });
-    console.log(`[${TOOL_NAME}] LLM assessment received for URL: ${url}`);
+    console.log(`[${TOOL_NAME}] LLM assessment received for URL: ${url}. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total`);
 
   } catch (error) {
     llmError = error;

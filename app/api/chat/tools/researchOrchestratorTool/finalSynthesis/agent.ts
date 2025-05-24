@@ -36,10 +36,8 @@ export async function generateFinalReport(
 
     const prompt = getFinalSynthesisPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'FINAL_SYNTHESIS_PROMPT_GENERATED', { 
-        promptLength: prompt.length,
         mainObjective: input.researchPlan.mainObjective.substring(0, 70) + '...' // Add objective for better context in logs
     });
-    console.log(`   [${TOOL_NAME}] Final synthesis prompt generated (Length: ${prompt.length}).`);
 
     try {
         logger?.logToolInternalStep(TOOL_NAME, 'LLM_CALL_START', { model: LLM_MODEL_NAME });
@@ -60,7 +58,7 @@ export async function generateFinalReport(
                 reportMarkdownLength: llmOutput.reportMarkdown.length 
             } 
         });
-        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.reportMarkdown.length}`);
+        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.reportMarkdown.length}`);
 
     } catch (error) {
         llmError = error;

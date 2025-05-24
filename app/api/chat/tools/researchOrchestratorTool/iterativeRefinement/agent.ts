@@ -34,7 +34,6 @@ export async function evaluateResearchIteration(
 
     const prompt = getIterativeRefinementPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'PROMPT_GENERATED', {
-        promptLength: prompt.length,
         iterationCount: input.iterationCount,
         consolidatedDocCount: input.consolidatedDocuments.length,
     });
@@ -62,7 +61,7 @@ export async function evaluateResearchIteration(
             evaluation: llmOutput, // Logging the full structured output
             iterationCount: input.iterationCount,
         });
-        console.log(`[${TOOL_NAME}] Iteration ${input.iterationCount}: LLM evaluation successful. Sufficient: ${llmOutput.isSufficient}. Stopped due to diminishing returns: ${llmOutput.stoppedDueToDiminishingReturns}.`);
+        console.log(`[${TOOL_NAME}] Iteration ${input.iterationCount}: LLM evaluation successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Sufficient: ${llmOutput.isSufficient}. Stopped due to diminishing returns: ${llmOutput.stoppedDueToDiminishingReturns}.`);
         if (!llmOutput.isSufficient && llmOutput.refinedResearchPrompts && llmOutput.refinedResearchPrompts.length > 0) {
             console.log(`   [${TOOL_NAME}] Refined prompts suggested: ${llmOutput.refinedResearchPrompts.length}`);
         } else if (!llmOutput.isSufficient) {

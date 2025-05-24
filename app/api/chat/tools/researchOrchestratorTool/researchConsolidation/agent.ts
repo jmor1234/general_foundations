@@ -30,8 +30,7 @@ export async function consolidateDocument(
 
   const prompt = getResearchConsolidationPrompt(input);
   logger?.logToolInternalStep(TOOL_NAME, 'PROMPT_GENERATED', {
-    url: analyzedDocument.url,
-    promptLength: prompt.length
+    url: analyzedDocument.url
   });
 
   let llmOutput: ConsolidatedDocument | null = null;
@@ -60,7 +59,7 @@ export async function consolidateDocument(
         primaryContributionLength: llmOutput.primaryContribution.length
       }
     });
-    console.log(`[${TOOL_NAME}] Successfully consolidated document: ${analyzedDocument.url}`);
+    console.log(`[${TOOL_NAME}] Successfully consolidated document: ${analyzedDocument.url}. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total`);
 
   } catch (error) {
     llmError = error;

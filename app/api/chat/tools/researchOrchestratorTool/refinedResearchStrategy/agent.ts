@@ -35,7 +35,6 @@ export async function generateRefinedResearchPlan(
 
         const prompt = getRefinedResearchStrategyPrompt(input);
         logger?.logToolInternalStep(TOOL_NAME, 'REFINED_PROMPT_GENERATED', { 
-            promptLength: prompt.length,
             mainObjective: input.mainObjective // Log main objective for context
         });
 
@@ -59,7 +58,7 @@ export async function generateRefinedResearchPlan(
             newPlanSubAgentCount: newResearchPlan.subAgents.length,
             newPlanRationaleLength: newResearchPlan.rationale.length
         });
-        console.log(`   [${TOOL_NAME}] Successfully generated refined research plan. New sub-agents: ${newResearchPlan.subAgents.length}`);
+        console.log(`   [${TOOL_NAME}] Successfully generated refined research plan. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. New sub-agents: ${newResearchPlan.subAgents.length}`);
         if (newResearchPlan.rationale) {
             console.log(`     New Plan Rationale (snippet): ${newResearchPlan.rationale.substring(0,100)}...`);
         }

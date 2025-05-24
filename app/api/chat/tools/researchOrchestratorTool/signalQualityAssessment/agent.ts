@@ -42,11 +42,7 @@ export async function assessSignalQualityForUrl(input: SQAInputForSingleUrl): Pr
 
   const prompt = getSignalQualityAssessmentPrompt(input);
 
-  logger?.logToolInternalStep(SQA_AGENT_TOOL_NAME, 'PROMPT_GENERATED', {
-
-    promptLength: prompt.length
-
-  });
+  logger?.logToolInternalStep(SQA_AGENT_TOOL_NAME, 'PROMPT_GENERATED', {});
 
   
 
@@ -94,7 +90,7 @@ export async function assessSignalQualityForUrl(input: SQAInputForSingleUrl): Pr
 
     });
 
-    console.log(`[${SQA_AGENT_TOOL_NAME}] LLM assessment received for URL: ${input.url}`, coreAssessmentResult);
+    console.log(`[${SQA_AGENT_TOOL_NAME}] LLM assessment received for URL: ${input.url}. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total`);
 
   
 

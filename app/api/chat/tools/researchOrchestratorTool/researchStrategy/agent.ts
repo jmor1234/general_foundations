@@ -39,7 +39,7 @@ export async function generateResearchStrategy(args: {
   
   try {
     // Generate the research plan using the provided prompting
-    const result = await generateObject({
+    const { object: result, usage } = await generateObject({
       model: google("gemini-2.5-pro-preview-05-06"),
       schema: researchPlannerSchema,
       prompt: getResearchPlannerPrompt(
@@ -50,7 +50,7 @@ export async function generateResearchStrategy(args: {
       ),
     });
     
-    const researchPlan = result.object as ResearchPlan;
+    const researchPlan = result as ResearchPlan;
     
     logger?.logToolInternalStep('generateResearchStrategy', 'GENERATE_RESEARCH_PLAN', {
       researchType: researchPlan.researchType,
@@ -59,8 +59,11 @@ export async function generateResearchStrategy(args: {
       subAgents: researchPlan.subAgents.map(agent => ({
         id: agent.id,
         objective: agent.objective
-      }))
+      })),
+      usage
     });
+    
+    console.log(`[generateResearchStrategy] Research plan generated. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total`);
     
     return researchPlan;
   } catch (e) {

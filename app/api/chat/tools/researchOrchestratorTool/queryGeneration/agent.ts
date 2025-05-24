@@ -52,21 +52,22 @@ Research Type: ${inputWithDefaults.overallResearchType}
 `);
 
     // Generate queries using the provided prompting
-    const result = await generateObject({
+    const { object: result, usage } = await generateObject({
       model: google("gemini-2.5-pro-preview-05-06"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });
     
-    queryResult = result.object as QueryGenerationOutput;
+    queryResult = result as QueryGenerationOutput;
     
     logger?.logToolInternalStep(TOOL_NAME, 'GENERATE_QUERIES', {
       rationale: queryResult.queryStrategyRationale,
       keywordQueryCount: queryResult.keywordQueries.length,
-      neuralQueryCount: queryResult.neuralQueries.length
+      neuralQueryCount: queryResult.neuralQueries.length,
+      usage
     });
     
-    console.log(`   [${TOOL_NAME}] Successfully generated queries:`);
+    console.log(`   [${TOOL_NAME}] Successfully generated queries. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total`);
     console.log(`   - Keyword Queries: ${queryResult.keywordQueries.length}`);
     console.log(`   - Neural Queries: ${queryResult.neuralQueries.length}`);
     
