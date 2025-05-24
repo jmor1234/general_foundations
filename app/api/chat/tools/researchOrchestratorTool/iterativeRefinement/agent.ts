@@ -9,7 +9,7 @@ import { getIterativeRefinementPrompt } from './prompt';
 
 const TOOL_NAME = 'iterativeRefinementAgent';
 // Using a more capable model for evaluation, similar to researchStrategy and queryGeneration.
-const LLM_MODEL_NAME = "gemini-2.5-pro-preview-05-06"; 
+const LLM_MODEL_NAME = "gemini-2.5-flash-preview-05-20"; 
 
 /**
  * Evaluates the current research iteration's findings against the research plan
