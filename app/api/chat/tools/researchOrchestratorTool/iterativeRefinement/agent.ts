@@ -26,16 +26,17 @@ export async function evaluateResearchIteration(
         toolName: TOOL_NAME,
         iterationCount: input.iterationCount,
         mainObjective: input.researchPlan.mainObjective,
-        analyzedDocumentsCount: input.analyzedDocuments.length,
+        consolidatedDocumentsCount: input.consolidatedDocuments.length,
         hasPreviousMissingInfo: !!input.previousMissingInformationSummary,
     };
     logger?.logToolCallStart(TOOL_NAME, initialLogContext);
-    console.log(`[${TOOL_NAME}] Starting evaluation for iteration: ${input.iterationCount}. Main Objective: "${input.researchPlan.mainObjective.substring(0, 70)}..."`);
+    console.log(`[${TOOL_NAME}] Starting evaluation for iteration: ${input.iterationCount} with ${input.consolidatedDocuments.length} consolidated documents. Main Objective: "${input.researchPlan.mainObjective.substring(0, 70)}..."`);
 
     const prompt = getIterativeRefinementPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'PROMPT_GENERATED', {
         promptLength: prompt.length,
         iterationCount: input.iterationCount,
+        consolidatedDocCount: input.consolidatedDocuments.length,
     });
     // console.log(`[${TOOL_NAME}] Iteration ${input.iterationCount}: Prompt generated.`);
 

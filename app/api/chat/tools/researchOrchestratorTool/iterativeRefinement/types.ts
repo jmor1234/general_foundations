@@ -1,11 +1,15 @@
 //  app/api/chat/tools/researchOrchestratorTool/iterativeRefinement/types.ts
 
-import { AnalyzedDocument } from '../contentAnalysis/types';
+import { ConsolidatedDocument } from '../researchConsolidation/schema';
 import { ResearchPlan } from '../researchStrategy/schema';
 
 export interface IterativeRefinementAgentInput {
-  /** The array of analyzed documents from the previous content analysis phase. */
-  analyzedDocuments: AnalyzedDocument[];
+  /** 
+   * The array of consolidated documents from all iterations so far.
+   * These documents have been distilled to their essential contributions,
+   * reducing token usage while preserving high-signal content.
+   */
+  consolidatedDocuments: ConsolidatedDocument[];
 
   /** 
    * The original research plan guiding the overall research.

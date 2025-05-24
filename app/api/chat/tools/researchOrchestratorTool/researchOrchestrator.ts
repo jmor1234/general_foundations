@@ -773,27 +773,39 @@ export async function orchestrateResearchExecution(
         console.log(`   📄 [Iteration ${iterationCount}] Analyzed ${analyzedDocumentsForThisIteration.length} new documents. Consolidated to ${consolidatedDocumentsForThisIteration.length}. Total cumulative: ${cumulativeAnalyzedDocuments.length} analyzed, ${cumulativeConsolidatedDocuments.length} consolidated.`);
 
         // --- III. Evaluate Current State (Iterative Refinement - Phase 7) ---
-        if (cumulativeAnalyzedDocuments.length === 0) {
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_SKIPPING_EVALUATION_NO_CUMULATIVE_DOCS`, { iterationCount });
-            console.warn(`[Iteration ${iterationCount}] Skipping evaluation as no documents have been analyzed cumulatively. This might indicate issues in previous iterations or the initial pass.`);
+        if (cumulativeConsolidatedDocuments.length === 0) {
+            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_SKIPPING_EVALUATION_NO_CUMULATIVE_CONSOLIDATED_DOCS`, { 
+                iterationCount,
+                analyzedDocsCount: cumulativeAnalyzedDocuments.length,
+                consolidatedDocsCount: cumulativeConsolidatedDocuments.length
+            });
+            console.warn(`[Iteration ${iterationCount}] Skipping evaluation as no documents have been consolidated. Analyzed: ${cumulativeAnalyzedDocuments.length}, Consolidated: 0`);
             finalEvaluationResult = { 
                 isSufficient: false,
-                evaluationRationale: "Skipped evaluation as no documents were analyzed cumulatively.",
-                missingInformationSummary: previousMissingInformationSummary || "No information gathered to date.",
-                refinedResearchPrompts: [], // No way to refine if no information
-                stoppedDueToDiminishingReturns: true // Stop if we have no docs after attempts
+                evaluationRationale: "Skipped evaluation as no documents were successfully consolidated.",
+                missingInformationSummary: previousMissingInformationSummary || "No consolidated information available.",
+                refinedResearchPrompts: [],
+                stoppedDueToDiminishingReturns: true
             };
         } else {
             logger?.startLogSection(`iterative_refinement_evaluation_phase_iter_${iterationCount}`);
             const iterationInput = {
-                analyzedDocuments: cumulativeAnalyzedDocuments,
+                consolidatedDocuments: cumulativeConsolidatedDocuments,
                 researchPlan: originalResearchPlan, 
                 iterationCount: iterationCount,
                 previousMissingInformationSummary: previousMissingInformationSummary,
             };
-            logger?.logToolInternalStep('ResearchOrchestrator', `CALLING_ITERATIVE_REFINEMENT_AGENT`, { iterationCount, cumulativeDocs: cumulativeAnalyzedDocuments.length, prevMissingSummary: !!previousMissingInformationSummary });
+            logger?.logToolInternalStep('ResearchOrchestrator', `CALLING_ITERATIVE_REFINEMENT_AGENT`, { 
+                iterationCount, 
+                cumulativeConsolidatedDocs: cumulativeConsolidatedDocuments.length,
+                cumulativeAnalyzedDocs: cumulativeAnalyzedDocuments.length,  // Log both for comparison
+                prevMissingSummary: !!previousMissingInformationSummary 
+            });
             finalEvaluationResult = await evaluateResearchIteration(iterationInput);
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATIVE_REFINEMENT_AGENT_COMPLETED`, { iterationCount, evaluation: finalEvaluationResult });
+            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATIVE_REFINEMENT_AGENT_COMPLETED`, { 
+                iterationCount, 
+                evaluation: finalEvaluationResult 
+            });
             console.log(`   🔎 [Iteration ${iterationCount}] Evaluation complete. Sufficient: ${finalEvaluationResult.isSufficient}, Diminishing Returns: ${finalEvaluationResult.stoppedDueToDiminishingReturns}`);
         }
 

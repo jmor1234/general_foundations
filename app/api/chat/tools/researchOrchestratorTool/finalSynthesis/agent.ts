@@ -24,7 +24,7 @@ export async function generateFinalReport(
 
     const logInputArgs = {
         mainResearchObjective: input.researchPlan.mainObjective.substring(0, 150) + (input.researchPlan.mainObjective.length > 150 ? '...' : ''),
-        analyzedDocumentsCount: input.analyzedDocuments.length,
+        consolidatedDocumentsCount: input.consolidatedDocuments.length,
         isSufficientFromEvaluation: input.iterativeRefinementEvaluation.isSufficient,
         stoppedDueToDiminishingReturns: input.iterativeRefinementEvaluation.stoppedDueToDiminishingReturns
     };
@@ -32,7 +32,7 @@ export async function generateFinalReport(
     logger?.logToolCallStart(TOOL_NAME, logInputArgs);
     console.log(`
 [${TOOL_NAME}] Starting final report synthesis for objective: "${input.researchPlan.mainObjective.substring(0, 70)}..."`);
-    console.log(`   [${TOOL_NAME}] Input: ${input.analyzedDocuments.length} analyzed documents. Evaluation sufficient: ${input.iterativeRefinementEvaluation.isSufficient}.`);
+    console.log(`   [${TOOL_NAME}] Input: ${input.consolidatedDocuments.length} consolidated documents. Evaluation sufficient: ${input.iterativeRefinementEvaluation.isSufficient}.`);
 
     const prompt = getFinalSynthesisPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'FINAL_SYNTHESIS_PROMPT_GENERATED', { 

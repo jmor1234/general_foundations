@@ -3,7 +3,7 @@
 import { IterativeRefinementAgentInput } from './types';
 
 export const getIterativeRefinementPrompt = ({
-    analyzedDocuments,
+    consolidatedDocuments,
     researchPlan,
     iterationCount,
     previousMissingInformationSummary
@@ -28,29 +28,33 @@ Explicitly evaluate whether previously identified gaps have been adequately addr
 - **Current Iteration:** ${iterationCount}
 - **Note:** This is the first formal evaluation of research findings against the research plan.`;
 
-    const analyzedDocumentsContext = analyzedDocuments.length > 0 ? `
-### Analyzed Documents & Findings
-${analyzedDocuments.map((doc, index) => `
+    const consolidatedDocumentsContext = consolidatedDocuments.length > 0 ? `
+### Consolidated Research Findings
+**Note:** These documents have been distilled to their essential contributions relevant to the research objectives.
+
+${consolidatedDocuments.map((doc, index) => `
 ---
 **Document ${index + 1}**
 - **URL:** ${doc.url}
-- **Published Date:** ${doc.documentPublishedDate || 'Not Available'}
-- **Document Summary:** ${doc.summaryOfAnalysis}
-${doc.findings?.length ? `- **Key Findings:**
-${doc.findings.map(f => `  - Insight: \"${f.insight}\" (Addresses: ${f.addressedObjectives.join(', ')})`).join('\n')}` : '- **Key Findings:** None identified relevant to objectives.'}
-${doc.newlyIdentifiedRelevantEntities?.length ? `- **Newly Identified Relevant Entities:**
-${doc.newlyIdentifiedRelevantEntities.map(e => `  - Entity: \"${e.entity}\" (Relevance: ${e.relevanceExplanation})`).join('\n')}` : '- **Newly Identified Relevant Entities:** None identified.'}
+- **Primary Contribution:** ${doc.primaryContribution}
+- **Addresses Objectives:** ${doc.addressedObjectives}
+${doc.essentialFindings?.length ? `- **Essential Findings:**
+${doc.essentialFindings.map(f => `  - Finding: "${f.finding}"
+    - Evidence: ${f.evidence}
+    - Significance: ${f.significance}`).join('\n')}` : '- **Essential Findings:** None identified.'}
 ---`).join('\n')}` : `
-### Analyzed Documents & Findings
-- No documents analyzed or no relevant findings identified in this iteration.`;
+### Consolidated Research Findings
+- No documents have been successfully analyzed and consolidated in this iteration.`;
 
     return `
 You are a specialized Research Evaluation Agent tasked with critically assessing current research outcomes against the original research objectives. Your analysis will determine the sufficiency of current findings and guide further research actions.
 
+**Important Context:** You are evaluating CONSOLIDATED documents that have been distilled to their most essential contributions. Each document represents the key findings and evidence most relevant to the research objectives.
+
 ## Core Context & Responsibilities
 ${researchPlanContext}
 ${iterationDetails}
-${analyzedDocumentsContext}
+${consolidatedDocumentsContext}
 
 ## Evaluation Instructions
 
