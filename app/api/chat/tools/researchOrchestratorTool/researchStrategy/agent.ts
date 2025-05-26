@@ -40,7 +40,7 @@ export async function generateResearchStrategy(args: {
   try {
     // Generate the research plan using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-flash-preview-05-20"),
+      model: google("gemini-2.5-pro-preview-05-06"),
       schema: researchPlannerSchema,
       prompt: getResearchPlannerPrompt(
         query, 

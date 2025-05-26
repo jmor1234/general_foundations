@@ -8,7 +8,7 @@ import { finalSynthesisAgentOutputSchema, FinalSynthesisAgentOutput } from './sc
 import { getFinalSynthesisPrompt } from './prompt';
 
 const TOOL_NAME = 'finalSynthesisAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-preview-05-20";
+const LLM_MODEL_NAME = "gemini-2.5-pro-preview-05-06";
 
 /**
  * Generates a final synthesized report based on all collated research data.
