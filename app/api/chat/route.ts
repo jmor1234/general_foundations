@@ -50,15 +50,7 @@ export async function POST(req: Request) {
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: google("gemini-2.5-pro-preview-05-06"),
-            providerOptions: {
-              google: {
-                thinking: {
-                  type: "enabled", 
-                  budgetTokens: 30000,
-                },
-              },
-            },
+            model: google("gemini-2.5-flash-preview-05-20"),
             system: dynamicSystemPrompt,
             messages: coreMessages,
             maxSteps: 50,
