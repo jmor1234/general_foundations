@@ -9,7 +9,7 @@ import { getLogger } from '../../lib/traceLogger';
 const TOOL_NAME = 'researchOrchestratorTool';
 
 export const researchOrchestratorTool = tool({
-  description: 'Executes a complete research process including strategy generation, information gathering, quality assessment, and synthesis into a final report.',
+  description: 'Executes comprehensive multi-phase research pipeline for complex, nuanced topics. Returns a detailed markdown report with inline citations.',
   
   parameters: z.object({
     query: z.string()
@@ -45,7 +45,7 @@ Conversation History: ${conversationHistory ? 'Provided' : 'None'}
     });
     
     let error: unknown = null;
-    let result: any = null;
+    let result: string | null = null;
     
     try {
       // Step 1: Generate research strategy

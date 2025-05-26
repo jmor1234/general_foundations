@@ -7,8 +7,10 @@ import { anthropic } from '@ai-sdk/anthropic';
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
-// Import the research orchestrator tool
+// Import all tools
 import { researchOrchestratorTool } from './tools/researchOrchestratorTool/researchOrchestratorTool';
+import { exaAnswerTool } from './tools/exaAnswerTool/agent';
+import { thinkTool } from './tools/thinkTool/think-tool';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -40,7 +42,9 @@ export async function POST(req: Request) {
         console.log('\n🧠 Initializing primary agent stream...');
         
         const tools = {
-            researchOrchestratorTool
+            exaAnswerTool,
+            researchOrchestratorTool,
+            thinkTool
         };
         
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
@@ -68,6 +72,16 @@ export async function POST(req: Request) {
                         toolResultCount: toolResults?.length || 0
                     });
                 }
+                
+                // Log planning step after thinkTool execution
+                if (toolCalls?.some(call => call.toolName === 'thinkTool')) {
+                    const thinkCall = toolCalls.find(call => call.toolName === 'thinkTool');
+                    const thought = (thinkCall?.args as { thought?: string })?.thought;
+                    if (thought && typeof thought === 'string') {
+                        currentLogger?.logAgentPlanning(thought);
+                    }
+                }
+                
                 console.log(`Primary agent step finished. Usage:`, usage);
                 if (toolCalls?.length > 0) {
                     toolCalls.forEach(call => {
