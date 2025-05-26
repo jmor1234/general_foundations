@@ -1,7 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/exaSearch/constants.ts
 
 export const defaultExaSearchOptions = {
-  numResults: 3,
+  numResults: 2,
   contents: {
     highlights: { numSentences: 3, highlightsPerUrl: 3 },
     summary: {}, // Enable default summary by passing an empty object

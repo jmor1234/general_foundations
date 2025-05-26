@@ -8,7 +8,7 @@ import { researchPlannerSchema, ResearchPlan } from "./schema";
 import { getResearchPlannerPrompt } from "./prompt";
 
 // Import logger utility
-import { getLogger, type TraceLogger } from '../../../lib/traceLogger';
+import { getLogger } from '../../../lib/traceLogger';
 
 const TOOL_NAME = 'researchStrategyTool';
 
@@ -40,7 +40,7 @@ export async function generateResearchStrategy(args: {
   try {
     // Generate the research plan using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-pro-preview-05-06"),
+      model: google("gemini-2.5-flash-preview-05-20"),
       schema: researchPlannerSchema,
       prompt: getResearchPlannerPrompt(
         query, 
