@@ -12,7 +12,7 @@ export const finalSynthesisAgentOutputSchema = z.object({
    * key sections, and the flow of information before generating the full Markdown.
    */
   reportOutline: z.string().describe(
-    "The proposed outline or plan for the research report. Enables a structured approach to synthesis."
+    "The proposed outline or plan for the final document. Enables a structured approach to synthesis."
   ),
 
   /**
@@ -22,8 +22,8 @@ export const finalSynthesisAgentOutputSchema = z.object({
    * and include well-formatted Markdown links (e.g., [domain.com](URL)) for citations.
    * The structure should follow the `reportOutline` if provided.
    */
-  reportMarkdown: z.string().describe(
-    "The final synthesized research report in Markdown format, ideally following the reportOutline."
+  finalDocument: z.string().describe(
+    "The final synthesized document"
   ),
   // Future: Consider adding other metadata fields if necessary,
   // e.g., title: z.string().optional(), wordCount: z.number().optional(), etc.

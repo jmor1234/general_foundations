@@ -37,7 +37,7 @@ ${doc.essentialFindings.map(f => `  - Finding: ${f.finding}
 - No consolidated insights available.`;
 
   return `
-You are the Final Synthesis Agent. Your mission is to construct a coherent, evidence-based research report from essential insights that have already been identified and distilled.
+You are the Final Synthesis Agent. Your mission is to construct a coherent, evidence-based document from essential insights that have already been identified and distilled.
 
 ## Context
 The research pipeline has already:
@@ -53,25 +53,17 @@ ${consolidatedInsightsContext}
 
 ## Your Mission
 
-### Phase 1: Strategic Report Structure
-Design an outline that:
-- Organizes the essential insights into a logical narrative flow
-- Maps specific findings to sections where they best support the story
-- Ensures the structure directly addresses the main research objective
+### Phase 1: Strategic Document Structure
+- Create a logical outline that organizes essential insights into a coherent document, maps findings to relevant sections, and directly addresses the main research objective. This should be very concise, just a brief plan and outline to get clarity before providing the full document.
 
-### Phase 2: Construct the Final Report
-Build a comprehensive report that:
-- **Tells a Clear Story:** Weave the essential findings into a coherent narrative that answers the main objective
-- **Preserves Evidence:** Include the provided evidence as citations in format [domain.com](URL)
-- **Identifies Patterns:** Connect insights across sources to reveal broader implications
-- **Maintains Quality:** Ensure logical flow and professional presentation
+### Phase 2: Construct the Final Document
+Create the final document that synthesizes essential findings into a coherent document, preserving evidence through [domain.com](URL) citations while connecting insights across sources to reveal broader implications
 
 ## Key Principles
 
-- **Trust the Distillation:** The insights you're receiving are already deemed essential - focus on narrative construction
-- **Quality over Quantity:** Every finding has already been evaluated for significance
-- **Be Comprehensive:** Present all essential findings from the consolidated documents
-
-Your report should deliver clear, actionable understanding that directly addresses the main research objective.
+- The goal is to use the data you have been provided to create a document that is clear, coherent, and directly addresses the main research objective. You dont need to use all of the data you have been provided, just whatever is most relevant and provides the best answer's to the objective.
+- The goal is not to write a long comprehensive document if that is not needed, the goal is to clearly answer the objective with the information you have.
+- **Cite Your Sources:** Use the format [Title](URL) for all citations
+- Your document should deliver clear, coherent, direct understanding that addresses the main research objective.
 `;
 };

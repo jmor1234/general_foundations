@@ -8,7 +8,7 @@ import { finalSynthesisAgentOutputSchema, FinalSynthesisAgentOutput } from './sc
 import { getFinalSynthesisPrompt } from './prompt';
 
 const TOOL_NAME = 'finalSynthesisAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-preview-05-20";
+const LLM_MODEL_NAME = "gemini-2.0-flash";
 
 /**
  * Generates a final synthesized report based on all collated research data.
@@ -53,10 +53,10 @@ export async function generateFinalReport(
             usage, 
             outputSummary: { 
                 reportOutlineLength: llmOutput.reportOutline?.length || 0, 
-                reportMarkdownLength: llmOutput.reportMarkdown.length 
+                finalDocumentLength: llmOutput.finalDocument.length 
             } 
         });
-        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.reportMarkdown.length}`);
+        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.finalDocument.length}`);
 
     } catch (error) {
         llmError = error;

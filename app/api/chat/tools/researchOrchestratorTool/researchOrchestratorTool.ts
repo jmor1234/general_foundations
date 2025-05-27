@@ -90,19 +90,19 @@ Rationale: ${rationale}
       
       logger?.logToolInternalStep(TOOL_NAME, 'ORCHESTRATION_COMPLETE', {
         hasFinalSynthesis: !!executionResult.finalSynthesisReport,
-        reportLength: executionResult.finalSynthesisReport.reportMarkdown.length
+        reportLength: executionResult.finalSynthesisReport.finalDocument.length
       });
       
       console.log(`[${TOOL_NAME}] Research orchestration completed`);
       console.log(`   - Final synthesis: Generated`);
-      console.log(`   - Report length: ${executionResult.finalSynthesisReport.reportMarkdown.length} characters`);
+      console.log(`   - Report length: ${executionResult.finalSynthesisReport.finalDocument.length} characters`);
       
       // Prepare and validate result
       if (!executionResult.finalSynthesisReport) {
         throw new Error('Research completed but no final synthesis was generated');
       }
       
-      result = executionResult.finalSynthesisReport.reportMarkdown;
+      result = executionResult.finalSynthesisReport.finalDocument;
       
       console.log(`[${TOOL_NAME}] Successfully generated final research report`);
       

@@ -664,9 +664,9 @@ export async function orchestrateResearchExecution(
         });
         logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SUCCESS', {
             reportOutlineLength: finalReportOutput.reportOutline?.length || 0,
-            reportMarkdownLength: finalReportOutput.reportMarkdown.length
+            reportMarkdownLength: finalReportOutput.finalDocument.length
         });
-        console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.reportMarkdown.length}`);
+        console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.finalDocument.length}`);
     } catch (synthesisError: any) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_ERROR', {
             error: synthesisError instanceof Error ? { message: synthesisError.message, name: synthesisError.name, stack: synthesisError.stack?.substring(0, 300) } : String(synthesisError)
