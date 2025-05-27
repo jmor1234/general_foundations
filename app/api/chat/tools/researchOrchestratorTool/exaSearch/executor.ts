@@ -2,7 +2,6 @@
 
 import { getLogger } from '../../../lib/traceLogger';
 import { ResearchPlan } from '../researchStrategy/schema';
-import { SubAgentGeneratedQueries } from '../researchOrchestrator';
 import {
   defaultExaSearchOptions,
   CONCURRENT_EXA_CALLS_LIMIT,
@@ -20,8 +19,7 @@ import {
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 interface ExaExecutionTask {
-  subAgentId: string;
-  subAgentObjective: string;
+  researchObjective: string;
   originalQuery: string;
   queryType: 'keyword' | 'neural';
   recommendedCategory?: ExaCategory;
@@ -29,38 +27,39 @@ interface ExaExecutionTask {
 }
 
 export async function orchestrateInitialExaSearch(
-  { generatedQueriesPerSubAgent, researchPlan }: OrchestrateInitialExaSearchInput
+  { generatedQueries, researchPlan }: OrchestrateInitialExaSearchInput
 ): Promise<SingleExaQueryOutcome[]> {
   const logger = getLogger();
   const allQueryOutcomes: SingleExaQueryOutcome[] = [];
   const phaseName = 'ExaInitialSearchPhase';
 
   logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
-    totalSubAgentsToProcess: generatedQueriesPerSubAgent.length,
     researchMainObjective: researchPlan.mainObjective,
+    keywordQueriesCount: generatedQueries.keywordQueries.length,
+    neuralQueriesCount: generatedQueries.neuralQueries.length,
     concurrencyLimit: CONCURRENT_EXA_CALLS_LIMIT,
   });
-  console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${generatedQueriesPerSubAgent.length} sub-agents. Concurrency: ${CONCURRENT_EXA_CALLS_LIMIT} calls per batch.`);
+  console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for research objective. Concurrency: ${CONCURRENT_EXA_CALLS_LIMIT} calls per batch.`);
 
-  // 1. Flatten all queries into a single list of tasks
+  // 1. Create tasks from both keyword and neural queries
   const allTasksToExecute: ExaExecutionTask[] = [];
-  for (const subAgentData of generatedQueriesPerSubAgent) {
-    const correspondingPlanSubAgent = researchPlan.subAgents.find(sa => sa.id === subAgentData.subAgentId);
-    const taskBase = {
-      subAgentId: subAgentData.subAgentId,
-      subAgentObjective: subAgentData.objective,
-      recommendedCategory: correspondingPlanSubAgent?.recommendedCategories?.[0],
-      timeContext: researchPlan.timeContext,
-    };
-    subAgentData.keywordQueries.forEach(q => 
-      allTasksToExecute.push({ ...taskBase, originalQuery: q, queryType: 'keyword' })
-    );
-    subAgentData.neuralQueries.forEach(q => 
-      allTasksToExecute.push({ ...taskBase, originalQuery: q, queryType: 'neural' })
-    );
-  }
+  const taskBase = {
+    researchObjective: researchPlan.mainObjective,
+    recommendedCategory: researchPlan.recommendedCategories?.[0],
+    timeContext: researchPlan.timeContext,
+  };
   
-  console.log(`  ➡️ Total queries to execute across all sub-agents: ${allTasksToExecute.length}`);
+  // Add keyword queries
+  generatedQueries.keywordQueries.forEach(q => 
+    allTasksToExecute.push({ ...taskBase, originalQuery: q, queryType: 'keyword' })
+  );
+  
+  // Add neural queries
+  generatedQueries.neuralQueries.forEach(q => 
+    allTasksToExecute.push({ ...taskBase, originalQuery: q, queryType: 'neural' })
+  );
+  
+  console.log(`  ➡️ Total queries to execute: ${allTasksToExecute.length} (${generatedQueries.keywordQueries.length} keyword, ${generatedQueries.neuralQueries.length} neural)`);
 
   // 2. Process tasks in chunks with concurrency
   for (let i = 0; i < allTasksToExecute.length; i += CONCURRENT_EXA_CALLS_LIMIT) {
@@ -83,7 +82,7 @@ export async function orchestrateInitialExaSearch(
       };
 
       logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_EXA_CALL', {
-        subAgentId: task.subAgentId,
+        researchObjective: task.researchObjective,
         query: task.originalQuery,
         queryType: task.queryType,
         config: {
@@ -95,14 +94,14 @@ export async function orchestrateInitialExaSearch(
           }
         }
       });
-      console.log(`      🚀 [${phaseName}] Preparing ${task.queryType} query for ${task.subAgentId}: "${task.originalQuery.substring(0, 50)}..."`);
+      console.log(`      🚀 [${phaseName}] Preparing ${task.queryType} query: "${task.originalQuery.substring(0, 50)}..."`);
 
       try {
         const useAutopromptFlag = task.queryType === 'neural';
         const results: ExaSearchHit[] = await searchExa(currentExaConfig, useAutopromptFlag);
         
         logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_API_CALL_SUCCESS', {
-          subAgentId: task.subAgentId,
+          researchObjective: task.researchObjective,
           query: task.originalQuery,
           queryType: task.queryType,
           resultsCount: results.length,
@@ -111,7 +110,7 @@ export async function orchestrateInitialExaSearch(
         console.log(`      ✅ [${phaseName}] SUCCESS for ${task.queryType} query "${task.originalQuery.substring(0,30)}...". Got ${results.length} results.`);
         
         return {
-          subAgentId: task.subAgentId,
+          researchObjective: task.researchObjective,
           originalQuery: task.originalQuery,
           queryType: task.queryType,
           configUsed: currentExaConfig,
@@ -120,7 +119,7 @@ export async function orchestrateInitialExaSearch(
         };
       } catch (error: any) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_API_CALL_ERROR', {
-          subAgentId: task.subAgentId,
+          researchObjective: task.researchObjective,
           query: task.originalQuery,
           queryType: task.queryType,
           error: { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) },
@@ -128,7 +127,7 @@ export async function orchestrateInitialExaSearch(
         console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery.substring(0,30)}...":`, error.message);
         
         return {
-          subAgentId: task.subAgentId,
+          researchObjective: task.researchObjective,
           originalQuery: task.originalQuery,
           queryType: task.queryType,
           configUsed: currentExaConfig,

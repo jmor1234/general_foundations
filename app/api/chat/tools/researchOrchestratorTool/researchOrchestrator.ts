@@ -1,7 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/researchOrchestrator.ts
 
 import { getLogger } from '../../lib/traceLogger';
-import { generateQueriesForSubAgent } from './queryGeneration/agent';
+import { generateQueriesForObjective } from './queryGeneration/agent';
 import { QueryGenerationPromptInput } from './queryGeneration/types';
 import { QueryGenerationOutput } from './queryGeneration/schema';
 import { ResearchPlan } from './researchStrategy/schema';
@@ -26,22 +26,13 @@ import { consolidateDocument } from './researchConsolidation/agent';
 import { ResearchConsolidationAgentInput } from './researchConsolidation/types';
 import { ConsolidatedDocument } from './researchConsolidation/schema';
 
-// Iterative Refinement Imports
-import { evaluateResearchIteration } from './iterativeRefinement/agent';
-import { IterativeRefinementAgentOutput } from './iterativeRefinement/schema';
-
-// Placeholder import for the new refined research planning function
-import { generateRefinedResearchPlan } from './refinedResearchStrategy/agent';
+// Note: Iterative refinement and refined research strategy are now handled by the primary agent
 
 // Import for Final Synthesis
 import { generateFinalReport } from './finalSynthesis/agent';
 import { FinalSynthesisAgentOutput } from './finalSynthesis/schema';
 
-// Define a clear type for the output of this specific orchestration phase
-export interface SubAgentGeneratedQueries extends QueryGenerationOutput {
-    subAgentId: string;
-    objective: string;
-}
+// Remove SubAgentGeneratedQueries - we'll use QueryGenerationOutput directly
 
 /**
  * Helper function to add a delay between API calls
@@ -59,7 +50,7 @@ const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 100;
 
 // New Types for URL Consolidation
 interface SqaAssessmentContext {
-  subAgentObjective: string;
+  researchObjective: string;
   originalExaQuery: string;
   influentialSnippets: string[];
   rationale?: string;
@@ -70,54 +61,35 @@ interface SqaAssessmentContext {
 export interface ConsolidatedUrlInfo {
   url: string;
   assessments: SqaAssessmentContext[];
-  allUniqueSubAgentObjectives: string[];
   allUniqueInfluentialSnippets: string[];
 }
 
-// New type for the overall research execution result
+// Type for the research execution result - simplified for single-cycle execution
 export interface ResearchExecutionResult {
     researchPlan: ResearchPlan;
-    generatedQueries: SubAgentGeneratedQueries[];
-    exaSearchOutcomes: SingleExaQueryOutcome[];
-    highSignalSqaItems: SQAOutputItem[];
-    consolidatedResearchLeads: ConsolidatedUrlInfo[];
-    fullContentItems: FullContentItem[]; 
-    analyzedDocuments: AnalyzedDocument[];
-    consolidatedDocuments: ConsolidatedDocument[];
-    iterativeRefinementEvaluation?: IterativeRefinementAgentOutput;
-    iterationCount?: number;
-    finalSynthesisReport?: FinalSynthesisAgentOutput | null;
+    finalSynthesisReport: FinalSynthesisAgentOutput;
 }
 
 /**
- * Orchestrates the generation of search queries for all sub-agents defined in a research plan.
- * This is the first phase of executing the research plan after its creation.
+ * Orchestrates the generation of search queries for a focused research objective.
+ * This is the first phase of executing the research plan.
  *
- * @param researchPlan The detailed research plan from the researchStrategyTool.
+ * @param researchPlan The focused research plan.
  * @param currentDate The current date string, used for temporal context in queries.
- * @returns A promise that resolves to an array of generated queries for each sub-agent.
+ * @returns A promise that resolves to generated queries for the research objective.
  */
 export async function orchestrateQueryGenerationPhase(
     researchPlan: ResearchPlan,
     currentDate: string
-): Promise<SubAgentGeneratedQueries[]> {
-    const logger = getLogger(); // Relies on asyncLocalStorage being set in route.ts
+): Promise<QueryGenerationOutput> {
+    const logger = getLogger();
     
-    if (!researchPlan || !researchPlan.subAgents || researchPlan.subAgents.length === 0) {
-        logger?.logToolInternalStep('ResearchOrchestrator', 'QUERY_GENERATION_SKIPPED', {
-            reason: 'No sub-agents found in the research plan.',
-            researchPlanObjective: researchPlan?.mainObjective
-        });
-        console.log('⚠️ No sub-agents found in research plan. Skipping query generation.');
-        return [];
-    }
-
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_QUERY_GENERATION_PHASE', {
-        subAgentCount: researchPlan.subAgents.length,
         mainObjective: researchPlan.mainObjective,
+        focusAreasCount: researchPlan.focusAreas.length,
         timeContext: researchPlan.timeContext
     });
-    console.log(`\n🔄 [ResearchOrchestrator] Orchestrating query generation for ${researchPlan.subAgents.length} sub-agents...`);
+    console.log(`\n🔄 [ResearchOrchestrator] Generating queries for focused objective: "${researchPlan.mainObjective.substring(0, 70)}..."`);
 
     if (researchPlan.timeContext) {
         console.log(`\n⏱️ [ResearchOrchestrator] Research has temporal context:`, {
@@ -127,81 +99,50 @@ export async function orchestrateQueryGenerationPhase(
         });
     }
 
-    const queryGenerationPromises = researchPlan.subAgents.map(async (subAgent, index) => {
-        const queryGenerationInput: QueryGenerationPromptInput = {
-            subAgentObjective: subAgent.objective,
-            subAgentFocusAreas: subAgent.focusAreas,
-            overallResearchObjective: researchPlan.mainObjective,
-            keyOverallEntities: researchPlan.keyEntities,
-            overallResearchType: researchPlan.researchType,
-            currentDate: currentDate,
-            suggestedCategories: subAgent.recommendedCategories,
-            timeConstraints: researchPlan.timeContext ? {
-                startDate: researchPlan.timeContext.startDate,
-                endDate: researchPlan.timeContext.endDate,
-                recencyRequired: researchPlan.timeContext.recencyRequired
-            } : undefined
-        };
+    const queryGenerationInput: QueryGenerationPromptInput = {
+        focusedObjective: researchPlan.mainObjective,
+        focusAreas: researchPlan.focusAreas,
+        keyEntities: researchPlan.keyEntities,
+        currentDate: currentDate,
+        recommendedCategories: researchPlan.recommendedCategories,
+        timeConstraints: researchPlan.timeContext ? {
+            startDate: researchPlan.timeContext.startDate,
+            endDate: researchPlan.timeContext.endDate,
+            recencyRequired: researchPlan.timeContext.recencyRequired
+        } : undefined
+    };
 
-        if (logger?.isLoggerEnabled) {
-            logger.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SUB_AGENT_QUERIES', {
-                subAgentId: subAgent.id,
-                objective: subAgent.objective,
-                timeConstraints: queryGenerationInput.timeConstraints,
-                categories: subAgent.recommendedCategories
-            });
-        }
-        
-        try {
-            // Optional delay removed for faster execution, can be re-added if rate limits become an issue.
-            // if (index > 0) { 
-            //     await delay(100); 
-            // }
-            
-            console.log(`   ➡️ [ResearchOrchestrator] Generating queries for sub-agent: ${subAgent.id} (${subAgent.objective.substring(0,50)}...)`);
-            if(subAgent.recommendedCategories?.length > 0) {
-                 console.log(`      Categories: ${subAgent.recommendedCategories.join(', ')}`);
-            }
-            const generatedQueriesOutput = await generateQueriesForSubAgent(queryGenerationInput);
-            
-            if (logger?.isLoggerEnabled) {
-                logger.logToolInternalStep('ResearchOrchestrator', 'SUB_AGENT_QUERIES_GENERATED_SUCCESS', {
-                    subAgentId: subAgent.id,
-                    keywordCount: generatedQueriesOutput.keywordQueries.length,
-                    neuralCount: generatedQueriesOutput.neuralQueries.length,
-                });
-            }
-            
-            return {
-                subAgentId: subAgent.id,
-                objective: subAgent.objective,
-                ...generatedQueriesOutput,
-            };
-        } catch (error) {
-            console.error(`[ResearchOrchestrator] Error generating queries for subAgent ${subAgent.id}:`, error);
-            if (logger?.isLoggerEnabled) {
-                logger.logToolInternalStep('ResearchOrchestrator', 'SUB_AGENT_QUERY_GENERATION_ERROR', {
-                    subAgentId: subAgent.id,
-                    error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0,200) } : String(error),
-                });
-            }
-            return null;
-        }
+    logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_QUERY_GENERATION', {
+        objective: researchPlan.mainObjective,
+        timeConstraints: queryGenerationInput.timeConstraints,
+        categories: researchPlan.recommendedCategories
     });
-
-    const results = await Promise.all(queryGenerationPromises);
-    const allGeneratedQueries = results.filter(Boolean) as SubAgentGeneratedQueries[];
-
-    console.log('\n✅ [ResearchOrchestrator] All generated queries for sub-agents:', JSON.stringify(allGeneratedQueries.map(q => ({subAgentId: q.subAgentId, objective: q.objective.substring(0,50) + '...', keywords: q.keywordQueries.length, neurals: q.neuralQueries.length })), null, 2));
-    if (logger?.isLoggerEnabled) {
-        logger.logToolInternalStep('ResearchOrchestrator', 'ALL_SUB_AGENT_QUERIES_PROCESSED_IN_PHASE', {
-            count: allGeneratedQueries.length,
-            totalSubAgents: researchPlan.subAgents.length,
-            successRate: `${allGeneratedQueries.length}/${researchPlan.subAgents.length}`
-        });
-    }
     
-    return allGeneratedQueries;
+    try {
+        console.log(`   ➡️ [ResearchOrchestrator] Generating queries for objective...`);
+        if(researchPlan.recommendedCategories?.length > 0) {
+             console.log(`      Categories: ${researchPlan.recommendedCategories.join(', ')}`);
+        }
+        const generatedQueriesOutput = await generateQueriesForObjective(queryGenerationInput);
+        
+        logger?.logToolInternalStep('ResearchOrchestrator', 'QUERIES_GENERATED_SUCCESS', {
+            keywordCount: generatedQueriesOutput.keywordQueries.length,
+            neuralCount: generatedQueriesOutput.neuralQueries.length,
+        });
+        
+        console.log('\n✅ [ResearchOrchestrator] Queries generated:', {
+            keywords: generatedQueriesOutput.keywordQueries.length,
+            neurals: generatedQueriesOutput.neuralQueries.length
+        });
+        
+        return generatedQueriesOutput;
+    } catch (error) {
+        console.error(`[ResearchOrchestrator] Error generating queries:`, error);
+        logger?.logToolInternalStep('ResearchOrchestrator', 'QUERY_GENERATION_ERROR', {
+            error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0,200) } : String(error),
+        });
+        throw error;
+    }
 }
 
 /**
@@ -228,15 +169,6 @@ async function orchestrateSignalQualityAssessmentPhase(
     const sqaTasks: SQAInputForSingleUrl[] = [];
     for (const exaOutcome of initialExaResults) {
         if (exaOutcome.success && exaOutcome.results && exaOutcome.results.length > 0) {
-            const subAgent = researchPlan.subAgents.find(sa => sa.id === exaOutcome.subAgentId);
-            if (!subAgent) {
-                logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_SUB_AGENT_NOT_FOUND_WARN', {
-                    subAgentId: exaOutcome.subAgentId,
-                    urlCount: exaOutcome.results.length
-                });
-                console.warn(`[${phaseName}] Sub-agent with ID ${exaOutcome.subAgentId} not found in research plan. Skipping its ${exaOutcome.results.length} Exa results.`);
-                continue;
-            }
             for (const searchHit of exaOutcome.results) {
                 if (!searchHit.url) {
                     logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_SKIP_URL_MISSING_WARN', {
@@ -252,7 +184,7 @@ async function orchestrateSignalQualityAssessmentPhase(
                     exaQueryType: exaOutcome.queryType,
                     exaHighlights: searchHit.highlights,
                     exaSummary: searchHit.summary,
-                    subAgentObjective: subAgent.objective,
+                    researchObjective: researchPlan.mainObjective,
                     exaScore: searchHit.exaScore,
                     publishedDate: searchHit.publishedDate
                 };
@@ -281,7 +213,7 @@ async function orchestrateSignalQualityAssessmentPhase(
         const promisesInBatch = batchTasks.map(async (task) => {
             logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SQA_AGENT_CALL', {
                 url: task.url,
-                subAgentObjective: task.subAgentObjective.substring(0, 100) + '...'
+                researchObjective: task.researchObjective.substring(0, 100) + '...'
             });
             try {
                 const assessmentResult = await assessSignalQualityForUrl(task);
@@ -322,7 +254,7 @@ async function orchestrateSignalQualityAssessmentPhase(
         const sqaSummary = highSignalOutcomes.slice(0, 5).map(item => ({ // Log sample of 5
             url: item.url,
             rationale: item.rationale?.substring(0,100) + '...',
-            objective: item.subAgentObjective.substring(0,70) + '...',
+            objective: item.researchObjective.substring(0,70) + '...',
             query: item.originalExaQuery.substring(0,70) + '...',
             snippetsCount: item.influentialSnippets?.length || 0
         }));
@@ -355,7 +287,7 @@ function consolidateAndDeduplicateSqaResults(
 
     for (const sqaItem of highSignalSqaItems) {
         const assessmentContext: SqaAssessmentContext = {
-            subAgentObjective: sqaItem.subAgentObjective,
+            researchObjective: sqaItem.researchObjective,
             originalExaQuery: sqaItem.originalExaQuery,
             influentialSnippets: sqaItem.influentialSnippets || [],
             rationale: sqaItem.rationale,
@@ -367,15 +299,11 @@ function consolidateAndDeduplicateSqaResults(
             consolidatedUrlMap.set(sqaItem.url, {
                 url: sqaItem.url,
                 assessments: [assessmentContext],
-                allUniqueSubAgentObjectives: [sqaItem.subAgentObjective],
                 allUniqueInfluentialSnippets: [...new Set(assessmentContext.influentialSnippets)],
             });
         } else {
             const existingEntry = consolidatedUrlMap.get(sqaItem.url)!;
             existingEntry.assessments.push(assessmentContext);
-
-            const updatedObjectives = new Set([...existingEntry.allUniqueSubAgentObjectives, sqaItem.subAgentObjective]);
-            existingEntry.allUniqueSubAgentObjectives = Array.from(updatedObjectives);
 
             const updatedSnippets = new Set([...existingEntry.allUniqueInfluentialSnippets, ...assessmentContext.influentialSnippets]);
             existingEntry.allUniqueInfluentialSnippets = Array.from(updatedSnippets);
@@ -389,13 +317,12 @@ function consolidateAndDeduplicateSqaResults(
         sampleConsolidatedUrls: finalConsolidatedUrls.slice(0, 3).map(u => ({
             url: u.url,
             assessmentCount: u.assessments.length,
-            objectiveCount: u.allUniqueSubAgentObjectives.length,
             snippetCount: u.allUniqueInfluentialSnippets.length,
         }))
     });
     console.log(`✅ [ResearchOrchestrator] ${phaseName} complete. Found ${finalConsolidatedUrls.length} unique high-signal URLs.`);
     if (finalConsolidatedUrls.length > 0) {
-        console.log('   Sample Consolidated URLs (first 1):', JSON.stringify(finalConsolidatedUrls.slice(0,1).map(u => ({ url: u.url, objectives: u.allUniqueSubAgentObjectives.length, assessmentCount: u.assessments.length, uniqueSnippets: u.allUniqueInfluentialSnippets.length })), null, 2));
+        console.log('   Sample Consolidated URLs (first 1):', JSON.stringify(finalConsolidatedUrls.slice(0,1).map(u => ({ url: u.url, assessmentCount: u.assessments.length, uniqueSnippets: u.allUniqueInfluentialSnippets.length })), null, 2));
     }
 
     return finalConsolidatedUrls;
@@ -447,7 +374,7 @@ async function orchestrateContentAnalysisPhase(
             url: item.url,
             fullText: item.fullText!, // Already filtered for non-null by validItemsToAnalyze
             mainResearchObjective: researchPlan.mainObjective,
-            relevantSubAgentObjectives: item.originalConsolidatedUrlInfo.allUniqueSubAgentObjectives,
+            researchObjective: researchPlan.mainObjective,
             documentPublishedDate: docPublishedDate,
             currentDate: currentDate,
         };
@@ -606,13 +533,13 @@ async function orchestrateResearchConsolidationPhase(
 }
 
 /**
- * Orchestrates the entire research process after the initial plan is formulated.
- * This now includes query generation, initial Exa search, SQA, URL consolidation, full content retrieval, content analysis,
- * and an initial call to the iterative refinement agent.
+ * Orchestrates a single research cycle execution.
+ * Executes query generation, Exa search, SQA, URL consolidation, content retrieval,
+ * content analysis, consolidation, and final synthesis.
  *
- * @param researchPlan The detailed research plan from the researchStrategyTool.
+ * @param researchPlan The research plan with focused objective from the primary agent.
  * @param currentDate The current date string, used for temporal context.
- * @returns A promise that resolves to a ResearchExecutionResult object containing outcomes of all phases.
+ * @returns A promise that resolves to a ResearchExecutionResult object containing the final synthesis report.
  */
 export async function orchestrateResearchExecution(
     researchPlan: ResearchPlan,
@@ -620,319 +547,146 @@ export async function orchestrateResearchExecution(
 ): Promise<ResearchExecutionResult> { 
     const logger = getLogger();
 
-    // --- Initialize Iteration State Variables ---
-    const originalResearchPlan: ResearchPlan = researchPlan; // Store the very first plan
-    let currentPlan: ResearchPlan = originalResearchPlan; // Plan for the current iteration, starts with the original
-
-    let iterationCount: number = 0; // To be incremented at the start of each iteration's execution
-    const maxIterations: number = 3; // Maximum number of iterations
-
-    let cumulativeAnalyzedDocuments: AnalyzedDocument[] = [];
-    let cumulativeConsolidatedDocuments: ConsolidatedDocument[] = [];
-    let finalEvaluationResult: IterativeRefinementAgentOutput | undefined = undefined;
-    let previousMissingInformationSummary: string | undefined = undefined;
-
-    // Extract the main objective from the original plan to anchor evaluations
-    const mainResearchObjective: string = originalResearchPlan.mainObjective;
-    // --- End of Iteration State Variables Initialization ---
-
-    // Variables to hold results from the latest iteration for the final return object
-    let lastIterationGeneratedQueries: SubAgentGeneratedQueries[] = [];
-    let lastIterationExaSearchOutcomes: SingleExaQueryOutcome[] = [];
-    let lastIterationHighSignalSqaItems: SQAOutputItem[] = [];
-    let lastIterationConsolidatedResearchLeads: ConsolidatedUrlInfo[] = [];
-    let lastIterationFullContentItems: FullContentItem[] = [];
-
-    // Variable to hold the final synthesis output
-    let finalReportOutput: FinalSynthesisAgentOutput | null = null;
+    // Variables to hold results from each phase
+    let generatedQueries: QueryGenerationOutput;
+    let exaSearchOutcomes: SingleExaQueryOutcome[] = [];
+    let highSignalSqaItems: SQAOutputItem[] = [];
+    let consolidatedResearchLeads: ConsolidatedUrlInfo[] = [];
+    let fullContentItems: FullContentItem[] = [];
+    let analyzedDocuments: AnalyzedDocument[] = [];
+    let consolidatedDocuments: ConsolidatedDocument[] = [];
+    let finalReportOutput: FinalSynthesisAgentOutput;
 
     const initialPipelineLogData = {
-        researchPlanObjective: originalResearchPlan.mainObjective,
-        subAgentCount: originalResearchPlan.subAgents.length
+        researchPlanObjective: researchPlan.mainObjective,
+        focusAreasCount: researchPlan.focusAreas.length
     };
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', initialPipelineLogData);
+    console.log(`\n🔄 [ResearchOrchestrator] Starting research execution for: "${researchPlan.mainObjective.substring(0, 70)}..."`);
 
-    // --- Start Iterative Loop ---
-    while (true) {
-        iterationCount++;
-        logger?.logToolInternalStep('ResearchOrchestrator', `START_ITERATION`, { iterationCount, maxIterations });
-        console.log(`🔄 [ResearchOrchestrator] Starting Iteration: ${iterationCount} / ${maxIterations}`);
+    // Phase 1: Generate Queries
+    logger?.startLogSection('query_generation_phase');
+    generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
 
-        // --- I. Potentially Refine Research Plan (for iterations > 1) ---
-        if (iterationCount > 1) {
-            if (!finalEvaluationResult || !finalEvaluationResult.refinedResearchPrompts || finalEvaluationResult.refinedResearchPrompts.length === 0) {
-                logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_ABORTED_NO_REFINED_PROMPTS`, {
-                    iterationCount,
-                    message: "Cannot proceed with new iteration without refined prompts from previous evaluation."
-                });
-                console.warn(`[ResearchOrchestrator] Iteration ${iterationCount}: Aborting, no refined prompts available from previous evaluation.`);
-                break; // Exit loop if no prompts to guide re-planning
-            }
+    if (!generatedQueries || (generatedQueries.keywordQueries.length === 0 && generatedQueries.neuralQueries.length === 0)) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'EMPTY_QUERY_GENERATION', {});
+        console.log(`⚠️ [ResearchOrchestrator] No queries generated. Cannot proceed with research.`);
+        throw new Error('No queries generated for the research objective');
+    }
 
-            logger?.logToolInternalStep('ResearchOrchestrator', `CALLING_GENERATE_REFINED_RESEARCH_PLAN`, { 
-                iterationCount,
-                previousPlanObjective: currentPlan.mainObjective,
-                missingSummaryLength: previousMissingInformationSummary?.length || 0,
-                refinedPromptsCount: finalEvaluationResult.refinedResearchPrompts.length
-            });
-            console.log(`   ➡️ [Iteration ${iterationCount}] Generating refined research plan based on previous evaluation...`);
+    // Phase 2: Execute Initial Exa Search
+    logger?.startLogSection('exa_initial_search_phase');
+    exaSearchOutcomes = await orchestrateInitialExaSearch({
+        generatedQueries: generatedQueries,
+        researchPlan: researchPlan
+    });
 
-            try {
-                currentPlan = await generateRefinedResearchPlan({
-                    mainObjective: mainResearchObjective, 
-                    previousPlan: currentPlan, // currentPlan here is from the iteration that was just evaluated
-                    evaluationRationale: finalEvaluationResult.evaluationRationale!, // Known to be present due to checks above
-                    missingInformationSummary: finalEvaluationResult.missingInformationSummary || "No specific missing information summary was provided in the previous evaluation.", // Provide a default for optional field
-                    refinedResearchPrompts: finalEvaluationResult.refinedResearchPrompts!, // Known to be present
-                    currentDate: currentDate
-                });
-                
-                logger?.logToolInternalStep('ResearchOrchestrator', `REFINED_RESEARCH_PLAN_GENERATED`, { iterationCount, newPlanObjective: currentPlan.mainObjective, newPlanRationaleSnippet: currentPlan.rationale.substring(0,100) + '...' });
-                console.log(`   ✅ [Iteration ${iterationCount}] New research plan generated: "${currentPlan.mainObjective.substring(0,70)}..." Rationale: ${currentPlan.rationale.substring(0,100)}...`);
-            } catch (rePlanError: any) {
-                logger?.logToolInternalStep('ResearchOrchestrator', `REFINED_PLAN_GENERATION_ERROR`, { 
-                    iterationCount, 
-                    error: rePlanError instanceof Error ? { message: rePlanError.message, name: rePlanError.name } : String(rePlanError) 
-                });
-                console.error(`[ResearchOrchestrator] Iteration ${iterationCount}: Error generating refined research plan:`, rePlanError);
-                break; // Exit loop on re-planning error
-            }
-        }
+    if (!exaSearchOutcomes || exaSearchOutcomes.filter(o => o.success && o.results && o.results.length > 0).length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_SEARCH_RESULTS', {});
+        console.log(`⚠️ [ResearchOrchestrator] No search results found.`);
+        throw new Error('No search results found for the generated queries');
+    }
 
-        // --- II. Execute Standard Research Pipeline (Phases 1-6) using 'currentPlan' ---
-        let generatedQueriesThisIteration: SubAgentGeneratedQueries[] = [];
-        let exaSearchOutcomesThisIteration: SingleExaQueryOutcome[] = [];
-        let highSignalSqaItemsThisIteration: SQAOutputItem[] = [];
-        let consolidatedResearchLeadsThisIteration: ConsolidatedUrlInfo[] = [];
-        let fullContentItemsThisIteration: FullContentItem[] = [];
-        let analyzedDocumentsForThisIteration: AnalyzedDocument[] = [];
-        let consolidatedDocumentsForThisIteration: ConsolidatedDocument[] = [];
+    // Phase 3: Signal Quality Assessment
+    logger?.startLogSection('sqa_phase');
+    highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
 
-        // Phase 1: Generate Queries
-        generatedQueriesThisIteration = await orchestrateQueryGenerationPhase(currentPlan, currentDate);
-        lastIterationGeneratedQueries = generatedQueriesThisIteration; // Update last iteration results
+    if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_HIGH_SIGNAL_URLS', {});
+        console.log(`⚠️ [ResearchOrchestrator] No high-signal URLs identified.`);
+        throw new Error('No high-signal URLs identified from search results');
+    }
 
-        if (!generatedQueriesThisIteration || generatedQueriesThisIteration.length === 0) {
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_EMPTY_QUERY_GENERATION`, { iterationCount });
-            console.log(`⚠️ [Iteration ${iterationCount}] No queries generated. Proceeding to evaluation with existing cumulative documents.`);
-        } else {
-            // Phase 2: Execute Initial Exa Search
-            logger?.startLogSection(`exa_initial_search_phase_iter_${iterationCount}`);
-            exaSearchOutcomesThisIteration = await orchestrateInitialExaSearch({
-                generatedQueriesPerSubAgent: generatedQueriesThisIteration,
-                researchPlan: currentPlan
-            });
-            lastIterationExaSearchOutcomes = exaSearchOutcomesThisIteration; // Update
+    // Phase 4: URL Consolidation
+    logger?.startLogSection('url_consolidation_phase');
+    consolidatedResearchLeads = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
 
-            if (exaSearchOutcomesThisIteration && exaSearchOutcomesThisIteration.filter(o => o.success && o.results && o.results.length > 0).length > 0) {
-                // Phase 3: Signal Quality Assessment
-                logger?.startLogSection(`sqa_phase_iter_${iterationCount}`);
-                highSignalSqaItemsThisIteration = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomesThisIteration, currentPlan);
-                lastIterationHighSignalSqaItems = highSignalSqaItemsThisIteration; // Update
+    if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_CONSOLIDATED_URLS', {});
+        console.log(`⚠️ [ResearchOrchestrator] No URLs after consolidation.`);
+        throw new Error('No URLs remaining after consolidation');
+    }
 
-                if (highSignalSqaItemsThisIteration && highSignalSqaItemsThisIteration.length > 0) {
-                    // Phase 4: URL Consolidation
-                    logger?.startLogSection(`url_consolidation_phase_iter_${iterationCount}`);
-                    consolidatedResearchLeadsThisIteration = consolidateAndDeduplicateSqaResults(highSignalSqaItemsThisIteration, logger);
-                    lastIterationConsolidatedResearchLeads = consolidatedResearchLeadsThisIteration; // Update
-
-                    if (consolidatedResearchLeadsThisIteration && consolidatedResearchLeadsThisIteration.length > 0) {
     // Phase 5: Comprehensive Content Retrieval
-                        logger?.startLogSection(`content_retrieval_phase_iter_${iterationCount}`);
-                        fullContentItemsThisIteration = await orchestrateContentRetrievalPhase({ consolidatedResearchLeads: consolidatedResearchLeadsThisIteration });
-                        lastIterationFullContentItems = fullContentItemsThisIteration; // Update
+    logger?.startLogSection('content_retrieval_phase');
+    fullContentItems = await orchestrateContentRetrievalPhase({ consolidatedResearchLeads });
 
-                        if (fullContentItemsThisIteration.some(item => item.success && item.fullText && item.fullText.trim() !== '')) {
-                            // Phase 6: Content Analysis
-                            logger?.startLogSection(`content_analysis_phase_iter_${iterationCount}`);
-                            analyzedDocumentsForThisIteration = await orchestrateContentAnalysisPhase(fullContentItemsThisIteration, currentPlan, currentDate);
-                            
-                            // Phase 6.5: Research Consolidation
-                            if (analyzedDocumentsForThisIteration.length > 0) {
-                                logger?.startLogSection(`research_consolidation_phase_iter_${iterationCount}`);
-                                consolidatedDocumentsForThisIteration = await orchestrateResearchConsolidationPhase(
-                                    analyzedDocumentsForThisIteration,
-                                    originalResearchPlan.mainObjective
-                                );
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        
-        cumulativeAnalyzedDocuments.push(...analyzedDocumentsForThisIteration);
-        cumulativeConsolidatedDocuments.push(...consolidatedDocumentsForThisIteration);
-        logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_CONTENT_ANALYSIS_COMPLETED`, { 
-            iterationCount, 
-            newDocsAnalyzedThisIteration: analyzedDocumentsForThisIteration.length,
-            newDocsConsolidatedThisIteration: consolidatedDocumentsForThisIteration.length,
-            totalCumulativeDocs: cumulativeAnalyzedDocuments.length,
-            totalCumulativeConsolidatedDocs: cumulativeConsolidatedDocuments.length
-        });
-        console.log(`   📄 [Iteration ${iterationCount}] Analyzed ${analyzedDocumentsForThisIteration.length} new documents. Consolidated to ${consolidatedDocumentsForThisIteration.length}. Total cumulative: ${cumulativeAnalyzedDocuments.length} analyzed, ${cumulativeConsolidatedDocuments.length} consolidated.`);
-
-        // --- III. Evaluate Current State (Iterative Refinement - Phase 7) ---
-        if (cumulativeConsolidatedDocuments.length === 0) {
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_SKIPPING_EVALUATION_NO_CUMULATIVE_CONSOLIDATED_DOCS`, { 
-                iterationCount,
-                analyzedDocsCount: cumulativeAnalyzedDocuments.length,
-                consolidatedDocsCount: cumulativeConsolidatedDocuments.length
-            });
-            console.warn(`[Iteration ${iterationCount}] Skipping evaluation as no documents have been consolidated. Analyzed: ${cumulativeAnalyzedDocuments.length}, Consolidated: 0`);
-            finalEvaluationResult = { 
-                isSufficient: false,
-                evaluationRationale: "Skipped evaluation as no documents were successfully consolidated.",
-                missingInformationSummary: previousMissingInformationSummary || "No consolidated information available.",
-                refinedResearchPrompts: [],
-                stoppedDueToDiminishingReturns: true
-            };
-        } else {
-            logger?.startLogSection(`iterative_refinement_evaluation_phase_iter_${iterationCount}`);
-            const iterationInput = {
-                consolidatedDocuments: cumulativeConsolidatedDocuments,
-                researchPlan: originalResearchPlan, 
-                iterationCount: iterationCount,
-                previousMissingInformationSummary: previousMissingInformationSummary,
-            };
-            logger?.logToolInternalStep('ResearchOrchestrator', `CALLING_ITERATIVE_REFINEMENT_AGENT`, { 
-                iterationCount, 
-                cumulativeConsolidatedDocs: cumulativeConsolidatedDocuments.length,
-                cumulativeAnalyzedDocs: cumulativeAnalyzedDocuments.length,  // Log both for comparison
-                prevMissingSummary: !!previousMissingInformationSummary 
-            });
-            finalEvaluationResult = await evaluateResearchIteration(iterationInput);
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATIVE_REFINEMENT_AGENT_COMPLETED`, { 
-                iterationCount, 
-                evaluation: finalEvaluationResult 
-            });
-            console.log(`   🔎 [Iteration ${iterationCount}] Evaluation complete. Sufficient: ${finalEvaluationResult.isSufficient}, Diminishing Returns: ${finalEvaluationResult.stoppedDueToDiminishingReturns}`);
-        }
-
-        // --- IV. Loop Termination Checks & State Update for Next Iteration ---
-        if (finalEvaluationResult?.isSufficient || finalEvaluationResult?.stoppedDueToDiminishingReturns) {
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_LOOP_TERMINATING_CONDITION_MET`, { 
-                iterationCount, 
-                isSufficient: finalEvaluationResult?.isSufficient,
-                stoppedDiminishing: finalEvaluationResult?.stoppedDueToDiminishingReturns
-            });
-            console.log(`[ResearchOrchestrator] Loop terminating. Sufficient: ${finalEvaluationResult?.isSufficient}, Diminishing Returns: ${finalEvaluationResult?.stoppedDueToDiminishingReturns}`);
-            break; 
-        }
-
-        if (iterationCount >= maxIterations) {
-            logger?.logToolInternalStep('ResearchOrchestrator', `ITERATION_LOOP_TERMINATING_MAX_ITERATIONS`, { iterationCount });
-            console.log(`[ResearchOrchestrator] Loop terminating. Reached max iterations (${maxIterations}).`);
-            // If max iterations reached, and still not sufficient, ensure finalEvaluationResult reflects this if it wasn't already set
-            if (finalEvaluationResult && !finalEvaluationResult.isSufficient) {
-                finalEvaluationResult.evaluationRationale += ` Stopped after reaching max iterations (${maxIterations}).`;
-            } else if (!finalEvaluationResult) {
-                 finalEvaluationResult = { 
-                    isSufficient: false,
-                    evaluationRationale: `Stopped after reaching max iterations (${maxIterations}) with no conclusive evaluation prior. `,
-                    missingInformationSummary: previousMissingInformationSummary || "Max iterations reached without sufficient findings.",
-                    refinedResearchPrompts: [],
-                    stoppedDueToDiminishingReturns: true // Consider this a form of diminishing returns
-                };
-            }
-            break;
-        }
-
-        // If loop continues:
-        previousMissingInformationSummary = finalEvaluationResult?.missingInformationSummary;
-        logger?.logToolInternalStep('ResearchOrchestrator', `END_ITERATION_PREPARING_FOR_NEXT`, { 
-            iterationCount, 
-            nextIteration: iterationCount + 1,
-            updatedPreviousMissingSummary: !!previousMissingInformationSummary 
-        });
-        console.log(`   Preparing for next iteration (${iterationCount + 1}). Previous missing info summary updated.`);
-
-    } // --- End Iterative Loop ---
-
-
-    // --- V. Final Synthesis Phase (after loop completion) ---
-    if (finalEvaluationResult && cumulativeConsolidatedDocuments.length > 0) {
-        logger?.startLogSection('final_synthesis_phase');
-        logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
-            analyzedDocCount: cumulativeAnalyzedDocuments.length,
-            consolidatedDocCount: cumulativeConsolidatedDocuments.length,
-            mainObjective: originalResearchPlan.mainObjective.substring(0, 70) + '...',
-            evaluationSufficient: finalEvaluationResult.isSufficient,
-            evaluationStoppedDiminishing: finalEvaluationResult.stoppedDueToDiminishingReturns
-        });
-        console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase with ${cumulativeConsolidatedDocuments.length} consolidated documents...`);
-
-        try {
-            finalReportOutput = await generateFinalReport({
-                consolidatedDocuments: cumulativeConsolidatedDocuments,
-                researchPlan: originalResearchPlan, // Use the original plan for context
-                iterativeRefinementEvaluation: finalEvaluationResult
-            });
-            logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SUCCESS', {
-                reportOutlineLength: finalReportOutput.reportOutline?.length || 0,
-                reportMarkdownLength: finalReportOutput.reportMarkdown.length
-            });
-            console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.reportMarkdown.length}`);
-        } catch (synthesisError: any) {
-            logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_ERROR', {
-                error: synthesisError instanceof Error ? { message: synthesisError.message, name: synthesisError.name, stack: synthesisError.stack?.substring(0, 300) } : String(synthesisError)
-            });
-            console.error(`   ❌ [ResearchOrchestrator] Error during Final Synthesis Phase:`, synthesisError);
-            // finalReportOutput remains null. The overall result will still be returned.
-        }
-    } else {
-        logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SKIPPED', {
-            reason: !finalEvaluationResult ? "No final evaluation result from iterative refinement." : "No consolidated documents to synthesize.",
-            hasFinalEvaluation: !!finalEvaluationResult,
-            cumulativeDocCount: cumulativeAnalyzedDocuments.length,
-            cumulativeConsolidatedDocCount: cumulativeConsolidatedDocuments.length
-        });
-        console.log(`   ⚠️ [ResearchOrchestrator] Final Synthesis Agent skipped: ${!finalEvaluationResult ? "No final evaluation from iterative refinement." : "No consolidated documents to synthesize."}`);
+    const validFullContent = fullContentItems.filter(item => item.success && item.fullText && item.fullText.trim() !== '');
+    if (validFullContent.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_VALID_CONTENT_RETRIEVED', {});
+        console.log(`⚠️ [ResearchOrchestrator] No valid content retrieved.`);
+        throw new Error('Failed to retrieve valid content from any URLs');
     }
-    // --- End of Final Synthesis Phase ---
 
+    // Phase 6: Content Analysis
+    logger?.startLogSection('content_analysis_phase');
+    analyzedDocuments = await orchestrateContentAnalysisPhase(fullContentItems, researchPlan, currentDate);
 
-    // Initial early exits will now be caught by the loop logic or by final result checks
-    // The return statement needs to be adapted to use the loop-managed variables.
-
-    // Fallback if loop somehow exits without setting finalEvaluationResult (shouldn't happen with new checks)
-    if (!finalEvaluationResult) {
-        logger?.logToolInternalStep('ResearchOrchestrator', 'WARNING_NO_FINAL_EVALUATION_RESULT_AFTER_LOOP', {iterationCount});
-        finalEvaluationResult = {
-            isSufficient: false,
-            evaluationRationale: "Loop completed without a final evaluation. This may indicate an issue.",
-            missingInformationSummary: previousMissingInformationSummary || "No summary available.",
-            stoppedDueToDiminishingReturns: true // Default to stop if in an unknown state
-        };
+    if (analyzedDocuments.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_DOCUMENTS_ANALYZED', {});
+        console.log(`⚠️ [ResearchOrchestrator] No documents were successfully analyzed.`);
+        throw new Error('Failed to analyze any documents');
     }
+
+    // Phase 6.5: Research Consolidation
+    logger?.startLogSection('research_consolidation_phase');
+    consolidatedDocuments = await orchestrateResearchConsolidationPhase(
+        analyzedDocuments,
+        researchPlan.mainObjective
+    );
+
+    if (consolidatedDocuments.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_DOCUMENTS_CONSOLIDATED', {});
+        console.log(`⚠️ [ResearchOrchestrator] No documents were successfully consolidated.`);
+        throw new Error('Failed to consolidate any documents');
+    }
+
+    logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_PROCESSING_COMPLETED', { 
+        analyzedDocsCount: analyzedDocuments.length,
+        consolidatedDocsCount: consolidatedDocuments.length
+    });
+    console.log(`   📄 [ResearchOrchestrator] Analyzed ${analyzedDocuments.length} documents. Consolidated to ${consolidatedDocuments.length}.`);
+
+
+    // Phase 7: Final Synthesis
+    logger?.startLogSection('final_synthesis_phase');
+    logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
+        analyzedDocCount: analyzedDocuments.length,
+        consolidatedDocCount: consolidatedDocuments.length,
+        mainObjective: researchPlan.mainObjective.substring(0, 70) + '...'
+    });
+    console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase with ${consolidatedDocuments.length} consolidated documents...`);
+
+    try {
+        finalReportOutput = await generateFinalReport({
+            consolidatedDocuments: consolidatedDocuments,
+            researchPlan: researchPlan
+        });
+        logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SUCCESS', {
+            reportOutlineLength: finalReportOutput.reportOutline?.length || 0,
+            reportMarkdownLength: finalReportOutput.reportMarkdown.length
+        });
+        console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.reportMarkdown.length}`);
+    } catch (synthesisError: any) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_ERROR', {
+            error: synthesisError instanceof Error ? { message: synthesisError.message, name: synthesisError.name, stack: synthesisError.stack?.substring(0, 300) } : String(synthesisError)
+        });
+        console.error(`   ❌ [ResearchOrchestrator] Error during Final Synthesis Phase:`, synthesisError);
+        throw new Error(`Final synthesis failed: ${synthesisError instanceof Error ? synthesisError.message : String(synthesisError)}`);
+    }
+
 
     logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_FULL', {
-        finalUniqueHighSignalUrlCount: lastIterationConsolidatedResearchLeads.length, // From last iteration
-        successfullyFetchedFullContentCount: lastIterationFullContentItems.filter(item => item.success).length, // From last iteration
-        successfullyAnalyzedDocumentCount: cumulativeAnalyzedDocuments.length,
-        successfullyConsolidatedDocumentCount: cumulativeConsolidatedDocuments.length,
-        iterativeRefinementWasCalled: iterationCount > 0 && cumulativeAnalyzedDocuments.length > 0,
-        isResearchSufficientInitialEval: finalEvaluationResult?.isSufficient, // This is the final evaluation
-        totalIterations: iterationCount,
-        finalSynthesisAttempted: !!finalEvaluationResult && cumulativeConsolidatedDocuments.length > 0, // Log if synthesis was attempted
-        finalSynthesisSuccessful: !!finalReportOutput // Log if synthesis produced an output
+        finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
+        successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length,
+        successfullyAnalyzedDocumentCount: analyzedDocuments.length,
+        successfullyConsolidatedDocumentCount: consolidatedDocuments.length,
+        finalSynthesisSuccessful: true
     });
-    console.log(`🏁 [ResearchOrchestrator] Full research execution pipeline completed after ${iterationCount} iteration(s). Analyzed ${cumulativeAnalyzedDocuments.length} documents, consolidated to ${cumulativeConsolidatedDocuments.length}.`);
-    if (finalEvaluationResult) {
-        console.log(`   Final Evaluation: Sufficient: ${finalEvaluationResult.isSufficient}, Diminishing Returns: ${finalEvaluationResult.stoppedDueToDiminishingReturns}`);
-    }
+    console.log(`🏁 [ResearchOrchestrator] Research execution pipeline completed. Analyzed ${analyzedDocuments.length} documents, consolidated to ${consolidatedDocuments.length}.`);
 
     return {
-        researchPlan: originalResearchPlan,
-        generatedQueries: lastIterationGeneratedQueries,
-        exaSearchOutcomes: lastIterationExaSearchOutcomes,
-        highSignalSqaItems: lastIterationHighSignalSqaItems,
-        consolidatedResearchLeads: lastIterationConsolidatedResearchLeads,
-        fullContentItems: lastIterationFullContentItems,
-        analyzedDocuments: cumulativeAnalyzedDocuments,
-        consolidatedDocuments: cumulativeConsolidatedDocuments,
-        iterativeRefinementEvaluation: finalEvaluationResult,
-        iterationCount: iterationCount, 
+        researchPlan: researchPlan,
         finalSynthesisReport: finalReportOutput
     };
 }

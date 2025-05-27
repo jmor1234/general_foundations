@@ -2,7 +2,6 @@
 
 import { ConsolidatedDocument } from '../researchConsolidation/schema';
 import { ResearchPlan } from '../researchStrategy/schema';
-import { IterativeRefinementAgentOutput } from '../iterativeRefinement/schema';
 
 /**
  * Defines the input structure for the Final Synthesis Agent.
@@ -17,15 +16,9 @@ export interface FinalSynthesisAgentInput {
   consolidatedDocuments: ConsolidatedDocument[];
 
   /** 
-   * The original research plan that guided the entire research effort. 
-   * Crucially contains the `mainObjective` the final report must address.
+   * The research plan that guided this research execution. 
+   * Contains the `mainObjective` the final report must address.
    */
   researchPlan: ResearchPlan;
-
-  /** 
-   * The output from the final call to the iterativeRefinementAgent.
-   * Provides context on the overall sufficiency and rationale of the research process.
-   */
-  iterativeRefinementEvaluation: IterativeRefinementAgentOutput;
 }
 

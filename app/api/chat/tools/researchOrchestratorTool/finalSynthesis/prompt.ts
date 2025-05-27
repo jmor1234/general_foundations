@@ -7,29 +7,19 @@ export const getFinalSynthesisPrompt = (
 ): string => {
   const {
     consolidatedDocuments,
-    researchPlan,
-    iterativeRefinementEvaluation
+    researchPlan
   } = input;
 
   const researchPlanContext = `
 ### Research Plan Context
 - **Main Research Objective:** "${researchPlan.mainObjective}"
-- **Research Type:** ${researchPlan.researchType}
+${researchPlan.focusAreas?.length ? `- **Focus Areas:**
+${researchPlan.focusAreas.map(area => `  - ${area}`).join('\n')}` : ''}
 ${researchPlan.keyEntities?.length ? `- **Key Entities:** ${researchPlan.keyEntities.join(', ')}` : ''}
 ${researchPlan.timeContext ? `- **Time Context:**
   - Start Date: ${researchPlan.timeContext.startDate || 'Not specified'}
   - End Date: ${researchPlan.timeContext.endDate || 'Not specified'}
-  - Recency Required: ${researchPlan.timeContext.recencyRequired}` : ''}
-
-- **Sub-Agent Objectives:**
-${researchPlan.subAgents.map(sa => `  - "${sa.objective}"`).join('\n')}`;
-
-  const evaluationContext = `
-### Research Evaluation Summary
-- **Research Status:** ${iterativeRefinementEvaluation.isSufficient ? 'Sufficient (Complete)' : 'Insufficient (Incomplete)'}
-- **Evaluation Rationale:** ${iterativeRefinementEvaluation.evaluationRationale}
-${iterativeRefinementEvaluation.stoppedDueToDiminishingReturns ? '- **Note:** Research concluded due to diminishing returns.' : ''}
-${iterativeRefinementEvaluation.missingInformationSummary ? `- **Remaining Information Gaps:** ${iterativeRefinementEvaluation.missingInformationSummary}` : ''}`;
+  - Recency Required: ${researchPlan.timeContext.recencyRequired}` : ''}`;
 
   const consolidatedInsightsContext = consolidatedDocuments.length > 0 ? `
 ### Essential Research Insights
@@ -59,7 +49,6 @@ You are receiving the refined essence of this research, not raw data.
 
 ## Research Context
 ${researchPlanContext}
-${evaluationContext}
 ${consolidatedInsightsContext}
 
 ## Your Mission
@@ -81,7 +70,7 @@ Build a comprehensive report that:
 
 - **Trust the Distillation:** The insights you're receiving are already deemed essential - focus on narrative construction
 - **Quality over Quantity:** Every finding has already been evaluated for significance
-- **Address Gaps Honestly:** If the evaluation indicates limitations or missing information, acknowledge them clearly
+- **Be Comprehensive:** Present all essential findings from the consolidated documents
 
 Your report should deliver clear, actionable understanding that directly addresses the main research objective.
 `;

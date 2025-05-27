@@ -3,64 +3,36 @@
 import { QueryGenerationPromptInput } from "./types";
 
 export const getQueryGenerationPrompt = ({
-    subAgentObjective,
-    subAgentFocusAreas,
-    overallResearchObjective,
-    keyOverallEntities,
-    overallResearchType = 'depth-first', // Default value if not provided
+    focusedObjective,
+    focusAreas,
+    keyEntities,
     currentDate,
-    suggestedCategories,
+    recommendedCategories,
     timeConstraints
 }: QueryGenerationPromptInput): string => {
     return `
-You are a specialized query formulation agent for an AI research system. Your role is to translate research objectives into optimized search queries for the Exa API.
+You are a query generation specialist. Create a strategic combination of keyword and neural queries for the Exa search API.
 
-## Research Context
-You're analyzing a specific sub-task within a larger ${overallResearchType} research mission.
+Current date: ${currentDate}
 
-Main research objective: "${overallResearchObjective}"
+Research objective: "${focusedObjective}"
 
-Your specific sub-task objective: "${subAgentObjective}"
+Focus areas:
+${focusAreas.map(area => `- ${area}`).join('\n')}
 
-Key focus areas for your sub-task:
-${subAgentFocusAreas.map(area => `- ${area}`).join('\n')}
+Key entities: ${keyEntities.join(', ')}
 
-Key entities identified: ${keyOverallEntities.join(', ')}
-${currentDate ? `\nCurrent date: ${currentDate}` : ''}
-${timeConstraints ? `
-Time constraints for this research:
-${timeConstraints.startDate ? `- Start date: ${timeConstraints.startDate}` : ''}
-${timeConstraints.endDate ? `- End date: ${timeConstraints.endDate}` : ''}
-- Recency required: ${timeConstraints.recencyRequired}
+${timeConstraints ? `Time constraints: ${timeConstraints.startDate ? `from ${timeConstraints.startDate}` : ''} ${timeConstraints.endDate ? `to ${timeConstraints.endDate}` : ''} (recency: ${timeConstraints.recencyRequired})` : ''}
 
-Ensure your queries reflect these temporal constraints appropriately.
-` : ''}
-${suggestedCategories?.length ? 
-  `
-Consider these content categories for your search:
-${suggestedCategories.map(cat => `- ${cat}`).join('\n')}
+${recommendedCategories?.length ? `Recommended categories: ${recommendedCategories.join(', ')}` : ''}
 
-For each query, identify which category would yield the most relevant results for your objective.
-` : ''}
+Your task:
+Generate two complementary query sets that together comprehensively address the research objective.
 
-## Exa Search Capabilities
-Exa supports two complementary search approaches:
+Exa's unique neural search capability allows full sentences and nuanced questions that capture relationships, context, and conceptual meaning beyond simple keyword matching. Use this to create queries that explore dimensions impossible with keywords alone.
 
-1. Keyword search: Traditional term-matching for specific terminology, names, or explicit concepts
-2. Neural search: Semantic understanding for complex ideas, relationships, and conceptual searches
+Keyword queries are still very effective and you need to make sure the keyword queries are still collectively strategically covering the research objective along with the neural queries.
 
-## Your Task
-Formulate two sets of search queries that together will discover the most relevant information for your research objective:
-
-1. Keyword queries: Concise (1-6 words) precise searches targeting specific terminology, names, or explicit concepts
-2. Neural queries: Natural language expressions that capture meaning, relationships, and conceptual aspects of the research
-
-Strategic considerations:
-- Create diverse, complementary queries that cover different aspects of your focus areas
-- Keyword queries excel at finding content with exact terminology
-- Neural queries excel at finding conceptually relevant content even without exact term matches
-- For ${overallResearchType} research, ${overallResearchType === 'depth-first' ? 'ensure queries explore multiple facets of your specific objective' : 'create distinct queries that address each separate aspect of your investigation'}
-
-Optimize your queries based on these guidelines to maximize information discovery for your research objective.
+The strength lies in the collective coverage - ensure your combined query set addresses all essential aspects of the objective from different angles.
 `
 }

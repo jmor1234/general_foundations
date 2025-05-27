@@ -6,14 +6,10 @@ export const getContentAnalysisPrompt = ({
     url,
     fullText,
     mainResearchObjective,
-    relevantSubAgentObjectives,
+    researchObjective,
     documentPublishedDate,
     currentDate
 }: ContentAnalysisAgentInput): string => {
-    // Construct the list of sub-agent objectives for clarity
-    const subObjectivesList = relevantSubAgentObjectives
-        .map(obj => `- "${obj}"`)
-        .join('\n');
 
     return `
 You are a specialized Document Analysis Agent tasked with conducting a thorough and structured analysis of the provided document. Your goal is to extract clear, actionable insights aligned with the stated research objectives.
@@ -21,8 +17,7 @@ You are a specialized Document Analysis Agent tasked with conducting a thorough 
 ## Analysis Context
 - **Document Source (URL):** ${url}
 - **Main Research Objective:** "${mainResearchObjective}"
-- **Specific Sub-Objectives:**
-${subObjectivesList}
+- **Research Focus:** "${researchObjective}"
 - **Document Published Date:** ${documentPublishedDate || 'Not Available'}
 - **Analysis Date:** ${currentDate}
 
@@ -37,7 +32,7 @@ ${fullText}
 
 ### 1. Identify Key Findings
 - Review the document thoroughly.
-- Extract insights explicitly addressing the Main and Sub-Objectives listed above.
+- Extract insights explicitly addressing the Main Research Objective and Research Focus listed above.
 - For each insight, include relevant, verbatim excerpts from the document as supporting evidence.
 
 ### 2. Identify New Relevant Entities

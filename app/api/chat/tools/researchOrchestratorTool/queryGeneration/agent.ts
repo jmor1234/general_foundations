@@ -13,15 +13,15 @@ import { getLogger } from '../../../lib/traceLogger';
 const TOOL_NAME = 'queryGenerationTool';
 
 /**
- * Generates optimized Exa API queries for a specific sub-agent's research task
+ * Generates optimized Exa API queries for a specific research objective
  */
-export async function generateQueriesForSubAgent(
+export async function generateQueriesForObjective(
   input: QueryGenerationPromptInput
 ): Promise<QueryGenerationOutput> {
   const logger = getLogger();
   // Log a reduced set of input arguments for conciseness
   logger?.logToolCallStart(TOOL_NAME, { 
-    subAgentObjective: input.subAgentObjective, 
+    focusedObjective: input.focusedObjective, 
     currentDate: input.currentDate 
     // Other detailed fields from 'input' are available in earlier ResearchPlan logs
   });
@@ -37,23 +37,21 @@ export async function generateQueriesForSubAgent(
       day: 'numeric' 
     });
     
-    // Ensure research type has a default if not provided
+    // Add current date if not provided
     const inputWithDefaults: QueryGenerationPromptInput = {
       ...input,
-      currentDate,
-      overallResearchType: input.overallResearchType || 'depth-first'
+      currentDate
     };
     
     console.log(`
 ### Executing ${TOOL_NAME} ###
-Sub-agent Objective: ${input.subAgentObjective}
-Focus Areas: ${input.subAgentFocusAreas.length} areas defined
-Research Type: ${inputWithDefaults.overallResearchType}
+Focused Objective: ${input.focusedObjective}
+Focus Areas: ${input.focusAreas.length} areas defined
 `);
 
     // Generate queries using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-pro-preview-05-06"),
+      model: google("gemini-2.5-flash-preview-05-20"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });

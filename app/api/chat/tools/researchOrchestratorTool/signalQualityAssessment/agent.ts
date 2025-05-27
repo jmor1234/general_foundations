@@ -30,13 +30,13 @@ export async function assessSignalQualityForUrl(input: SQAInputForSingleUrl): Pr
 
     url: input.url,
 
-    subAgentObjective: input.subAgentObjective,
+    researchObjective: input.researchObjective,
 
     originalExaQuery: input.exaQuery
 
   });
 
-  console.log(`[${SQA_AGENT_TOOL_NAME}] Assessing URL: ${input.url} for objective: ${input.subAgentObjective}`);
+  console.log(`[${SQA_AGENT_TOOL_NAME}] Assessing URL: ${input.url} for objective: ${input.researchObjective}`);
 
   
 
@@ -148,7 +148,7 @@ export async function assessSignalQualityForUrl(input: SQAInputForSingleUrl): Pr
 
     rationale: coreAssessmentResult.rationale,
 
-    subAgentObjective: input.subAgentObjective,
+    researchObjective: input.researchObjective,
 
     originalExaQuery: input.exaQuery, // Corrected to use input.exaQuery
 

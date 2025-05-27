@@ -1,6 +1,6 @@
 // app/api/chat/tools/researchOrchestratorTool/exaSearch/types.ts
 
-import { SubAgentGeneratedQueries } from '../researchOrchestrator';
+import { QueryGenerationOutput } from '../queryGeneration/schema';
 import { ResearchPlan } from '../researchStrategy/schema';
 import { EXA_CATEGORIES, ExaCategory as OriginalExaCategory } from '../constants'; // Assuming EXA_CATEGORIES and ExaCategory are exported from here
 
@@ -36,7 +36,7 @@ export interface ExaSearchHit {
 
 // Represents the outcome of executing one Exa query (keyword or neural)
 export interface SingleExaQueryOutcome {
-  subAgentId: string;
+  researchObjective: string;
   originalQuery: string;
   queryType: 'keyword' | 'neural';
   configUsed: ExaSearchConfig; // The configuration prepared for Exa
@@ -47,6 +47,6 @@ export interface SingleExaQueryOutcome {
 
 // Type for the main orchestrator function's input, referencing existing types
 export interface OrchestrateInitialExaSearchInput {
-  generatedQueriesPerSubAgent: SubAgentGeneratedQueries[];
+  generatedQueries: QueryGenerationOutput;
   researchPlan: ResearchPlan;
 } 

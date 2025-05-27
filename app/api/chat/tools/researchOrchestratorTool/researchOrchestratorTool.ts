@@ -2,38 +2,52 @@
 
 import { tool } from "ai";
 import { z } from "zod";
-import { generateResearchStrategy } from "./researchStrategy/agent";
 import { orchestrateResearchExecution } from "./researchOrchestrator";
 import { getLogger } from '../../lib/traceLogger';
+import { EXA_CATEGORIES } from './constants';
+import type { ResearchPlan } from './researchStrategy/schema';
 
 const TOOL_NAME = 'researchOrchestratorTool';
 
 export const researchOrchestratorTool = tool({
-  description: 'Executes comprehensive multi-phase research pipeline for complex, nuanced topics. Returns a detailed markdown report with inline citations.',
+  description: 'Executes focused research pipeline with targeted queries. Returns a markdown report with inline citations.',
   
   parameters: z.object({
-    query: z.string()
-      .describe("The user's primary research request or question"),
-    context: z.string()
-      .describe("Additional information, constraints, or clarifications"),
-    conversationHistory: z.array(z.object({
-      role: z.string(),
-      content: z.string()
-    }))
-      .optional()
-      .describe("Prior messages for additional context")
+    focusedObjective: z.string()
+      .describe("Clear, focused statement of the specific research objective for this iteration"),
+    
+    focusAreas: z.array(z.string())
+      .describe("Specific aspects or questions to investigate for this focused objective"),
+      
+    keyEntities: z.array(z.string())
+      .describe("Important entities, concepts, or terms central to this research objective"),
+      
+    recommendedCategories: z.array(z.string())
+      .describe("Exa content categories most relevant to this research objective"),
+      
+    rationale: z.string()
+      .describe("Brief explanation of why this specific objective will advance the overall research"),
+      
+    timeConstraints: z.object({
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+      recencyRequired: z.enum(['high', 'medium', 'low']).default('medium')
+    }).optional()
+      .describe("Temporal constraints for the research if applicable")
   }),
   
   execute: async (args) => {
     const logger = getLogger();
     logger?.logToolCallStart(TOOL_NAME, args);
     
-    const { query, context, conversationHistory } = args;
+    const { focusedObjective, focusAreas, keyEntities, recommendedCategories, rationale, timeConstraints } = args;
     console.log(`
 ### Executing ${TOOL_NAME} ###
-Query: ${query}
-Context: ${context}
-Conversation History: ${conversationHistory ? 'Provided' : 'None'}
+Focused Objective: ${focusedObjective}
+Focus Areas: ${focusAreas.length} areas defined
+Key Entities: ${keyEntities.join(', ')}
+Categories: ${recommendedCategories.join(', ')}
+Rationale: ${rationale}
 `);
 
     // Generate consistent timestamp for all operations
@@ -48,55 +62,42 @@ Conversation History: ${conversationHistory ? 'Provided' : 'None'}
     let result: string | null = null;
     
     try {
-      // Step 1: Generate research strategy
-      console.log(`[${TOOL_NAME}] Step 1: Generating research strategy...`);
-      logger?.logToolInternalStep(TOOL_NAME, 'GENERATING_STRATEGY', { 
-        query: args.query,
-        currentDate: formattedDate
-      });
+      // Create a simplified research plan structure directly from the args
+      // Cast recommendedCategories to the proper enum type
+      const researchPlan: ResearchPlan = {
+        mainObjective: focusedObjective,
+        focusAreas: focusAreas,
+        keyEntities: keyEntities,
+        recommendedCategories: recommendedCategories as (typeof EXA_CATEGORIES)[number][],
+        rationale: rationale,
+        timeContext: timeConstraints
+      };
       
-      const researchPlan = await generateResearchStrategy(args, formattedDate);
-      
-      logger?.logToolInternalStep(TOOL_NAME, 'STRATEGY_GENERATED', {
+      logger?.logToolInternalStep(TOOL_NAME, 'RESEARCH_PLAN_CREATED', {
         mainObjective: researchPlan.mainObjective,
-        researchType: researchPlan.researchType,
-        subAgentCount: researchPlan.subAgents.length,
-        subAgents: researchPlan.subAgents.map(agent => ({
-          id: agent.id,
-          objective: agent.objective
-        }))
+        focusAreasCount: researchPlan.focusAreas.length,
+        keyEntitiesCount: researchPlan.keyEntities.length,
+        categoriesCount: researchPlan.recommendedCategories.length
       });
       
-      console.log(`[${TOOL_NAME}] Research strategy generated successfully`);
-      console.log(`   - Type: ${researchPlan.researchType}`);
-      console.log(`   - Main Objective: ${researchPlan.mainObjective}`);
-      console.log(`   - Sub-agents: ${researchPlan.subAgents.length}`);
+      console.log(`[${TOOL_NAME}] Starting focused research execution...`);
       
-      // Step 2: Execute research orchestration
-      console.log(`[${TOOL_NAME}] Step 2: Starting research orchestration...`);
-      logger?.logToolInternalStep(TOOL_NAME, 'STARTING_ORCHESTRATION', {
-        researchType: researchPlan.researchType,
-        mainObjective: researchPlan.mainObjective
-      });
-      
+      // Execute research orchestration with the simplified plan
       const executionResult = await orchestrateResearchExecution(
         researchPlan,
         formattedDate
       );
       
       logger?.logToolInternalStep(TOOL_NAME, 'ORCHESTRATION_COMPLETE', {
-        iterationsUsed: executionResult.iterationCount || 1,
         hasFinalSynthesis: !!executionResult.finalSynthesisReport,
-        analyzedDocumentCount: executionResult.analyzedDocuments.length,
-        highSignalUrlCount: executionResult.highSignalSqaItems.length
+        reportLength: executionResult.finalSynthesisReport.reportMarkdown.length
       });
       
       console.log(`[${TOOL_NAME}] Research orchestration completed`);
-      console.log(`   - Iterations used: ${executionResult.iterationCount || 1}`);
-      console.log(`   - Documents analyzed: ${executionResult.analyzedDocuments.length}`);
-      console.log(`   - Final synthesis: ${executionResult.finalSynthesisReport ? 'Generated' : 'Not generated'}`);
+      console.log(`   - Final synthesis: Generated`);
+      console.log(`   - Report length: ${executionResult.finalSynthesisReport.reportMarkdown.length} characters`);
       
-      // Step 3: Prepare and validate result
+      // Prepare and validate result
       if (!executionResult.finalSynthesisReport) {
         throw new Error('Research completed but no final synthesis was generated');
       }

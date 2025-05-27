@@ -8,7 +8,7 @@ import { finalSynthesisAgentOutputSchema, FinalSynthesisAgentOutput } from './sc
 import { getFinalSynthesisPrompt } from './prompt';
 
 const TOOL_NAME = 'finalSynthesisAgent';
-const LLM_MODEL_NAME = "gemini-2.5-pro-preview-05-06";
+const LLM_MODEL_NAME = "gemini-2.5-flash-preview-05-20";
 
 /**
  * Generates a final synthesized report based on all collated research data.
@@ -24,15 +24,13 @@ export async function generateFinalReport(
 
     const logInputArgs = {
         mainResearchObjective: input.researchPlan.mainObjective.substring(0, 150) + (input.researchPlan.mainObjective.length > 150 ? '...' : ''),
-        consolidatedDocumentsCount: input.consolidatedDocuments.length,
-        isSufficientFromEvaluation: input.iterativeRefinementEvaluation.isSufficient,
-        stoppedDueToDiminishingReturns: input.iterativeRefinementEvaluation.stoppedDueToDiminishingReturns
+        consolidatedDocumentsCount: input.consolidatedDocuments.length
     };
 
     logger?.logToolCallStart(TOOL_NAME, logInputArgs);
     console.log(`
 [${TOOL_NAME}] Starting final report synthesis for objective: "${input.researchPlan.mainObjective.substring(0, 70)}..."`);
-    console.log(`   [${TOOL_NAME}] Input: ${input.consolidatedDocuments.length} consolidated documents. Evaluation sufficient: ${input.iterativeRefinementEvaluation.isSufficient}.`);
+    console.log(`   [${TOOL_NAME}] Input: ${input.consolidatedDocuments.length} consolidated documents.`);
 
     const prompt = getFinalSynthesisPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'FINAL_SYNTHESIS_PROMPT_GENERATED', { 
