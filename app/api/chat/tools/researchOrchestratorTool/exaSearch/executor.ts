@@ -94,7 +94,7 @@ export async function orchestrateInitialExaSearch(
           }
         }
       });
-      console.log(`      🚀 [${phaseName}] Preparing ${task.queryType} query: "${task.originalQuery.substring(0, 50)}..."`);
+      console.log(`      🚀 [${phaseName}] Preparing ${task.queryType} query: "${task.originalQuery}"`);
 
       try {
         const useAutopromptFlag = task.queryType === 'neural';
@@ -107,7 +107,7 @@ export async function orchestrateInitialExaSearch(
           resultsCount: results.length,
           retrievedResults: results
         });
-        console.log(`      ✅ [${phaseName}] SUCCESS for ${task.queryType} query "${task.originalQuery.substring(0,30)}...". Got ${results.length} results.`);
+        console.log(`      ✅ [${phaseName}] SUCCESS for ${task.queryType} query "${task.originalQuery}". Got ${results.length} results.`);
         
         return {
           researchObjective: task.researchObjective,
@@ -124,7 +124,7 @@ export async function orchestrateInitialExaSearch(
           queryType: task.queryType,
           error: { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) },
         });
-        console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery.substring(0,30)}...":`, error.message);
+        console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery}":`, error.message);
         
         return {
           researchObjective: task.researchObjective,

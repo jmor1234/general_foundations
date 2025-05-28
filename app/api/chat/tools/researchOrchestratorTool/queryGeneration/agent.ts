@@ -1,7 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/queryGeneration/agent.ts
 
 import { generateObject } from "ai";
-import { google } from "@ai-sdk/google";  // Using the same model as the research strategy tool
+import { openai } from "@ai-sdk/openai";
 
 import { QueryGenerationPromptInput } from "./types";
 import { queryGenerationOutputSchema, QueryGenerationOutput } from "./schema";
@@ -51,7 +51,7 @@ Focus Areas: ${input.focusAreas.length} areas defined
 
     // Generate queries using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-flash-preview-05-20"),
+      model: openai("gpt-4.1"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });
@@ -69,12 +69,18 @@ Focus Areas: ${input.focusAreas.length} areas defined
     console.log(`   - Keyword Queries: ${queryResult.keywordQueries.length}`);
     console.log(`   - Neural Queries: ${queryResult.neuralQueries.length}`);
     
-    // Log a few sample queries for debugging
+    // Log all generated queries
     if (queryResult.keywordQueries.length > 0) {
-      console.log(`   - Sample Keyword Query: "${queryResult.keywordQueries[0]}"`);
+      console.log(`   - Keyword Queries:`);
+      queryResult.keywordQueries.forEach((query, index) => {
+        console.log(`     ${index + 1}. "${query}"`);
+      });
     }
     if (queryResult.neuralQueries.length > 0) {
-      console.log(`   - Sample Neural Query: "${queryResult.neuralQueries[0]}"`);
+      console.log(`   - Neural Queries:`);
+      queryResult.neuralQueries.forEach((query, index) => {
+        console.log(`     ${index + 1}. "${query}"`);
+      });
     }
     
   } catch (e) {

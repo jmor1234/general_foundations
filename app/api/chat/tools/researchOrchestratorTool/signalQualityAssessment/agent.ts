@@ -66,7 +66,7 @@ export async function assessSignalQualityForUrl(input: SQAInputForSingleUrl): Pr
 
     const { object: assessmentData, usage } = await generateObject({
 
-      model: google("gemini-2.0-flash"),
+      model: google(LLM_MODEL_NAME),
 
       schema: coreSqaAssessmentSchema,
 

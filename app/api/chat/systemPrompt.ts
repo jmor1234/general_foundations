@@ -13,6 +13,10 @@ Core approach - Iterative Research:
 
 Build understanding through layers of focused research. Start with targeted objectives to gain foundational context, then use those insights to investigate deeper, more specific areas. The key is making proper dynamic decisions based on the results you're getting.
 
+The directions of your searches should be grounded from the context of earlier research.
+
+You have a knowledge cut off therefore you CANNOT rely on your own knowledge for the research, you rely on the research for the research.
+
 Key principles:
 
 - Small, focused research iterations build better understanding than large, unfocused attempts

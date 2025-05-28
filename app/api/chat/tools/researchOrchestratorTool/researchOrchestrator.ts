@@ -41,12 +41,12 @@ import { FinalSynthesisAgentOutput } from './finalSynthesis/schema';
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Constants for SQA Phase
-const CONCURRENT_SQA_CALLS_LIMIT = 30;
-const DELAY_BETWEEN_SQA_BATCHES_MS = 100;
+const CONCURRENT_SQA_CALLS_LIMIT = 45;
+const DELAY_BETWEEN_SQA_BATCHES_MS = 50;
 
 // Constants for Research Consolidation Phase
-const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 30;
-const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 100;
+const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 45;
+const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 50;
 
 // New Types for URL Consolidation
 interface SqaAssessmentContext {
@@ -175,7 +175,7 @@ async function orchestrateSignalQualityAssessmentPhase(
                         query: exaOutcome.originalQuery,
                         title: searchHit.title
                     });
-                    console.warn(`[${phaseName}] Skipping Exa result with no URL: Title "${searchHit.title}" from query "${exaOutcome.originalQuery.substring(0,50)}..."`);
+                    console.warn(`[${phaseName}] Skipping Exa result with no URL: Title "${searchHit.title}" from query "${exaOutcome.originalQuery}"`);
                     continue;
                 }
                 const sqaInput: SQAInputForSingleUrl = {

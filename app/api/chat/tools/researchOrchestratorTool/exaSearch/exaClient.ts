@@ -91,6 +91,11 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
     // The SDK's searchAndContents method matches the provided documentation structure
     const response = await exa.searchAndContents(config.query, sdkOptions as any); // Using `as any` for options due to complex SDK types
 
+    // Log autoprompted query if it exists and was used
+    if (useAutopromptFlag && response.autopromptString) {
+      console.log(`[exaClient] Autoprompted query: "${response.autopromptString}"`);
+    }
+
     return response.results.map((hit: any) => ({
       url: hit.url,
       title: hit.title, // Already string | null in ExaSearchHit
