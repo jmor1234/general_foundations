@@ -2,7 +2,7 @@
 
 import { convertToCoreMessages, streamText, CoreMessage } from 'ai';
 import { SYSTEM_PROMPT } from './systemPrompt';
-import { anthropic } from '@ai-sdk/anthropic';
+import { openai } from '@ai-sdk/openai';
 
 // Import the logger and related utilities
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);
 
         const result = await streamText({
-            model: anthropic("claude-4-sonnet-20250514"),
+            model: openai("gpt-4.1"),
             system: dynamicSystemPrompt,
             messages: coreMessages,
             maxSteps: 50,

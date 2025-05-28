@@ -115,7 +115,7 @@ Context: ${context}
             
             const queriesToRun = queries;
             const config = { model: "exa-pro" as const };
-            const RATE_LIMIT_DELAY = 500; // 200ms between calls = 5 requests per second
+            const RATE_LIMIT_DELAY = 1000
             
             const promises: Promise<ExaAnswerResponse>[] = [];
             const queryTasks: { query: string; startTime: number }[] = [];
