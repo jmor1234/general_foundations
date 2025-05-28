@@ -7,24 +7,18 @@ app/api/chat/
 │                              # - Initializes primary Claude agent  
 │                              # - Contains logic for detailed trace logging
 │
-├── systemPrompt.ts            # Defines core instructions for the primary agent, the orchestrator and communicator back to the user
-                               # Current capabilites (so far, will grow)
-│                              # - Handles clarification decisions
-│                              # - Executes focused iterative research approach
+├── systemPrompt.ts            # Defines core instructions for the primary agent
+│                              # - Orchestrates iterative, focused research through layers
+│                              # - Emphasizes dynamic decision-making based on findings
+│                              # - Guides transformation of research into user-focused responses
 │
 ├── lib/                       # Utility functions and classes
 │   └── traceLogger.ts         # Class for handling detailed trace logging
 │
 └── tools/                     # Contains tool implementations callable by the primary agent
     │
-    ├── exaAnswerTool/           # Direct answer tool using Exa search
-    │   ├── agent.ts             # Main exaAnswerTool implementation
-    │   └── answerQueryAgent/    # Answer generation sub-module
-    │       ├── answerQuery-prompt.ts  # Prompt for answer generation
-    │       └── answerQuery-schema.ts  # Schema for answer structure
-    │
     ├── thinkTool/               # Tool for agent reasoning/thinking
-    │   └── think-tool.ts        # Implementation of thinking tool
+    │   └── think-tool.ts        # Critical for analyzing findings and planning research strategy
     │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates single-cycle research execution for focused objectives

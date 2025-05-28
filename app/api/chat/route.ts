@@ -9,7 +9,6 @@ import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
 // Import all tools
 import { researchOrchestratorTool } from './tools/researchOrchestratorTool/researchOrchestratorTool';
-import { exaAnswerTool } from './tools/exaAnswerTool/agent';
 import { thinkTool } from './tools/thinkTool/think-tool';
 
 export async function POST(req: Request) {
@@ -42,7 +41,6 @@ export async function POST(req: Request) {
         console.log('\n🧠 Initializing primary agent stream...');
         
         const tools = {
-            exaAnswerTool,
             researchOrchestratorTool,
             thinkTool
         };
