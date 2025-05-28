@@ -3,8 +3,10 @@
     "allow": [
       "Bash(grep:*)",
       "Bash(rm:*)",
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "WebFetch(domain:docs.exa.ai)"
     ],
     "deny": []
-  }
+  },
+  "enableAllProjectMcpServers": false
 }
