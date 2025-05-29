@@ -15,12 +15,11 @@ const LLM_MODEL_NAME = "gemini-2.0-flash";
  */
 export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise<AnalyzedDocument> {
   const logger = getLogger();
-  const { url, mainResearchObjective, researchObjective } = input;
+  const { url, focusedObjective } = input;
 
   logger?.logToolCallStart(TOOL_NAME, {
     url,
-    mainObjective: mainResearchObjective,
-    researchObjective: researchObjective,
+    focusedObjective: focusedObjective,
     documentPublishedDate: input.documentPublishedDate,
     fullTextLength: input.fullText.length,
   });
@@ -75,8 +74,7 @@ export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise
   const finalAnalyzedDocument: AnalyzedDocument = {
     ...llmOutput, // Spread the LLM output (findings, newEntities, summaryOfAnalysis)
     url: input.url,
-    researchObjective: input.researchObjective,
-    mainResearchObjective: input.mainResearchObjective,
+    focusedObjective: input.focusedObjective,
     documentPublishedDate: input.documentPublishedDate,
   };
 

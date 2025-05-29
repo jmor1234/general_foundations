@@ -10,6 +10,6 @@ export interface ResearchConsolidationAgentInput {
   /** The analyzed document to consolidate */
   analyzedDocument: AnalyzedDocument;
   
-  /** The main research objective to evaluate importance against */
-  mainResearchObjective: string;
+  /** The focused research objective to evaluate importance against */
+  focusedObjective: string;
 }

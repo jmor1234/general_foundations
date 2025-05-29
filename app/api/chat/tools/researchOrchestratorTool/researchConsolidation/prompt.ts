@@ -5,7 +5,7 @@ import { ResearchConsolidationAgentInput } from './types';
 export const getResearchConsolidationPrompt = (
   input: ResearchConsolidationAgentInput
 ): string => {
-  const { analyzedDocument, mainResearchObjective } = input;
+  const { analyzedDocument, focusedObjective } = input;
 
   return `You are a Research Consolidation Agent, part of a comprehensive research pipeline.
 
@@ -16,7 +16,7 @@ This document has already been analyzed for relevant findings and insights. Your
 Identify and preserve what matters most from this document for answering the main research objective.
 
 ## Main Research Objective
-"${mainResearchObjective}"
+"${focusedObjective}"
 
 ## Document to Consolidate
 URL: ${analyzedDocument.url}

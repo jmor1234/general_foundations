@@ -50,7 +50,7 @@ const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 50;
 
 // New Types for URL Consolidation
 interface SqaAssessmentContext {
-  researchObjective: string;
+  focusedObjective: string;
   originalExaQuery: string;
   influentialSnippets: string[];
   rationale?: string;
@@ -85,11 +85,11 @@ export async function orchestrateQueryGenerationPhase(
     const logger = getLogger();
     
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_QUERY_GENERATION_PHASE', {
-        mainObjective: researchPlan.mainObjective,
+        focusedObjective: researchPlan.focusedObjective,
         focusAreasCount: researchPlan.focusAreas.length,
         timeContext: researchPlan.timeContext
     });
-    console.log(`\n🔄 [ResearchOrchestrator] Generating queries for focused objective: "${researchPlan.mainObjective.substring(0, 70)}..."`);
+    console.log(`\n🔄 [ResearchOrchestrator] Generating queries for focused objective: "${researchPlan.focusedObjective.substring(0, 70)}..."`);
 
     if (researchPlan.timeContext) {
         console.log(`\n⏱️ [ResearchOrchestrator] Research has temporal context:`, {
@@ -100,7 +100,7 @@ export async function orchestrateQueryGenerationPhase(
     }
 
     const queryGenerationInput: QueryGenerationPromptInput = {
-        focusedObjective: researchPlan.mainObjective,
+        focusedObjective: researchPlan.focusedObjective,
         focusAreas: researchPlan.focusAreas,
         keyEntities: researchPlan.keyEntities,
         currentDate: currentDate,
@@ -113,7 +113,7 @@ export async function orchestrateQueryGenerationPhase(
     };
 
     logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_QUERY_GENERATION', {
-        objective: researchPlan.mainObjective,
+        objective: researchPlan.focusedObjective,
         timeConstraints: queryGenerationInput.timeConstraints,
         categories: researchPlan.recommendedCategories
     });
@@ -184,7 +184,7 @@ async function orchestrateSignalQualityAssessmentPhase(
                     exaQueryType: exaOutcome.queryType,
                     exaHighlights: searchHit.highlights,
                     exaSummary: searchHit.summary,
-                    researchObjective: researchPlan.mainObjective,
+                    focusedObjective: researchPlan.focusedObjective,
                     exaScore: searchHit.exaScore,
                     publishedDate: searchHit.publishedDate
                 };
@@ -213,7 +213,7 @@ async function orchestrateSignalQualityAssessmentPhase(
         const promisesInBatch = batchTasks.map(async (task) => {
             logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SQA_AGENT_CALL', {
                 url: task.url,
-                researchObjective: task.researchObjective.substring(0, 100) + '...'
+                focusedObjective: task.focusedObjective.substring(0, 100) + '...'
             });
             try {
                 const assessmentResult = await assessSignalQualityForUrl(task);
@@ -254,7 +254,7 @@ async function orchestrateSignalQualityAssessmentPhase(
         const sqaSummary = highSignalOutcomes.slice(0, 5).map(item => ({ // Log sample of 5
             url: item.url,
             rationale: item.rationale?.substring(0,100) + '...',
-            objective: item.researchObjective.substring(0,70) + '...',
+            objective: item.focusedObjective.substring(0,70) + '...',
             query: item.originalExaQuery.substring(0,70) + '...',
             snippetsCount: item.influentialSnippets?.length || 0
         }));
@@ -287,7 +287,7 @@ function consolidateAndDeduplicateSqaResults(
 
     for (const sqaItem of highSignalSqaItems) {
         const assessmentContext: SqaAssessmentContext = {
-            researchObjective: sqaItem.researchObjective,
+            focusedObjective: sqaItem.focusedObjective,
             originalExaQuery: sqaItem.originalExaQuery,
             influentialSnippets: sqaItem.influentialSnippets || [],
             rationale: sqaItem.rationale,
@@ -373,8 +373,7 @@ async function orchestrateContentAnalysisPhase(
         return {
             url: item.url,
             fullText: item.fullText!, // Already filtered for non-null by validItemsToAnalyze
-            mainResearchObjective: researchPlan.mainObjective,
-            researchObjective: researchPlan.mainObjective,
+            focusedObjective: researchPlan.focusedObjective,
             documentPublishedDate: docPublishedDate,
             currentDate: currentDate,
         };
@@ -442,12 +441,12 @@ async function orchestrateContentAnalysisPhase(
  * Distills each analyzed document to its essential contributions.
  * 
  * @param analyzedDocuments Array of AnalyzedDocument objects from content analysis phase.
- * @param mainObjective The main research objective for evaluation context.
+ * @param focusedObjective The focused research objective for evaluation context.
  * @returns A promise that resolves to an array of ConsolidatedDocument objects.
  */
 async function orchestrateResearchConsolidationPhase(
     analyzedDocuments: AnalyzedDocument[],
-    mainObjective: string
+    focusedObjective: string
 ): Promise<ConsolidatedDocument[]> {
     const logger = getLogger();
     const phaseName = 'ResearchConsolidationPhase';
@@ -472,7 +471,7 @@ async function orchestrateResearchConsolidationPhase(
     // Prepare consolidation inputs
     const consolidationInputs: ResearchConsolidationAgentInput[] = analyzedDocuments.map(doc => ({
         analyzedDocument: doc,
-        mainResearchObjective: mainObjective
+        focusedObjective: focusedObjective
     }));
 
     for (let i = 0; i < consolidationInputs.length; i += CONCURRENT_CONSOLIDATION_CALLS_LIMIT) {
@@ -558,11 +557,11 @@ export async function orchestrateResearchExecution(
     let finalReportOutput: FinalSynthesisAgentOutput;
 
     const initialPipelineLogData = {
-        researchPlanObjective: researchPlan.mainObjective,
+        researchPlanObjective: researchPlan.focusedObjective,
         focusAreasCount: researchPlan.focusAreas.length
     };
     logger?.logToolInternalStep('ResearchOrchestrator', 'START_RESEARCH_EXECUTION_PIPELINE', initialPipelineLogData);
-    console.log(`\n🔄 [ResearchOrchestrator] Starting research execution for: "${researchPlan.mainObjective.substring(0, 70)}..."`);
+    console.log(`\n🔄 [ResearchOrchestrator] Starting research execution for: "${researchPlan.focusedObjective.substring(0, 70)}..."`);
 
     // Phase 1: Generate Queries
     logger?.startLogSection('query_generation_phase');
@@ -632,7 +631,7 @@ export async function orchestrateResearchExecution(
     logger?.startLogSection('research_consolidation_phase');
     consolidatedDocuments = await orchestrateResearchConsolidationPhase(
         analyzedDocuments,
-        researchPlan.mainObjective
+        researchPlan.focusedObjective
     );
 
     if (consolidatedDocuments.length === 0) {
@@ -653,7 +652,7 @@ export async function orchestrateResearchExecution(
     logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
         analyzedDocCount: analyzedDocuments.length,
         consolidatedDocCount: consolidatedDocuments.length,
-        mainObjective: researchPlan.mainObjective.substring(0, 70) + '...'
+        focusedObjective: researchPlan.focusedObjective.substring(0, 70) + '...'
     });
     console.log(`🔄 [ResearchOrchestrator] Starting Final Synthesis Phase with ${consolidatedDocuments.length} consolidated documents...`);
 

@@ -21,7 +21,7 @@ export interface SQAInputForSingleUrl {
   exaSummary?: string;
 
   /** The research objective for which this URL was fetched. */
-  researchObjective: string;
+  focusedObjective: string;
 
   /** The original relevance score from Exa for this search hit, if available. */
   exaScore?: number;
@@ -54,7 +54,7 @@ export interface SQAOutputItem {
   rationale?: string;
 
   /** The research objective for which this URL was assessed (passed through for context). */
-  researchObjective: string;
+  focusedObjective: string;
 
   /** The original Exa query string that yielded this URL (passed through for context). */
   originalExaQuery: string;

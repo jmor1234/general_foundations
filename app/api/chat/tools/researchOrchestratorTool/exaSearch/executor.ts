@@ -19,7 +19,7 @@ import {
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 interface ExaExecutionTask {
-  researchObjective: string;
+  focusedObjective: string;
   originalQuery: string;
   queryType: 'keyword' | 'neural';
   recommendedCategory?: ExaCategory;
@@ -34,7 +34,7 @@ export async function orchestrateInitialExaSearch(
   const phaseName = 'ExaInitialSearchPhase';
 
   logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
-    researchMainObjective: researchPlan.mainObjective,
+    researchMainObjective: researchPlan.focusedObjective,
     keywordQueriesCount: generatedQueries.keywordQueries.length,
     neuralQueriesCount: generatedQueries.neuralQueries.length,
     concurrencyLimit: CONCURRENT_EXA_CALLS_LIMIT,
@@ -44,7 +44,7 @@ export async function orchestrateInitialExaSearch(
   // 1. Create tasks from both keyword and neural queries
   const allTasksToExecute: ExaExecutionTask[] = [];
   const taskBase = {
-    researchObjective: researchPlan.mainObjective,
+    focusedObjective: researchPlan.focusedObjective,
     recommendedCategory: researchPlan.recommendedCategories?.[0],
     timeContext: researchPlan.timeContext,
   };
@@ -82,7 +82,7 @@ export async function orchestrateInitialExaSearch(
       };
 
       logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_EXA_CALL', {
-        researchObjective: task.researchObjective,
+        focusedObjective: task.focusedObjective,
         query: task.originalQuery,
         queryType: task.queryType,
         config: {
@@ -101,7 +101,7 @@ export async function orchestrateInitialExaSearch(
         const results: ExaSearchHit[] = await searchExa(currentExaConfig, useAutopromptFlag);
         
         logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_API_CALL_SUCCESS', {
-          researchObjective: task.researchObjective,
+          focusedObjective: task.focusedObjective,
           query: task.originalQuery,
           queryType: task.queryType,
           resultsCount: results.length,
@@ -110,7 +110,7 @@ export async function orchestrateInitialExaSearch(
         console.log(`      ✅ [${phaseName}] SUCCESS for ${task.queryType} query "${task.originalQuery}". Got ${results.length} results.`);
         
         return {
-          researchObjective: task.researchObjective,
+          focusedObjective: task.focusedObjective,
           originalQuery: task.originalQuery,
           queryType: task.queryType,
           configUsed: currentExaConfig,
@@ -119,7 +119,7 @@ export async function orchestrateInitialExaSearch(
         };
       } catch (error: any) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_API_CALL_ERROR', {
-          researchObjective: task.researchObjective,
+          focusedObjective: task.focusedObjective,
           query: task.originalQuery,
           queryType: task.queryType,
           error: { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) },
@@ -127,7 +127,7 @@ export async function orchestrateInitialExaSearch(
         console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery}":`, error.message);
         
         return {
-          researchObjective: task.researchObjective,
+          focusedObjective: task.focusedObjective,
           originalQuery: task.originalQuery,
           queryType: task.queryType,
           configUsed: currentExaConfig,

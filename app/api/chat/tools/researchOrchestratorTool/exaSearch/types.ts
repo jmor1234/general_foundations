@@ -36,7 +36,7 @@ export interface ExaSearchHit {
 
 // Represents the outcome of executing one Exa query (keyword or neural)
 export interface SingleExaQueryOutcome {
-  researchObjective: string;
+  focusedObjective: string;
   originalQuery: string;
   queryType: 'keyword' | 'neural';
   configUsed: ExaSearchConfig; // The configuration prepared for Exa

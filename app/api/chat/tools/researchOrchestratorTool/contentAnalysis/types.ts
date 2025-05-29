@@ -15,11 +15,8 @@ export interface ContentAnalysisAgentInput {
   /** The full textual content retrieved from the URL. This is the primary document for analysis. */
   fullText: string;
 
-  /** The main overarching research objective for the entire research task. Provides broader context. */
-  mainResearchObjective: string;
-
-  /** The specific research objective that this URL's fullText is intended to address. */
-  researchObjective: string;
+  /** The focused research objective that this URL's fullText is intended to address. */
+  focusedObjective: string;
 
   /** The published date of the document (e.g., "YYYY-MM-DD"), if available. Provides temporal context. */
   documentPublishedDate?: string;
@@ -40,7 +37,6 @@ export type ContentAnalysisAgentOutput = z.infer<typeof contentAnalysisAgentOutp
  */
 export interface AnalyzedDocument extends ContentAnalysisAgentOutput {
   url: string;
-  researchObjective: string;
-  mainResearchObjective: string; // Pass through for easier access by subsequent phases
+  focusedObjective: string;
   documentPublishedDate?: string; // Pass through
 }

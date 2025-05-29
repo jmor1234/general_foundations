@@ -17,7 +17,7 @@ export interface FinalSynthesisAgentInput {
 
   /** 
    * The research plan that guided this research execution. 
-   * Contains the `mainObjective` the final report must address.
+   * Contains the `focusedObjective` the final report must address.
    */
   researchPlan: ResearchPlan;
 }

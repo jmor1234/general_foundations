@@ -12,7 +12,7 @@ export const getFinalSynthesisPrompt = (
 
   const researchPlanContext = `
 ### Research Plan Context
-- **Main Research Objective:** "${researchPlan.mainObjective}"
+- **Main Research Objective:** "${researchPlan.focusedObjective}"
 ${researchPlan.focusAreas?.length ? `- **Focus Areas:**
 ${researchPlan.focusAreas.map(area => `  - ${area}`).join('\n')}` : ''}
 ${researchPlan.keyEntities?.length ? `- **Key Entities:** ${researchPlan.keyEntities.join(', ')}` : ''}

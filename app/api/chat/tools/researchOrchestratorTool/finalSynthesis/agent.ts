@@ -23,18 +23,18 @@ export async function generateFinalReport(
     let llmError: unknown = null;
 
     const logInputArgs = {
-        mainResearchObjective: input.researchPlan.mainObjective.substring(0, 150) + (input.researchPlan.mainObjective.length > 150 ? '...' : ''),
+        mainResearchObjective: input.researchPlan.focusedObjective.substring(0, 150) + (input.researchPlan.focusedObjective.length > 150 ? '...' : ''),
         consolidatedDocumentsCount: input.consolidatedDocuments.length
     };
 
     logger?.logToolCallStart(TOOL_NAME, logInputArgs);
     console.log(`
-[${TOOL_NAME}] Starting final report synthesis for objective: "${input.researchPlan.mainObjective.substring(0, 70)}..."`);
+[${TOOL_NAME}] Starting final report synthesis for objective: "${input.researchPlan.focusedObjective.substring(0, 70)}..."`);
     console.log(`   [${TOOL_NAME}] Input: ${input.consolidatedDocuments.length} consolidated documents.`);
 
     const prompt = getFinalSynthesisPrompt(input);
     logger?.logToolInternalStep(TOOL_NAME, 'FINAL_SYNTHESIS_PROMPT_GENERATED', { 
-        mainObjective: input.researchPlan.mainObjective.substring(0, 70) + '...' // Add objective for better context in logs
+        focusedObjective: input.researchPlan.focusedObjective.substring(0, 70) + '...' // Add objective for better context in logs
     });
 
     try {

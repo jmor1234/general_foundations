@@ -8,7 +8,7 @@ const exaCategoryEnum = z.enum(EXA_CATEGORIES);
 
 export const researchPlannerSchema = z.object({
   // Single focused research objective
-  mainObjective: z.string()
+  focusedObjective: z.string()
     .describe('Clear, focused statement of the specific research objective for this iteration'),
   
   // Specific aspects to investigate

@@ -65,7 +65,7 @@ Rationale: ${rationale}
       // Create a simplified research plan structure directly from the args
       // Cast recommendedCategories to the proper enum type
       const researchPlan: ResearchPlan = {
-        mainObjective: focusedObjective,
+        focusedObjective: focusedObjective,
         focusAreas: focusAreas,
         keyEntities: keyEntities,
         recommendedCategories: recommendedCategories as (typeof EXA_CATEGORIES)[number][],
@@ -74,7 +74,7 @@ Rationale: ${rationale}
       };
       
       logger?.logToolInternalStep(TOOL_NAME, 'RESEARCH_PLAN_CREATED', {
-        mainObjective: researchPlan.mainObjective,
+        focusedObjective: researchPlan.focusedObjective,
         focusAreasCount: researchPlan.focusAreas.length,
         keyEntitiesCount: researchPlan.keyEntities.length,
         categoriesCount: researchPlan.recommendedCategories.length

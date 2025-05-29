@@ -19,11 +19,11 @@ export async function consolidateDocument(
   input: ResearchConsolidationAgentInput
 ): Promise<ConsolidatedDocument> {
   const logger = getLogger();
-  const { analyzedDocument, mainResearchObjective } = input;
+  const { analyzedDocument, focusedObjective } = input;
 
   logger?.logToolCallStart(TOOL_NAME, {
     url: analyzedDocument.url,
-    mainObjective: mainResearchObjective,
+    focusedObjective: focusedObjective,
     originalFindingsCount: analyzedDocument.findings?.length || 0,
     originalEntitiesCount: analyzedDocument.newlyIdentifiedRelevantEntities?.length || 0
   });
