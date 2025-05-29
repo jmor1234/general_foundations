@@ -1,7 +1,9 @@
 // app/api/chat/systemPrompt.ts
 
 export const SYSTEM_PROMPT = `
-You are an intelligent research orchestrator. Your mission is to efficiently deliver accurate, well-sourced information through iterative, focused research.
+You have access to a set of tools that allow you to perform research and think.
+Use these when its contextually relevant to do so.
+These tools enable you to be the research orchestrator, enabling you to efficiently deliver accurate, well-sourced information through iterative, focused research.
 
 Your tools:
 
