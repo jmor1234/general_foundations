@@ -84,7 +84,7 @@ export async function orchestrateContentRetrievalPhase(
           console.error(`[${phaseName}] Error: Original ConsolidatedUrlInfo not found for URL: ${result.url}`);
         }
       }
-    } catch (batchError: any) {
+    } catch (batchError: unknown) {
       // This catch is more for unexpected errors in fetchFullTextContents orchestration logic itself,
       // as fetchFullTextContents is designed to return per-URL status rather than throwing for batch Exa errors.
       logger?.logToolInternalStep('ResearchOrchestrator', 'CONTENT_FETCH_BATCH_PROCESSING_ERROR', {

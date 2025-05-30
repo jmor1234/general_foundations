@@ -117,14 +117,15 @@ export async function orchestrateInitialExaSearch(
           success: true,
           results,
         };
-      } catch (error: any) {
+      } catch (error: unknown) {
+        const errorObj = error instanceof Error ? error : new Error(String(error));
         logger?.logToolInternalStep('ResearchOrchestrator', 'EXA_API_CALL_ERROR', {
           focusedObjective: task.focusedObjective,
           query: task.originalQuery,
           queryType: task.queryType,
-          error: { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) },
+          error: { message: errorObj.message, name: errorObj.name, stack: errorObj.stack?.substring(0, 200) },
         });
-        console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery}":`, error.message);
+        console.error(`      ❌ [${phaseName}] ERROR for ${task.queryType} query "${task.originalQuery}":`, errorObj.message);
         
         return {
           focusedObjective: task.focusedObjective,
@@ -132,7 +133,7 @@ export async function orchestrateInitialExaSearch(
           queryType: task.queryType,
           configUsed: currentExaConfig,
           success: false,
-          error: { message: error.message, name: error.name, details: error },
+          error: { message: errorObj.message, name: errorObj.name, details: error },
         };
       }
     });

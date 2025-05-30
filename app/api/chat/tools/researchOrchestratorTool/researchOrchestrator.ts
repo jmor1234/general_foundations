@@ -6,7 +6,7 @@ import { QueryGenerationPromptInput } from './queryGeneration/types';
 import { QueryGenerationOutput } from './queryGeneration/schema';
 import { ResearchPlan } from './researchStrategy/schema';
 import { orchestrateInitialExaSearch } from './exaSearch/executor';
-import { SingleExaQueryOutcome, ExaSearchHit } from './exaSearch/types';
+import { SingleExaQueryOutcome } from './exaSearch/types';
 
 // SQA Imports
 import { SQAInputForSingleUrl, SQAOutputItem } from './signalQualityAssessment/types';
@@ -406,7 +406,7 @@ async function orchestrateContentAnalysisPhase(
 
         const batchResults = await Promise.all(promisesInBatch);
         
-        batchResults.forEach((result, indexInBatch) => {
+        batchResults.forEach((result) => {
             if (result) { // Filter out nulls (failed items)
                 allAnalyzedOutputs.push(result);
                 // The result is AnalyzedDocument which includes the URL, so direct access is fine.
@@ -547,7 +547,6 @@ export async function orchestrateResearchExecution(
     const logger = getLogger();
 
     // Variables to hold results from each phase
-    let generatedQueries: QueryGenerationOutput;
     let exaSearchOutcomes: SingleExaQueryOutcome[] = [];
     let highSignalSqaItems: SQAOutputItem[] = [];
     let consolidatedResearchLeads: ConsolidatedUrlInfo[] = [];
@@ -565,7 +564,7 @@ export async function orchestrateResearchExecution(
 
     // Phase 1: Generate Queries
     logger?.startLogSection('query_generation_phase');
-    generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
+    const generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
 
     if (!generatedQueries || (generatedQueries.keywordQueries.length === 0 && generatedQueries.neuralQueries.length === 0)) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'EMPTY_QUERY_GENERATION', {});
@@ -666,7 +665,7 @@ export async function orchestrateResearchExecution(
             reportMarkdownLength: finalReportOutput.finalDocument.length
         });
         console.log(`   ✅ [ResearchOrchestrator] Final Synthesis Agent completed successfully. Outline length: ${finalReportOutput.reportOutline?.length || 'N/A'}, Report length: ${finalReportOutput.finalDocument.length}`);
-    } catch (synthesisError: any) {
+    } catch (synthesisError: unknown) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_ERROR', {
             error: synthesisError instanceof Error ? { message: synthesisError.message, name: synthesisError.name, stack: synthesisError.stack?.substring(0, 300) } : String(synthesisError)
         });

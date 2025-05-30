@@ -73,7 +73,7 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
     // The SDK docs show highlights can be a boolean or an object.
     // If config.contents.highlights.query is relevant, add it here.
     if (config.contents.highlights.query) {
-        (sdkOptions.highlights as any).query = config.contents.highlights.query;
+        (sdkOptions.highlights as { query?: string; numSentences?: number; highlightsPerUrl?: number }).query = config.contents.highlights.query;
     }
   } else {
     // If we don't want highlights, we might need to set it to false or omit it.
@@ -89,18 +89,21 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
   
   try {
     // The SDK's searchAndContents method matches the provided documentation structure
-    const response = await exa.searchAndContents(config.query, sdkOptions as any); // Using `as any` for options due to complex SDK types
+    const response = await exa.searchAndContents(config.query, sdkOptions as Parameters<typeof exa.searchAndContents>[1]);
 
 
-    return response.results.map((hit: any) => ({
-      url: hit.url,
-      title: hit.title, // Already string | null in ExaSearchHit
-      highlights: hit.highlights, // Property should exist if highlights were requested and successful
-      summary: hit.summary, // Property should exist if summary was requested and successful
-      publishedDate: hit.publishedDate,
-      author: hit.author,
-      exaScore: hit.score,
-    }));
+    return response.results.map((hit) => {
+      const hitWithContent = hit as typeof hit & { highlights?: string[]; summary?: string };
+      return {
+        url: hit.url,
+        title: hit.title,
+        highlights: hitWithContent.highlights || [],
+        summary: hitWithContent.summary || undefined,
+        publishedDate: hit.publishedDate,
+        author: hit.author,
+        exaScore: hit.score,
+      };
+    });
   } catch (error) {
     console.error(`[exaClient] Error calling Exa API for query "${config.query.substring(0,50)}...":`, error);
     throw error;
@@ -114,7 +117,7 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
  */
 export async function fetchFullTextContents(
   urls: string[]
-): Promise<Array<{ url: string; fullText: string | null; success: boolean; error?: any }>> {
+): Promise<Array<{ url: string; fullText: string | null; success: boolean; error?: { message: string; name: string; statusCode?: number } }>> {
   const logger = getLogger();
   const toolName = 'ExaContentsClient'; // For logging
 
@@ -167,7 +170,7 @@ export async function fetchFullTextContents(
 
     return processedResults;
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_ERROR', {
       urlCount: urls.length,
       urlsAttempted: urls,
@@ -178,7 +181,106 @@ export async function fetchFullTextContents(
       url,
       fullText: null,
       success: false,
-      error: error instanceof Error ? { message: error.message, name: error.name, statusCode: (error as any).status } : { message: String(error), name: 'ExaBatchError' },
+      error: error instanceof Error ? { message: error.message, name: error.name, statusCode: (error as Error & { status?: number }).status } : { message: String(error), name: 'ExaBatchError' },
+    }));
+  }
+}
+
+/**
+ * Enhanced version of fetchFullTextContents that supports crawl options.
+ * @param urls An array of URL strings to fetch content for.
+ * @param options Optional crawl configuration for live crawling and subpage exploration.
+ * @returns A promise that resolves to an array of objects, each indicating success/failure and the content for a URL.
+ */
+export async function fetchFullTextContentsWithOptions(
+  urls: string[],
+  options?: {
+    liveCrawl?: 'auto' | 'always' | 'never';
+    subpages?: number;
+    subpageTargets?: string[];
+  }
+): Promise<Array<{ url: string; fullText: string | null; success: boolean; error?: { message: string; name: string; statusCode?: number } }>> {
+  const logger = getLogger();
+  const toolName = 'ExaContentsClient'; // For logging
+
+  if (!urls || urls.length === 0) {
+    return [];
+  }
+
+  logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_START', {
+    urlCount: urls.length,
+    urlsToFetch: urls,
+    crawlOptions: options,
+  });
+
+  try {
+    // Build Exa getContents options with crawl support
+    const exaOptions: Record<string, unknown> = { text: true };
+    
+    if (options?.liveCrawl) {
+      exaOptions.livecrawl = options.liveCrawl;
+    }
+    
+    if (options?.subpages !== undefined) {
+      exaOptions.subpages = options.subpages;
+    }
+    
+    if (options?.subpageTargets && options.subpageTargets.length > 0) {
+      exaOptions.subpage_target = options.subpageTargets;
+    }
+
+    const exaResults = await exa.getContents(urls, exaOptions);
+
+    logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_SUCCESS', {
+      requestedUrlCount: urls.length,
+      receivedResultsCount: exaResults.results?.length || 0,
+      crawlOptionsUsed: options,
+      sampleUrlsProcessed: exaResults.results?.slice(0,3).map(r => r.url)
+    });
+
+    const processedResults = urls.map(requestedUrl => {
+      const resultForUrl = exaResults.results?.find(r => r.url === requestedUrl);
+      
+      if (resultForUrl) {
+        const textContent = resultForUrl.text || null;
+        const isSuccess = !!textContent && textContent.length > 0;
+        let errorForUrl: { message: string; name: string } | undefined = undefined;
+
+        if (!isSuccess && textContent === null) {
+            errorForUrl = { message: 'No text content returned or content was null', name: 'NoContentError' };
+        }
+
+        return {
+          url: requestedUrl,
+          fullText: textContent,
+          success: isSuccess,
+          error: errorForUrl 
+        };
+      } else {
+        return {
+          url: requestedUrl,
+          fullText: null,
+          success: false,
+          error: { message: 'URL not found in Exa batch response', name: 'ContentRetrievalMismatchError' }
+        };
+      }
+    });
+
+    return processedResults;
+
+  } catch (error: unknown) {
+    logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_ERROR', {
+      urlCount: urls.length,
+      urlsAttempted: urls,
+      crawlOptions: options,
+      error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0, 200) } : String(error),
+    });
+    console.error(`[${toolName}] Error calling Exa getContents API with crawl options for URLs:`, urls, error);
+    return urls.map(url => ({
+      url,
+      fullText: null,
+      success: false,
+      error: error instanceof Error ? { message: error.message, name: error.name, statusCode: (error as Error & { status?: number }).status } : { message: String(error), name: 'ExaBatchError' },
     }));
   }
 } 

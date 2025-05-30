@@ -1,7 +1,6 @@
 // app/api/chat/tools/researchOrchestratorTool/contentAnalysis/types.ts
 
 import { z } from 'zod';
-import { ExaCategory } from '../constants'; // For targetSourceTypes - Not used here, but good for consistency if needed later
 import { contentAnalysisAgentOutputSchema } from './schema';
 
 /**

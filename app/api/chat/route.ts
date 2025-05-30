@@ -11,6 +11,7 @@ import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 import { researchOrchestratorTool } from './tools/researchOrchestratorTool/researchOrchestratorTool';
 import { thinkTool } from './tools/thinkTool/think-tool';
 import { researchMemoryTool } from './tools/researchMemoryTool/researchMemoryTool';
+import { targetedExtractionTool } from './tools/targetedExtractionTool/targetedExtractionTool';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -44,7 +45,8 @@ export async function POST(req: Request) {
         const tools = {
             researchOrchestratorTool,
             thinkTool,
-            researchMemoryTool
+            researchMemoryTool,
+            targetedExtractionTool
         };
         
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);

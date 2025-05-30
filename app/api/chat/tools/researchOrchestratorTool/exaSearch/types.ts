@@ -42,7 +42,7 @@ export interface SingleExaQueryOutcome {
   configUsed: ExaSearchConfig; // The configuration prepared for Exa
   success: boolean;
   results?: ExaSearchHit[];
-  error?: { message: string; name?: string; details?: any };
+  error?: { message: string; name?: string; details?: unknown };
 }
 
 // Type for the main orchestrator function's input, referencing existing types

@@ -1,0 +1,15 @@
+// app/api/chat/tools/targetedExtractionTool/constants.ts
+
+export const TOOL_NAME = 'targetedExtractionTool';
+export const AGENT_NAME = 'targetedExtractionAgent';
+
+// Model configuration
+export const EXTRACTION_MODEL = 'gemini-2.0-flash';
+
+// Processing limits
+export const MAX_URLS_PER_REQUEST = 5;
+export const MAX_CONTENT_LENGTH = 50000; // Characters to process per URL
+
+// Crawling defaults
+export const DEFAULT_LIVE_CRAWL = 'auto';
+export const DEFAULT_MAX_SUBPAGES = 5;

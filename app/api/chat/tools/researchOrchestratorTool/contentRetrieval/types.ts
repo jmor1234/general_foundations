@@ -12,7 +12,7 @@ export interface FullContentItem {
     message: string;
     name?: string;
     statusCode?: number; // If available from Exa error
-    details?: any;
+    details?: unknown;
   };
   originalConsolidatedUrlInfo: ConsolidatedUrlInfo; // Preserve SQA context and other details
 }

@@ -20,6 +20,24 @@ app/api/chat/
     ├── thinkTool/               # Tool for agent reasoning/thinking
     │   └── think-tool.ts        # Critical for analyzing findings and planning research strategy
     │
+    ├── researchMemoryTool/          # Tool for persistent research memory
+    │   └── researchMemoryTool.ts   # Tracks findings and research evolution across iterations
+    │
+    ├── targetedExtractionTool/      # Tool for extracting specific information from URLs
+    │   ├── targetedExtractionTool.ts # Main tool interface for targeted extraction
+    │   │                            # - Accepts URLs from research citations
+    │   │                            # - Supports live crawling and subpage exploration
+    │   │                            # - Returns focused insights based on extraction objective
+    │   ├── types.ts                 # Type definitions for extraction requests/responses
+    │   ├── constants.ts             # Tool-specific constants
+    │   ├── retrieval/               # Module for fetching URL content
+    │   │   └── executor.ts          # Orchestrates content retrieval with optional crawling
+    │   └── extraction/              # Module for analyzing retrieved content
+    │       ├── agent.ts             # LLM agent for targeted content extraction
+    │       ├── prompt.ts            # Extraction prompt template
+    │       ├── schema.ts            # Zod schema for structured extraction output
+    │       └── types.ts             # Extraction-specific type definitions
+    │
     └── researchOrchestratorTool/    # Top-level research orchestration tool
         ├── researchOrchestrator.ts  # Coordinates single-cycle research execution for focused objectives
         │                            # - Orchestrates query generation, Exa search, signal quality assessment, URL consolidation, content retrieval
