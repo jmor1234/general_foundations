@@ -4,9 +4,9 @@ import { getLogger } from '../../../lib/traceLogger';
 import { fetchFullTextContentsWithOptions } from '../../researchOrchestratorTool/exaSearch/exaClient';
 import { extractFromDocument } from '../extraction/agent';
 import { 
-  ExtractionRequest, 
   ExtractionResult, 
-  ExtractionSummary 
+  ExtractionSummary,
+  ExtractionRequest
 } from '../types';
 import { TOOL_NAME } from '../constants';
 
@@ -14,61 +14,137 @@ export async function orchestrateTargetedExtraction(
   request: ExtractionRequest
 ): Promise<ExtractionSummary> {
   const logger = getLogger();
-  const { urls, objective, crawlOptions } = request;
+  const { extractionTargets, globalObjective } = request;
 
-  // Log retrieval start
+  // Start retrieval phase
+  logger?.startLogSection('retrieval_phase');
+  
+  // Log retrieval start with detailed information
   logger?.logToolInternalStep(TOOL_NAME, 'CONTENT_RETRIEVAL_START', {
-    urlCount: urls.length,
-    crawlOptions
+    targetCount: extractionTargets.length,
+    targets: extractionTargets.map(t => ({
+      url: t.url,
+      objective: t.objective,
+      hasCrawlOptions: !!t.crawlOptions
+    })),
+    globalObjective: globalObjective
   });
 
-  console.log(`\n📥 [${TOOL_NAME}] Fetching content from ${urls.length} URLs...`);
+  console.log(`\n📥 [${TOOL_NAME}] Starting content retrieval phase:`);
+  console.log(`  📍 Fetching content from ${extractionTargets.length} targets`);
+
+  // Process each target with its specific crawl options
+  interface ContentResultWithObjective {
+    url: string;
+    fullText: string | null;
+    success: boolean;
+    error?: { message: string; name: string; statusCode?: number };
+    objective: string;
+  }
+  const contentResults: ContentResultWithObjective[] = [];
   
-  if (crawlOptions) {
-    console.log(`  🕸️ Using crawl options:`, crawlOptions);
+  for (let i = 0; i < extractionTargets.length; i++) {
+    const target = extractionTargets[i];
+    console.log(`\n  [${i + 1}/${extractionTargets.length}] Fetching: ${target.url.substring(0, 60)}...`);
+    console.log(`     🎯 Objective: "${target.objective.substring(0, 80)}${target.objective.length > 80 ? '...' : ''}"`);
+    
+    if (target.crawlOptions) {
+      console.log(`     🕸️ Crawl: ${target.crawlOptions.subpages || 'default'} subpages`);
+    }
+    
+    const effectiveCrawlOptions = {
+      liveCrawl: 'auto' as const,
+      ...target.crawlOptions
+    };
+    
+    try {
+      const results = await fetchFullTextContentsWithOptions([target.url], effectiveCrawlOptions);
+      if (results.length > 0) {
+        contentResults.push({
+          ...results[0],
+          objective: target.objective // Attach the specific objective
+        });
+      }
+    } catch (error) {
+      logger?.logToolInternalStep(TOOL_NAME, 'TARGET_RETRIEVAL_ERROR', {
+        target: target.url,
+        objective: target.objective,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      console.error(`     ❌ Failed to fetch content:`, error instanceof Error ? error.message : error);
+      contentResults.push({
+        url: target.url,
+        fullText: null,
+        success: false,
+        error: error instanceof Error ? 
+          { message: error.message, name: error.name } : 
+          { message: String(error), name: 'UnknownError' },
+        objective: target.objective
+      });
+    }
   }
 
-  // Fetch content using enhanced Exa client with crawl support
-  // Always use 'auto' for liveCrawl to let Exa intelligently decide when fresh content is needed
-  const effectiveCrawlOptions = {
-    liveCrawl: 'auto' as const,
-    ...crawlOptions
-  };
-  
-  let contentResults;
-  try {
-    contentResults = await fetchFullTextContentsWithOptions(urls, effectiveCrawlOptions);
-  } catch (error) {
-    console.error(`❌ [${TOOL_NAME}] Failed to fetch content:`, error);
-    throw new Error(`Content retrieval failed: ${error instanceof Error ? error.message : String(error)}`);
-  }
-
-  // Log retrieval results
+  // Log detailed retrieval results
   const successCount = contentResults.filter(r => r.success).length;
+  const failedUrls = contentResults.filter(r => !r.success).map(r => ({
+    url: r.url,
+    error: r.error?.message || 'Unknown error'
+  }));
+  
   logger?.logToolInternalStep(TOOL_NAME, 'CONTENT_RETRIEVAL_COMPLETE', {
     total: contentResults.length,
     successful: successCount,
-    failed: contentResults.length - successCount
+    failed: contentResults.length - successCount,
+    failedUrls: failedUrls,
+    successfulContentSizes: contentResults
+      .filter(r => r.success && r.fullText)
+      .map(r => ({ url: r.url, size: r.fullText?.length || 0 }))
   });
 
-  console.log(`✓ Retrieved content: ${successCount}/${contentResults.length} successful\n`);
+  console.log(`  ✓ Content retrieval complete: ${successCount}/${contentResults.length} successful`);
+  if (failedUrls.length > 0) {
+    console.log(`  ⚠️ Failed to retrieve ${failedUrls.length} URLs`);
+  }
 
+  // Start extraction phase
+  logger?.startLogSection('extraction_phase');
+  
   // Process each document through extraction
-  logger?.logToolInternalStep(TOOL_NAME, 'EXTRACTION_START', {
-    documentsToProcess: successCount
+  logger?.logToolInternalStep(TOOL_NAME, 'EXTRACTION_PHASE_START', {
+    documentsToProcess: successCount,
+    hasUrlSpecificObjectives: true,
+    globalObjective: globalObjective
   });
+
+  console.log(`\n🔍 [${TOOL_NAME}] Starting extraction phase:`);
+  console.log(`  📋 Processing ${successCount} documents with URL-specific objectives`);
+  if (globalObjective) {
+    console.log(`  🌐 Global context: "${globalObjective}"`);
+  }
 
   const extractionResults: ExtractionResult[] = [];
 
-  for (const content of contentResults) {
+  for (let i = 0; i < contentResults.length; i++) {
+    const content = contentResults[i];
+    
     if (content.success && content.fullText) {
-      console.log(`\n🔍 Processing: ${content.url.substring(0, 60)}...`);
+      const urlObjective = content.objective;
+      
+      console.log(`\n  📄 [${i + 1}/${contentResults.length}] Processing: ${content.url.substring(0, 60)}...`);
+      console.log(`     - Content size: ${Math.round(content.fullText.length / 1000)}k characters`);
+      console.log(`     - Objective: "${urlObjective.substring(0, 80)}${urlObjective.length > 80 ? '...' : ''}"`);
       
       try {
         const extractedData = await extractFromDocument({
           url: content.url,
           fullText: content.fullText,
-          objective
+          objective: urlObjective
+        });
+
+        logger?.logToolInternalStep(TOOL_NAME, 'DOCUMENT_EXTRACTION_SUCCESS', {
+          url: content.url,
+          findingsCount: extractedData.findings.length,
+          hasAdditionalContext: !!extractedData.additionalContext
         });
 
         extractionResults.push({
@@ -77,8 +153,15 @@ export async function orchestrateTargetedExtraction(
           extractedData
         });
 
+        console.log(`     ✓ Extraction successful: ${extractedData.findings.length} findings`);
+
       } catch (error) {
-        console.error(`  ❌ Extraction failed:`, error);
+        logger?.logToolInternalStep(TOOL_NAME, 'DOCUMENT_EXTRACTION_ERROR', {
+          url: content.url,
+          error: error instanceof Error ? error.message : String(error)
+        });
+        
+        console.error(`     ❌ Extraction failed:`, error instanceof Error ? error.message : error);
         extractionResults.push({
           url: content.url,
           success: false,
@@ -86,6 +169,11 @@ export async function orchestrateTargetedExtraction(
         });
       }
     } else {
+      logger?.logToolInternalStep(TOOL_NAME, 'DOCUMENT_SKIPPED', {
+        url: content.url,
+        reason: content.error?.message || 'Failed to fetch content'
+      });
+      
       extractionResults.push({
         url: content.url,
         success: false,
@@ -94,20 +182,40 @@ export async function orchestrateTargetedExtraction(
     }
   }
 
+  // Start consolidation phase
+  logger?.startLogSection('consolidation_phase');
+  
   // Consolidate findings
-  const consolidatedFindings = consolidateFindings(extractionResults, objective);
+  logger?.logToolInternalStep(TOOL_NAME, 'CONSOLIDATION_START', {
+    totalResults: extractionResults.length,
+    successfulExtractions: extractionResults.filter(r => r.success).length
+  });
+  
+  console.log(`\n📊 [${TOOL_NAME}] Consolidating findings...`);
+  const urlObjectives = extractionTargets.reduce((acc, target) => {
+    acc[target.url] = target.objective;
+    return acc;
+  }, {} as Record<string, string>);
+  
+  const consolidatedFindings = consolidateFindings(extractionResults, urlObjectives, globalObjective);
 
-  // Log completion
+  // Log final statistics
+  const totalFindings = extractionResults.reduce((acc, r) => 
+    acc + (r.extractedData?.findings.length || 0), 0
+  );
+  
   logger?.logToolInternalStep(TOOL_NAME, 'EXTRACTION_COMPLETE', {
     successful: extractionResults.filter(r => r.success).length,
     failed: extractionResults.filter(r => !r.success).length,
-    totalFindings: extractionResults.reduce((acc, r) => 
-      acc + (r.extractedData?.findings.length || 0), 0
-    )
+    totalFindings: totalFindings,
+    consolidatedFindingsLength: consolidatedFindings.length
   });
 
+  console.log(`  ✓ Consolidation complete`);
+  console.log(`  📈 Total findings across all documents: ${totalFindings}`);
+
   return {
-    totalUrls: urls.length,
+    totalUrls: extractionTargets.length,
     successfulExtractions: extractionResults.filter(r => r.success).length,
     failedExtractions: extractionResults.filter(r => !r.success).length,
     results: extractionResults,
@@ -115,21 +223,71 @@ export async function orchestrateTargetedExtraction(
   };
 }
 
-function consolidateFindings(results: ExtractionResult[], objective: string): string {
+function consolidateFindings(
+  results: ExtractionResult[], 
+  urlObjectives: Record<string, string>,
+  globalObjective?: string
+): string {
+  const logger = getLogger();
   const successfulResults = results.filter(r => r.success && r.extractedData);
   
+  logger?.logToolInternalStep(TOOL_NAME, 'CONSOLIDATION_PROCESSING', {
+    totalResults: results.length,
+    successfulResults: successfulResults.length,
+    failedResults: results.length - successfulResults.length
+  });
+  
   if (successfulResults.length === 0) {
+    logger?.logToolInternalStep(TOOL_NAME, 'CONSOLIDATION_NO_FINDINGS', {
+      reason: 'No successful extractions'
+    });
     return "No findings were successfully extracted from the provided URLs.";
   }
 
+  // Calculate consolidation statistics
+  const totalFindings = successfulResults.reduce((acc, r) => 
+    acc + (r.extractedData?.findings.length || 0), 0
+  );
+  const avgRelevanceScore = successfulResults.reduce((acc, r) => {
+    const findings = r.extractedData?.findings || [];
+    const scores = findings.map(f => parseFloat(f.relevance) || 0);
+    return acc + scores.reduce((sum, score) => sum + score, 0);
+  }, 0) / Math.max(totalFindings, 1);
+
+  logger?.logToolInternalStep(TOOL_NAME, 'CONSOLIDATION_STATISTICS', {
+    documentsWithFindings: successfulResults.length,
+    totalFindings: totalFindings,
+    averageRelevanceScore: avgRelevanceScore.toFixed(2),
+    documentsWithAdditionalContext: successfulResults.filter(r => 
+      r.extractedData?.additionalContext
+    ).length
+  });
+
+  console.log(`  📈 Consolidation statistics:`);
+  console.log(`     - Documents with findings: ${successfulResults.length}`);
+  console.log(`     - Total findings: ${totalFindings}`);
+  console.log(`     - Average relevance: ${avgRelevanceScore.toFixed(2)}/5`);
+
   // Group findings by URL
   let consolidation = `## Extracted Information\n\n`;
-  consolidation += `**Objective:** ${objective}\n\n`;
+  
+  if (globalObjective) {
+    consolidation += `**Global Context:** ${globalObjective}\n\n`;
+  }
+  
+  // Add note about URL-specific objectives
+  consolidation += `*Note: Each URL was analyzed with its specific objective.*\n\n`;
 
   for (const result of successfulResults) {
     if (!result.extractedData) continue;
     
     consolidation += `### From: ${result.url}\n\n`;
+    
+    // Add URL-specific objective if available
+    const urlObjective = urlObjectives[result.url];
+    if (urlObjective) {
+      consolidation += `**Extraction Objective:** ${urlObjective}\n\n`;
+    }
     
     // Add summary
     consolidation += `**Summary:** ${result.extractedData.summary}\n\n`;
@@ -150,6 +308,10 @@ function consolidateFindings(results: ExtractionResult[], objective: string): st
       consolidation += `**Additional Context:** ${result.extractedData.additionalContext}\n\n`;
     }
   }
+
+  logger?.logToolInternalStep(TOOL_NAME, 'CONSOLIDATION_COMPLETE', {
+    consolidatedDocumentLength: consolidation.length
+  });
 
   return consolidation;
 }

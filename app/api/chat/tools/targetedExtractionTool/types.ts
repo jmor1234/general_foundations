@@ -1,9 +1,14 @@
 // app/api/chat/tools/targetedExtractionTool/types.ts
 
-export interface ExtractionRequest {
-  urls: string[];
+export interface ExtractionTarget {
+  url: string;
   objective: string;
   crawlOptions?: CrawlOptions;
+}
+
+export interface ExtractionRequest {
+  extractionTargets: ExtractionTarget[];
+  globalObjective?: string; // Optional global context
 }
 
 export interface CrawlOptions {
