@@ -7,7 +7,8 @@
       "WebFetch(domain:docs.exa.ai)",
       "Bash(find:*)",
       "Bash(rg:*)",
-      "Bash(/home/jmor1234/.nvm/versions/node/v24.1.0/lib/node_modules/@anthropic-ai/claude-code/vendor/ripgrep/x64-linux/rg -i \"mainObjective.*:\")"
+      "Bash(/home/jmor1234/.nvm/versions/node/v24.1.0/lib/node_modules/@anthropic-ai/claude-code/vendor/ripgrep/x64-linux/rg -i \"mainObjective.*:\")",
+      "Bash(mkdir:*)"
     ],
     "deny": []
   },
