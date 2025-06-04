@@ -57,7 +57,7 @@ ${consolidatedInsightsContext}
 - Create a logical outline that organizes essential insights into a coherent document, maps findings to relevant sections, and directly addresses the main research objective. This should be very concise, just a brief plan and outline to get clarity before providing the full document.
 
 ### Phase 2: Construct the Final Document
-Create the final document that synthesizes essential findings into a coherent document, preserving evidence through [domain.com](URL) citations while connecting insights across sources to reveal broader implications
+Create the final document that synthesizes essential findings into a coherent document, preserving evidence through [Title](URL) citations while connecting insights across sources to reveal broader implications
 
 ## Key Principles
 
