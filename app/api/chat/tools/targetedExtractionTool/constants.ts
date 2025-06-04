@@ -8,7 +8,7 @@ export const EXTRACTION_MODEL = 'gpt-4.1';
 
 // Processing limits
 export const MAX_URLS_PER_REQUEST = 5;
-export const MAX_CONTENT_LENGTH = 50000; // Characters to process per URL
+export const MAX_CONTENT_LENGTH = 500000000; // Characters to process per URL
 
 // Crawling defaults
 export const DEFAULT_LIVE_CRAWL = 'auto';
