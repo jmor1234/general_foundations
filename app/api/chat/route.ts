@@ -8,7 +8,7 @@ import { anthropic } from '@ai-sdk/anthropic';
 import { TraceLogger, asyncLocalStorage, getLogger } from './lib/traceLogger';
 
 // Import all tools
-import { researchOrchestratorTool } from './tools/researchOrchestratorTool/researchOrchestratorTool';
+import { executeResearchPlanTool } from './tools/executeResearchPlanTool/executeResearchPlanTool';
 import { thinkTool } from './tools/thinkTool/think-tool';
 import { researchMemoryTool } from './tools/researchMemoryTool/researchMemoryTool';
 import { targetedExtractionTool } from './tools/targetedExtractionTool/targetedExtractionTool';
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
         console.log('\n🧠 Initializing primary agent stream...');
         
         const tools = {
-            researchOrchestratorTool,
+            executeResearchPlanTool,
             thinkTool,
             researchMemoryTool,
             targetedExtractionTool
