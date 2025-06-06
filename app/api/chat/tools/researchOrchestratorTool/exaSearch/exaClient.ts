@@ -5,6 +5,47 @@ import { ExaSearchConfig, ExaSearchHit } from './types';
 import { ExaCategory } from '../constants'; // For SDK options typing
 import { getLogger } from '../../../lib/traceLogger'; // Import getLogger
 
+// --- Start of Rate Limiter Implementation ---
+
+class RateLimiter {
+  private queue: (() => void)[] = [];
+  private processing = false;
+  private readonly interval: number;
+
+  constructor(interval: number) {
+    this.interval = interval;
+  }
+
+  public async execute<T>(task: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      this.queue.push(() => {
+        task().then(resolve).catch(reject);
+      });
+      this.processNext();
+    });
+  }
+
+  private processNext() {
+    if (this.processing || this.queue.length === 0) {
+      return;
+    }
+    this.processing = true;
+
+    const task = this.queue.shift()!;
+    task();
+
+    setTimeout(() => {
+      this.processing = false;
+      this.processNext();
+    }, this.interval);
+  }
+}
+
+// 5 requests per second -> 200ms interval between requests
+const exaRateLimiter = new RateLimiter(200);
+
+// --- End of Rate Limiter Implementation ---
+
 const exaApiKey = process.env.EXA_API_KEY;
 
 if (!exaApiKey) {
@@ -89,7 +130,9 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
   
   try {
     // The SDK's searchAndContents method matches the provided documentation structure
-    const response = await exa.searchAndContents(config.query, sdkOptions as Parameters<typeof exa.searchAndContents>[1]);
+    const response = await exaRateLimiter.execute(() => 
+      exa.searchAndContents(config.query, sdkOptions as Parameters<typeof exa.searchAndContents>[1])
+    );
 
 
     return response.results.map((hit) => {
@@ -132,7 +175,9 @@ export async function fetchFullTextContents(
 
   try {
     // Request only text content. Omitting highlights and summary options.
-    const exaResults = await exa.getContents(urls, { text: true });
+    const exaResults = await exaRateLimiter.execute(() => 
+      exa.getContents(urls, { text: true })
+    );
 
     logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_SUCCESS', {
       requestedUrlCount: urls.length,
@@ -229,7 +274,9 @@ export async function fetchFullTextContentsWithOptions(
       exaOptions.subpage_target = options.subpageTargets;
     }
 
-    const exaResults = await exa.getContents(urls, exaOptions);
+    const exaResults = await exaRateLimiter.execute(() => 
+      exa.getContents(urls, exaOptions)
+    );
 
     logger?.logToolInternalStep(toolName, 'EXA_CONTENTS_API_BATCH_SUCCESS', {
       requestedUrlCount: urls.length,

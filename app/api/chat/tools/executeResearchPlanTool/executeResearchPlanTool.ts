@@ -64,7 +64,7 @@ export const executeResearchPlanTool = tool({
         console.log(`  [Objective ${index + 1}/${researchPlan.length}] Starting: "${objective.focusedObjective.substring(0, 100)}..."`);
         logger?.logToolInternalStep(TOOL_NAME, `START_PARALLEL_OBJECTIVE_${index}`, { objective: objective.focusedObjective });
         
-        return orchestrateResearchExecution(singleResearchPlan, formattedDate);
+        return orchestrateResearchExecution(singleResearchPlan, formattedDate, index);
       });
 
       const results = await Promise.all(researchPromises);

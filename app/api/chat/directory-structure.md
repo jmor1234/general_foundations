@@ -17,6 +17,12 @@ app/api/chat/
 │
 └── tools/                     # Contains tool implementations callable by the primary agent
     │
+    ├── executeResearchPlanTool/     # Tool for executing parallel/sequential research plans
+    │   └── executeResearchPlanTool.ts # Accepts an array of research objectives
+    │                                # - Manages parallel execution for multiple objectives
+    │                                # - Calls the researchOrchestrator for each objective
+    │                                # - Consolidates reports into a single output
+    │
     ├── thinkTool/               # Tool for agent reasoning/thinking
     │   └── think-tool.ts        # Critical for analyzing findings and planning research strategy
     │
@@ -38,16 +44,10 @@ app/api/chat/
     │       ├── schema.ts            # Zod schema for structured extraction output
     │       └── types.ts             # Extraction-specific type definitions
     │
-    └── researchOrchestratorTool/    # Top-level research orchestration tool
-        ├── researchOrchestrator.ts  # Coordinates single-cycle research execution for focused objectives
-        │                            # - Orchestrates query generation, Exa search, signal quality assessment, URL consolidation, content retrieval
-        │                            # - Executes content analysis, consolidation, and final synthesis in one pass
-        │                            # - Returns synthesized report for primary agent evaluation
-        │
-        ├── researchOrchestratorTool.ts  # Tool interface for research execution
-        │                                 # - Wraps the research pipeline for Primary Agent use
-        │                                 # - Accepts focused research objectives directly
-        │                                 # - Returns final synthesis report to primary agent
+    └── researchOrchestratorTool/    # Module containing the core research pipeline logic
+        ├── researchOrchestrator.ts  # Implements the end-to-end research pipeline for a *single* objective
+        │                            # - Called by executeResearchPlanTool for each objective in a plan
+        │                            # - Orchestrates query generation, Exa search, SQA, content retrieval, analysis, consolidation, and synthesis
         │
         ├── constants.ts             # Defines shared constants for the research orchestrator tool (e.g., EXA_CATEGORIES)
         │ 

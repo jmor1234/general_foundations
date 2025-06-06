@@ -538,11 +538,13 @@ async function orchestrateResearchConsolidationPhase(
  *
  * @param researchPlan The research plan with focused objective from the primary agent.
  * @param currentDate The current date string, used for temporal context.
+ * @param executionIndex Optional index for differentiating parallel executions in logs.
  * @returns A promise that resolves to a ResearchExecutionResult object containing the final synthesis report.
  */
 export async function orchestrateResearchExecution(
     researchPlan: ResearchPlan,
-    currentDate: string
+    currentDate: string,
+    executionIndex?: number
 ): Promise<ResearchExecutionResult> { 
     const logger = getLogger();
 
@@ -563,7 +565,7 @@ export async function orchestrateResearchExecution(
     console.log(`\n🔄 [ResearchOrchestrator] Starting research execution for: "${researchPlan.focusedObjective.substring(0, 70)}..."`);
 
     // Phase 1: Generate Queries
-    logger?.startLogSection('query_generation_phase');
+    logger?.startLogSection('query_generation_phase', executionIndex);
     const generatedQueries = await orchestrateQueryGenerationPhase(researchPlan, currentDate);
 
     if (!generatedQueries || (generatedQueries.keywordQueries.length === 0 && generatedQueries.neuralQueries.length === 0)) {
@@ -573,7 +575,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 2: Execute Initial Exa Search
-    logger?.startLogSection('exa_initial_search_phase');
+    logger?.startLogSection('exa_initial_search_phase', executionIndex);
     exaSearchOutcomes = await orchestrateInitialExaSearch({
         generatedQueries: generatedQueries,
         researchPlan: researchPlan
@@ -586,7 +588,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 3: Signal Quality Assessment
-    logger?.startLogSection('sqa_phase');
+    logger?.startLogSection('sqa_phase', executionIndex);
     highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
 
     if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
@@ -596,7 +598,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 4: URL Consolidation
-    logger?.startLogSection('url_consolidation_phase');
+    logger?.startLogSection('url_consolidation_phase', executionIndex);
     consolidatedResearchLeads = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
 
     if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
@@ -606,7 +608,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 5: Comprehensive Content Retrieval
-    logger?.startLogSection('content_retrieval_phase');
+    logger?.startLogSection('content_retrieval_phase', executionIndex);
     fullContentItems = await orchestrateContentRetrievalPhase({ consolidatedResearchLeads });
 
     const validFullContent = fullContentItems.filter(item => item.success && item.fullText && item.fullText.trim() !== '');
@@ -617,7 +619,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 6: Content Analysis
-    logger?.startLogSection('content_analysis_phase');
+    logger?.startLogSection('content_analysis_phase', executionIndex);
     analyzedDocuments = await orchestrateContentAnalysisPhase(fullContentItems, researchPlan, currentDate);
 
     if (analyzedDocuments.length === 0) {
@@ -627,7 +629,7 @@ export async function orchestrateResearchExecution(
     }
 
     // Phase 6.5: Research Consolidation
-    logger?.startLogSection('research_consolidation_phase');
+    logger?.startLogSection('research_consolidation_phase', executionIndex);
     consolidatedDocuments = await orchestrateResearchConsolidationPhase(
         analyzedDocuments,
         researchPlan.focusedObjective
@@ -647,7 +649,7 @@ export async function orchestrateResearchExecution(
 
 
     // Phase 7: Final Synthesis
-    logger?.startLogSection('final_synthesis_phase');
+    logger?.startLogSection('final_synthesis_phase', executionIndex);
     logger?.logToolInternalStep('ResearchOrchestrator', 'CALLING_FINAL_SYNTHESIS_AGENT', {
         analyzedDocCount: analyzedDocuments.length,
         consolidatedDocCount: consolidatedDocuments.length,

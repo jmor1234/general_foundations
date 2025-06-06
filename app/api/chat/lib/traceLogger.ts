@@ -110,9 +110,13 @@ export class TraceLogger {
     private stepCounter: number = 0;
     private startTime: number;
     private overviewLogData: Partial<TraceLog> = {};
-    private sectionLogEntries: Map<string, LogStep[]> = new Map();
-    private currentSectionName: string = DEFAULT_SECTION_NAME; // Default section
-    private sectionLogFileNames: string[] = [];
+    
+    // Store an array of step arrays for each section to handle parallel executions
+    private sectionLogEntries: Map<string, LogStep[][]> = new Map();
+    private currentSectionName: string = DEFAULT_SECTION_NAME;
+    private currentExecutionIndex?: number;
+    
+    private sectionLogFileNames: Set<string> = new Set();
 
     constructor(requestId?: string) {
         this._requestId = requestId || `req_${Date.now()}_${randomBytes(4).toString('hex')}`;
@@ -120,8 +124,8 @@ export class TraceLogger {
         this.overviewLogData.requestId = this._requestId;
         this.overviewLogData.requestTimestamp = new Date(this.startTime).toISOString();
         // Initialize the default section
-        this.sectionLogEntries.set(DEFAULT_SECTION_NAME, []);
-        this.sectionLogFileNames.push(`trace_${this._requestId}_${DEFAULT_SECTION_NAME}.json`);
+        this.sectionLogEntries.set(DEFAULT_SECTION_NAME, [[]]);
+        this.sectionLogFileNames.add(`trace_${this._requestId}_${DEFAULT_SECTION_NAME}.json`);
     }
 
     get requestId(): string {
@@ -144,18 +148,26 @@ export class TraceLogger {
         );
     }
 
-    public startLogSection(sectionName: string): void {
+    public startLogSection(sectionName: string, executionIndex?: number): void {
         if (!this.isEnabled) return;
+    
         this.currentSectionName = sectionName;
+        this.currentExecutionIndex = executionIndex;
+    
         if (!this.sectionLogEntries.has(sectionName)) {
             this.sectionLogEntries.set(sectionName, []);
             const sectionFileName = `trace_${this._requestId}_${sectionName}.json`;
-            if (!this.sectionLogFileNames.includes(sectionFileName)) {
-                this.sectionLogFileNames.push(sectionFileName);
+            this.sectionLogFileNames.add(sectionFileName);
+        }
+
+        // Ensure the array for the specific execution index is initialized
+        const executions = this.sectionLogEntries.get(sectionName);
+        if (executions) {
+            const index = executionIndex ?? 0;
+            if (!executions[index]) {
+                executions[index] = [];
             }
         }
-        // Optional: Log section start if desired
-        // this.addStep({ type: 'SECTION_START', data: { sectionName } });
     }
 
     private addStep(stepDetails: Omit<LogStep, 'stepIndex' | 'timestamp'>): void {
@@ -167,16 +179,16 @@ export class TraceLogger {
             ...stepDetails,
         };
 
-        const targetSection = this.sectionLogEntries.get(this.currentSectionName);
-        if (targetSection) {
-            targetSection.push(step);
+        const executions = this.sectionLogEntries.get(this.currentSectionName);
+        if (executions) {
+            const index = this.currentExecutionIndex ?? 0;
+            // Ensure the specific execution array exists before pushing
+            if (!executions[index]) {
+                executions[index] = [];
+            }
+            executions[index].push(step);
         } else {
-            // This case should ideally not be reached if default section is always initialized
-            // and startLogSection initializes new sections.
-            // Fallback to default or handle error. For now, log to console.
             console.error(`[TraceLogger] Error: Attempted to log to uninitialized section '${this.currentSectionName}'. Step details:`, stepDetails);
-            // Optionally, add to default section as a fallback
-            // this.sectionLogEntries.get(DEFAULT_SECTION_NAME)?.push(step);
         }
     }
 
@@ -229,9 +241,59 @@ export class TraceLogger {
         } else {
             this.overviewLogData.error = null;
         }
-        this.overviewLogData.sectionLogFiles = this.sectionLogFileNames.sort();
+        
+        const writtenSectionFiles: string[] = [];
 
+        // Write Section Logs with consolidation logic
+        for (const [sectionName, executions] of this.sectionLogEntries.entries()) {
+            const validExecutions = executions.filter(steps => steps && steps.length > 0);
 
+            if (validExecutions.length === 0) {
+                // Do not write a log file for a section that had no activity.
+                continue;
+            }
+
+            const sectionLogFilePath = path.join(logsDir, `trace_${this._requestId}_${sectionName}.json`);
+            writtenSectionFiles.push(`trace_${this._requestId}_${sectionName}.json`);
+
+            let sectionLogContent: object;
+
+            if (validExecutions.length > 1) {
+                // Parallel execution format
+                const parallelExecutions: Record<string, { steps: LogStep[] }> = {};
+                executions.forEach((steps, index) => {
+                    if (steps && steps.length > 0) {
+                        parallelExecutions[index] = { steps };
+                    }
+                });
+
+                sectionLogContent = {
+                    requestId: this._requestId,
+                    requestTimestamp: this.overviewLogData.requestTimestamp,
+                    sectionName: sectionName,
+                    parallelExecutions,
+                };
+            } else {
+                // Standard sequential format
+                sectionLogContent = {
+                    requestId: this._requestId,
+                    requestTimestamp: this.overviewLogData.requestTimestamp,
+                    sectionName: sectionName,
+                    steps: validExecutions[0],
+                };
+            }
+
+            try {
+                await fs.writeFile(sectionLogFilePath, JSON.stringify(sectionLogContent, null, 2));
+                console.log(`[TraceLogger] Section log file written to: ${sectionLogFilePath}`);
+            } catch (err) {
+                console.error(`[TraceLogger] Error writing section log file ${sectionLogFilePath}:`, err);
+            }
+        }
+
+        // Finalize the list of written files for the overview log
+        this.overviewLogData.sectionLogFiles = writtenSectionFiles.sort();
+        
         // Write Overview Log
         const overviewLogFilePath = path.join(logsDir, `trace_${this._requestId}_overview.json`);
         try {
@@ -240,90 +302,6 @@ export class TraceLogger {
         } catch (err) {
             console.error(`[TraceLogger] Error writing overview log file ${overviewLogFilePath}:`, err);
         }
-
-        // Write Section Logs
-        for (const [sectionName, steps] of this.sectionLogEntries.entries()) {
-            // Skip writing if section is empty and it's not the default main_flow (unless main_flow itself had steps)
-            if (steps.length === 0 && sectionName !== DEFAULT_SECTION_NAME) {
-                // If a section was started but had no steps, we might still want to remove its filename
-                // from overviewLogData.sectionLogFiles, or ensure it's not added if empty.
-                // For simplicity now, we'll just not write an empty file.
-                // An alternative is to always write the file, even if steps array is empty.
-                // For now, skip empty non-default sections.
-                const sectionFileNameToRemove = `trace_${this._requestId}_${sectionName}.json`;
-                this.overviewLogData.sectionLogFiles = this.overviewLogData.sectionLogFiles?.filter(
-                    (name) => name !== sectionFileNameToRemove
-                );
-                // Re-write overview if we modified sectionLogFiles. This is a bit inefficient.
-                // A better approach would be to finalize sectionLogFileNames *before* writing overview.
-                // For now, this handles removing a section that was started but had no entries.
-                // Let's refine: only add to sectionLogFileNames if section has entries or is default.
-                // This logic is now handled in startLogSection and addStep (implicitly, empty sections won't be written if not default).
-                // The current logic for sectionLogFileNames in constructor and startLogSection should lead to this.
-                // We will only write files that have entries or are the default section.
-                if (steps.length === 0 && sectionName !== DEFAULT_SECTION_NAME) continue;
-            }
-
-            const sectionLogFilePath = path.join(logsDir, `trace_${this._requestId}_${sectionName}.json`);
-            const sectionLogContent = {
-                requestId: this._requestId,
-                requestTimestamp: this.overviewLogData.requestTimestamp,
-                sectionName: sectionName,
-                steps: steps,
-            };
-            try {
-                await fs.writeFile(sectionLogFilePath, JSON.stringify(sectionLogContent, null, 2));
-                console.log(`[TraceLogger] Section log file written to: ${sectionLogFilePath}`);
-            } catch (err) {
-                console.error(`[TraceLogger] Error writing section log file ${sectionLogFilePath}:`, err);
-            }
-        }
-        
-        // If any section files were skipped because they were empty (and not default), update overview.
-        // This is a bit complex. Simpler: always add to sectionLogFileNames when section is started.
-        // And if a section (not default) is empty, don't write it, and filter its name from overviewLogData.sectionLogFiles
-        // before writing the overview log (or re-write overview log if needed).
-        // The current this.sectionLogFileNames should be accurate if startLogSection adds them.
-        // Let's refine the condition for adding to sectionLogFileNames in startLogSection or here.
-
-        // Re-evaluating how sectionLogFileNames is populated and used:
-        // 1. constructor adds `trace_<requestId>_DEFAULT_SECTION_NAME.json`.
-        // 2. startLogSection adds `trace_<requestId>_newSectionName.json`.
-        // So `this.sectionLogFileNames` will list all *attempted* sections.
-        // We only write files for sections that have steps OR are the DEFAULT_SECTION_NAME.
-        // The overviewLogData.sectionLogFiles should reflect *written* files.
-        // Let's rebuild this.overviewLogData.sectionLogFiles based on what was actually written.
-        
-        const writtenSectionFiles: string[] = [];
-        if (this.sectionLogEntries.get(DEFAULT_SECTION_NAME) && this.sectionLogEntries.get(DEFAULT_SECTION_NAME)!.length > 0) {
-            writtenSectionFiles.push(`trace_${this._requestId}_${DEFAULT_SECTION_NAME}.json`);
-        } else if (this.sectionLogEntries.get(DEFAULT_SECTION_NAME) && this.sectionLogEntries.get(DEFAULT_SECTION_NAME)!.length === 0) {
-            // If main_flow is empty, we still created an entry for it.
-            // Decide if an empty main_flow.json should be written. Current behavior: it will be.
-             writtenSectionFiles.push(`trace_${this._requestId}_${DEFAULT_SECTION_NAME}.json`);
-        }
-
-
-        for (const [sectionName, steps] of this.sectionLogEntries.entries()) {
-            if (sectionName === DEFAULT_SECTION_NAME) continue; // Already handled
-            if (steps.length > 0) {
-                writtenSectionFiles.push(`trace_${this._requestId}_${sectionName}.json`);
-            }
-        }
-        this.overviewLogData.sectionLogFiles = writtenSectionFiles.sort();
-
-        // Re-write overview log if sectionLogFiles list changed due to empty sections not being written
-        // This check avoids re-writing if the list was already accurate.
-        // For simplicity, just re-write it. The cost is small.
-        try {
-            await fs.writeFile(overviewLogFilePath, JSON.stringify(this.overviewLogData, null, 2));
-            if(writtenSectionFiles.length !== this.sectionLogFileNames.length) {
-                 console.log(`[TraceLogger] Overview log file updated to reflect accurately written section files.`);
-            }
-        } catch (err) {
-            console.error(`[TraceLogger] Error re-writing overview log file ${overviewLogFilePath}:`, err);
-        }
-
     }
 }
 
