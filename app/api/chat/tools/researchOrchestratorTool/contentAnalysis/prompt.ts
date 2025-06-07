@@ -16,6 +16,7 @@ Analyze this document for findings relevant to the research objective.
 Research Objective: "${focusedObjective}"
 Document URL: ${url}
 Published: ${documentPublishedDate || 'Not Available'}
+Current Date: ${currentDate}
 
 <document>
 ${fullText}

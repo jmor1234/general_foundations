@@ -49,14 +49,30 @@ export async function generateFinalReport(
         });
         llmOutput = synthesisResult as FinalSynthesisAgentOutput;
 
+        // Append analysis recommendations to the document if they exist
+        if (llmOutput.analysisRecommendations && llmOutput.analysisRecommendations.length > 0) {
+            const recommendationsSection = `\n\n## Analysis Opportunities\n\nQuantitative analysis could enhance understanding of this research through the following approaches:\n\n${
+                llmOutput.analysisRecommendations.map((rec, idx) => 
+                    `### ${idx + 1}. ${rec.dataDescription}\n\n` +
+                    `**Source**: ${rec.sourceUrl}\n\n` +
+                    `**Potential Insights**: ${rec.potentialInsights}\n\n` +
+                    `**Suggested Approach**: ${rec.suggestedApproach}`
+                ).join('\n\n')
+            }`;
+            
+            llmOutput.finalDocument += recommendationsSection;
+        }
+
         logger?.logToolInternalStep(TOOL_NAME, 'LLM_CALL_SUCCESS', { 
             usage, 
             outputSummary: { 
                 reportOutlineLength: llmOutput.reportOutline?.length || 0, 
-                finalDocumentLength: llmOutput.finalDocument.length 
+                finalDocumentLength: llmOutput.finalDocument.length,
+                hasAnalysisRecommendations: !!llmOutput.analysisRecommendations && llmOutput.analysisRecommendations.length > 0,
+                recommendationsCount: llmOutput.analysisRecommendations?.length || 0
             } 
         });
-        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.finalDocument.length}`);
+        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.finalDocument.length}, Analysis recommendations: ${llmOutput.analysisRecommendations?.length || 0}`);
 
     } catch (error) {
         llmError = error;

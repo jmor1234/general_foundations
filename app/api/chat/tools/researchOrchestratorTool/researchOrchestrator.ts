@@ -155,7 +155,8 @@ export async function orchestrateQueryGenerationPhase(
  */
 async function orchestrateSignalQualityAssessmentPhase(
     initialExaResults: SingleExaQueryOutcome[],
-    researchPlan: ResearchPlan
+    researchPlan: ResearchPlan,
+    currentDate: string
 ): Promise<SQAOutputItem[]> {
     const logger = getLogger();
     const phaseName = 'SignalQualityAssessmentPhase';
@@ -186,7 +187,8 @@ async function orchestrateSignalQualityAssessmentPhase(
                     exaSummary: searchHit.summary,
                     focusedObjective: researchPlan.focusedObjective,
                     exaScore: searchHit.exaScore,
-                    publishedDate: searchHit.publishedDate
+                    publishedDate: searchHit.publishedDate,
+                    currentDate: currentDate
                 };
                 sqaTasks.push(sqaInput);
             }
@@ -589,7 +591,7 @@ export async function orchestrateResearchExecution(
 
     // Phase 3: Signal Quality Assessment
     logger?.startLogSection('sqa_phase', executionIndex);
-    highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan);
+    highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan, currentDate);
 
     if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'NO_HIGH_SIGNAL_URLS', {});

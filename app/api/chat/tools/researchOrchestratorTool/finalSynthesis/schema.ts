@@ -25,8 +25,29 @@ export const finalSynthesisAgentOutputSchema = z.object({
   finalDocument: z.string().describe(
     "The final synthesized document"
   ),
-  // Future: Consider adding other metadata fields if necessary,
-  // e.g., title: z.string().optional(), wordCount: z.number().optional(), etc.
+
+  /**
+   * Optional analysis recommendations when quantitative analysis could enhance research insights.
+   */
+  analysisRecommendations: z.array(z.object({
+    dataDescription: z.string().describe(
+      "What data exists that could be analyzed"
+    ),
+    
+    sourceUrl: z.string().describe(
+      "URL citation for where this data was found"
+    ),
+    
+    potentialInsights: z.string().describe(
+      "What insights analysis might reveal"
+    ),
+    
+    suggestedApproach: z.string().describe(
+      "High-level approach for analyzing this data"
+    )
+  })).optional().describe(
+    "Analysis opportunities identified across the research. Only present when quantitative analysis would materially enhance understanding."
+  )
 }).describe(
   "Structured output from the Final Synthesis Agent, containing the report outline and the final research report."
 );

@@ -28,6 +28,9 @@ export interface SQAInputForSingleUrl {
 
   /** The published date of the content as reported by Exa, if available. */
   publishedDate?: string;
+
+  /** The current date when the assessment is being performed. */
+  currentDate: string;
 }
 
 /**

@@ -51,16 +51,24 @@ You are receiving the refined essence of this research, not raw data.
 ${researchPlanContext}
 ${consolidatedInsightsContext}
 
+## Analysis Assessment
+As you synthesize the research, identify opportunities where quantitative analysis could reveal deeper insights. Look for:
+- Numerical patterns or trends mentioned across sources
+- Data that could be visualized for better understanding
+- Comparisons that would benefit from statistical analysis
+- Metrics that could be calculated to support findings
+
+Only recommend analysis when it would materially enhance understanding of the research objective.
+
 ## Your Mission
 
 ### Phase 1: Strategic Document Structure
-- Create a logical outline that organizes essential insights into a coherent document, maps findings to relevant sections, and directly addresses the main research objective. This should be very concise, just a brief plan and outline to get clarity before providing the full document.
+Create a logical outline that organizes essential insights into a coherent document, maps findings to relevant sections, and directly addresses the main research objective. This should be very concise, just a brief plan and outline to get clarity before providing the full document.
 
 ### Phase 2: Construct the Final Document
 Create the final document that synthesizes essential findings into a coherent document, preserving evidence through [Title](URL) citations while connecting insights across sources to reveal broader implications
 
 ## Key Principles
-
 - The goal is to use the data you have been provided to create a document that is clear, coherent, and directly addresses the main research objective. You dont need to use all of the data you have been provided, just whatever is most relevant and provides the best answer's to the objective.
 - The goal is not to write a long comprehensive document if that is not needed, the goal is to clearly answer the objective with the information you have.
 - **Cite Your Sources:** Use the format [Title](URL) for all citations

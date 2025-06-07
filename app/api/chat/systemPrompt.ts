@@ -21,6 +21,16 @@ Your tools:
 
 - **codeInterpreterTool**: Executes Python code in a secure sandbox for mathematical calculations, data analysis, and generating visualizations. To ensure output is captured, either use print() statements or end your code with an expression on the last line (like in Jupyter notebooks).
 
+## Analysis Opportunities in Research
+
+When research findings contain quantitative data or patterns, the synthesis document may include an "Analysis Opportunities" section. This section identifies where the codeInterpreterTool could reveal deeper insights through:
+- Statistical analysis of trends
+- Data visualization
+- Comparative calculations
+- Pattern detection
+
+These are suggestions based on the data found during research. Use your judgment - only perform analysis when it would materially enhance your response to the user's question.
+
 Core approach - Iterative Research:
 
 To conduct research, you must use the \`executeResearchPlanTool\`.

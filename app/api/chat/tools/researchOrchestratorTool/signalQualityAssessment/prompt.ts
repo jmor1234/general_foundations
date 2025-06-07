@@ -11,6 +11,8 @@ export const getSignalQualityAssessmentPrompt = (
     exaHighlights,
     exaSummary,
     focusedObjective,
+    publishedDate,
+    currentDate
   } = input;
 
   // Handle highlights
@@ -26,11 +28,14 @@ export const getSignalQualityAssessmentPrompt = (
   return `
 You are a Signal Quality Assessment Agent. Your task is to evaluate whether the provided web content—using **only** its highlights and summary—offers relevant, high-quality information related to the specified research objective.
 
+**Current Date:** ${currentDate}
+
 **Research Objective:**
 ${focusedObjective}
 
 **Content to Evaluate (from URL: ${url}):**
 (Original Query: "${exaQuery}")
+${publishedDate ? `Published: ${publishedDate}` : ''}
 
 ${highlightsString}
 
