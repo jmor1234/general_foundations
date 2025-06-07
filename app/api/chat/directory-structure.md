@@ -27,9 +27,16 @@ app/api/chat/
     │   └── think-tool.ts        # Critical for analyzing findings and planning research strategy
     │
     ├── researchMemoryTool/          # Tool for persistent research memory
-    │   └── researchMemoryTool.ts   # Tracks findings and research evolution across iterations
-    │
-    ├── targetedExtractionTool/      # Tool for extracting specific information from URLs
+│   └── researchMemoryTool.ts   # Tracks findings and research evolution across iterations
+│
+├── codeInterpreterTool/         # Tool for secure Python code execution
+│   ├── codeInterpreterTool.ts  # Main tool interface for executing Python code in E2B sandbox
+│   │                           # - Accepts Python code as input
+│   │                           # - Creates secure isolated sandbox environment  
+│   │                           # - Returns execution results with output, errors, and timing
+│   └── types.ts                # TypeScript interfaces for execution results
+│
+├── targetedExtractionTool/      # Tool for extracting specific information from URLs
     │   ├── targetedExtractionTool.ts # Main tool interface for targeted extraction
     │   │                            # - Accepts URLs from research citations
     │   │                            # - Supports live crawling and subpage exploration
