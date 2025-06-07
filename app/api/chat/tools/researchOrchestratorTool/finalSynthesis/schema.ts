@@ -38,6 +38,14 @@ export const finalSynthesisAgentOutputSchema = z.object({
       "URL citation for where this data was found"
     ),
     
+    data: z.union([
+      z.string(),
+      z.record(z.unknown()),
+      z.array(z.unknown())
+    ]).describe(
+      "The actual data values to analyze (can be string, object, or array format)"
+    ),
+    
     potentialInsights: z.string().describe(
       "What insights analysis might reveal"
     ),

@@ -5,6 +5,21 @@ import { getLogger } from '../../lib/traceLogger';
 import { EXA_CATEGORIES } from '../researchOrchestratorTool/constants';
 import type { ResearchPlan } from '../researchOrchestratorTool/researchStrategy/schema';
 
+// Define the structure for analysis recommendations
+interface AnalysisRecommendation {
+  dataDescription: string;
+  sourceUrl: string;
+  data: string | Record<string, unknown> | unknown[];
+  potentialInsights: string;
+  suggestedApproach: string;
+}
+
+// Define the structured return type
+interface ResearchPlanResult {
+  report: string;
+  analysisRecommendations?: AnalysisRecommendation[];
+}
+
 const TOOL_NAME = 'executeResearchPlanTool';
 
 // This is the schema for a single research objective, consistent with the previous tool.
@@ -50,6 +65,7 @@ export const executeResearchPlanTool = tool({
     }
 
     let finalReport = '';
+    const allAnalysisRecommendations: AnalysisRecommendation[] = [];
     let error: unknown = null;
 
     try {
@@ -71,20 +87,32 @@ export const executeResearchPlanTool = tool({
 
       console.log(`\n### ${TOOL_NAME} - All objectives completed. Consolidating reports. ###`);
 
-      finalReport = results
-        .map((result, index) => {
-          const objective = researchPlan[index].focusedObjective;
-          const report = result.finalSynthesisReport.finalDocument;
-          console.log(`  -> Report for objective "${objective.substring(0, 50)}..." is ${report.length} chars.`);
-          logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
-            objective: objective,
-            reportLength: report.length,
-          });
-          return `## Research Report for Objective: "${objective}"\n\n${report}`;
-        })
-        .join('\n\n---\n\n');
+      // Collect reports and analysis recommendations
+      const reportParts: string[] = [];
+      
+      results.forEach((result, index) => {
+        const objective = researchPlan[index].focusedObjective;
+        const report = result.finalSynthesisReport.finalDocument;
+        
+        // Add report to parts
+        reportParts.push(`## Research Report for Objective: "${objective}"\n\n${report}`);
+        
+        // Collect analysis recommendations if present
+        if (result.finalSynthesisReport.analysisRecommendations) {
+          allAnalysisRecommendations.push(...result.finalSynthesisReport.analysisRecommendations);
+        }
+        
+        console.log(`  -> Report for objective "${objective.substring(0, 50)}..." is ${report.length} chars.`);
+        logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
+          objective: objective,
+          reportLength: report.length,
+          hasRecommendations: !!result.finalSynthesisReport.analysisRecommendations
+        });
+      });
+      
+      finalReport = reportParts.join('\n\n---\n\n');
 
-      console.log(`[${TOOL_NAME}] Successfully consolidated all research reports.`);
+      console.log(`[${TOOL_NAME}] Successfully consolidated all research reports. Total analysis recommendations: ${allAnalysisRecommendations.length}`);
     } catch (e) {
       error = e;
       console.error(`[${TOOL_NAME}] Error during parallel execution:`, e);
@@ -92,10 +120,20 @@ export const executeResearchPlanTool = tool({
       // Re-throw to ensure the tool call is marked as failed
       throw new Error(finalReport);
     } finally {
-      logger?.logToolCallEnd(TOOL_NAME, { finalReportLength: finalReport.length }, error);
+      logger?.logToolCallEnd(TOOL_NAME, { 
+        finalReportLength: finalReport.length,
+        recommendationsCount: allAnalysisRecommendations.length 
+      }, error);
     }
 
     console.log(`### ${TOOL_NAME} Execution Finished ###\n`);
-    return finalReport;
+    
+    // Return structured result
+    const result: ResearchPlanResult = {
+      report: finalReport,
+      analysisRecommendations: allAnalysisRecommendations.length > 0 ? allAnalysisRecommendations : undefined
+    };
+    
+    return result;
   },
 }); 

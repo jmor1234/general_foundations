@@ -49,19 +49,9 @@ export async function generateFinalReport(
         });
         llmOutput = synthesisResult as FinalSynthesisAgentOutput;
 
-        // Append analysis recommendations to the document if they exist
-        if (llmOutput.analysisRecommendations && llmOutput.analysisRecommendations.length > 0) {
-            const recommendationsSection = `\n\n## Analysis Opportunities\n\nQuantitative analysis could enhance understanding of this research through the following approaches:\n\n${
-                llmOutput.analysisRecommendations.map((rec, idx) => 
-                    `### ${idx + 1}. ${rec.dataDescription}\n\n` +
-                    `**Source**: ${rec.sourceUrl}\n\n` +
-                    `**Potential Insights**: ${rec.potentialInsights}\n\n` +
-                    `**Suggested Approach**: ${rec.suggestedApproach}`
-                ).join('\n\n')
-            }`;
-            
-            llmOutput.finalDocument += recommendationsSection;
-        }
+        // Note: Analysis recommendations are now returned as structured data
+        // and not appended to the document. The executeResearchPlanTool will
+        // handle returning them separately to the primary agent.
 
         logger?.logToolInternalStep(TOOL_NAME, 'LLM_CALL_SUCCESS', { 
             usage, 

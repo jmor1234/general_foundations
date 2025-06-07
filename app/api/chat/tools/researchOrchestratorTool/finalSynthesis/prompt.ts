@@ -60,6 +60,13 @@ As you synthesize the research, identify opportunities where quantitative analys
 - Comparisons that would benefit from statistical analysis
 - Metrics that could be calculated to support findings
 
+When recommending analysis, extract the actual data values from the consolidated documents. Include:
+- The specific numbers, percentages, or values mentioned
+- Time series data if available
+- Comparative figures across categories or regions
+- Any structured data that could be analyzed
+
+Format data appropriately (as strings for simple values, objects/arrays for structured data).
 Only recommend analysis when it would materially enhance understanding of the research objective.
 
 ## Your Mission
