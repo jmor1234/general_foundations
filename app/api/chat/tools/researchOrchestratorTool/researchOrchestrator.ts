@@ -448,7 +448,8 @@ async function orchestrateContentAnalysisPhase(
  */
 async function orchestrateResearchConsolidationPhase(
     analyzedDocuments: AnalyzedDocument[],
-    focusedObjective: string
+    focusedObjective: string,
+    currentDate: string
 ): Promise<ConsolidatedDocument[]> {
     const logger = getLogger();
     const phaseName = 'ResearchConsolidationPhase';
@@ -473,7 +474,8 @@ async function orchestrateResearchConsolidationPhase(
     // Prepare consolidation inputs
     const consolidationInputs: ResearchConsolidationAgentInput[] = analyzedDocuments.map(doc => ({
         analyzedDocument: doc,
-        focusedObjective: focusedObjective
+        focusedObjective: focusedObjective,
+        currentDate: currentDate
     }));
 
     for (let i = 0; i < consolidationInputs.length; i += CONCURRENT_CONSOLIDATION_CALLS_LIMIT) {
@@ -634,7 +636,8 @@ export async function orchestrateResearchExecution(
     logger?.startLogSection('research_consolidation_phase', executionIndex);
     consolidatedDocuments = await orchestrateResearchConsolidationPhase(
         analyzedDocuments,
-        researchPlan.focusedObjective
+        researchPlan.focusedObjective,
+        currentDate
     );
 
     if (consolidatedDocuments.length === 0) {
@@ -662,7 +665,8 @@ export async function orchestrateResearchExecution(
     try {
         finalReportOutput = await generateFinalReport({
             consolidatedDocuments: consolidatedDocuments,
-            researchPlan: researchPlan
+            researchPlan: researchPlan,
+            currentDate: currentDate
         });
         logger?.logToolInternalStep('ResearchOrchestrator', 'FINAL_SYNTHESIS_AGENT_SUCCESS', {
             reportOutlineLength: finalReportOutput.reportOutline?.length || 0,

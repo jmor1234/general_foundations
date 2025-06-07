@@ -7,7 +7,8 @@ export const getFinalSynthesisPrompt = (
 ): string => {
   const {
     consolidatedDocuments,
-    researchPlan
+    researchPlan,
+    currentDate
   } = input;
 
   const researchPlanContext = `
@@ -46,6 +47,7 @@ The research pipeline has already:
 - Distilled each source to its essential contributions
 
 You are receiving the refined essence of this research, not raw data.
+Current Date: ${currentDate}
 
 ## Research Context
 ${researchPlanContext}

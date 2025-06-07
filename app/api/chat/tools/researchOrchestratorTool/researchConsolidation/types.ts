@@ -12,4 +12,7 @@ export interface ResearchConsolidationAgentInput {
   
   /** The focused research objective to evaluate importance against */
   focusedObjective: string;
+  
+  /** The current date when the consolidation is being performed */
+  currentDate: string;
 }

@@ -5,12 +5,13 @@ import { ResearchConsolidationAgentInput } from './types';
 export const getResearchConsolidationPrompt = (
   input: ResearchConsolidationAgentInput
 ): string => {
-  const { analyzedDocument, focusedObjective } = input;
+  const { analyzedDocument, focusedObjective, currentDate } = input;
 
   return `You are a Research Consolidation Agent, part of a comprehensive research pipeline.
 
 ## Context
 This document has already been analyzed for relevant findings and insights. Your role is to distill this analysis to its essential contributions.
+Current Date: ${currentDate}
 
 ## Mission
 Identify and preserve what matters most from this document for answering the main research objective.

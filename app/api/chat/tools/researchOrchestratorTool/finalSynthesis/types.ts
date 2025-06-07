@@ -20,5 +20,10 @@ export interface FinalSynthesisAgentInput {
    * Contains the `focusedObjective` the final report must address.
    */
   researchPlan: ResearchPlan;
+  
+  /**
+   * The current date when the synthesis is being performed.
+   */
+  currentDate: string;
 }
 
