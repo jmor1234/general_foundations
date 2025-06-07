@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "type-check": "tsc --noEmit",
     "exa-test": "tsx testing/exa-testing.ts",
     "exa-answer-test": "tsx testing/exa-answer-test.ts"
   },
