@@ -15,6 +15,7 @@
     "@ai-sdk/google": "^1.1.26",
     "@ai-sdk/openai": "^1.1.15",
     "@anthropic-ai/sdk": "^0.50.3",
+    "@e2b/code-interpreter": "^1.5.1",
     "@hookform/resolvers": "^4.1.2",
     "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-alert-dialog": "^1.1.6",

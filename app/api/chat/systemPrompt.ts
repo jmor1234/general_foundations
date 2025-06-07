@@ -19,6 +19,8 @@ Your tools:
   - Each URL can have its own extraction objective for targeted information retrieval
   - Supports subpage exploration with crawlOptions for comprehensive extraction when needed
 
+- **codeInterpreterTool**: Executes Python code in a secure sandbox for mathematical calculations, data analysis, and generating visualizations. To ensure output is captured, either use print() statements or end your code with an expression on the last line (like in Jupyter notebooks).
+
 Core approach - Iterative Research:
 
 To conduct research, you must use the \`executeResearchPlanTool\`.
