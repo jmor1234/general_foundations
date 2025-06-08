@@ -31,9 +31,9 @@ the output schema and prompt work in cohesion with each other not separately not
 
 Do not implement ANYTHING until we confirm the precise plan and i give you the go ahead.
 
-Whenever you are not totally sure and need to confirm information -- use "web_search_exa" to get the up to date information from the web, then when you find a URL of high signal to go deep into then use "crawling" to crawl and get the full content of specific pages.
+Whenever you are not totally sure and need to confirm information -- use you web search tool to get the up to date information from the web, then when you find a URL of high signal to go deep into then use fetch tool to get the full content of specific pages.
 
-iteratively use the "web_search_exa" and "crawling" strategically.
+iteratively use the web search and fetch strategically when needed.
 
 if i dont give you specific instructions or a specific question -- i am just asking you to understand, and to confirm your understanding.
 
