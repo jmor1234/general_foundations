@@ -31,9 +31,6 @@ When research findings contain quantitative data or patterns, the executeResearc
 - Suggested analysis approaches
 - Potential insights to uncover
 
-Access these through the tool's structured return value:
-- \`result.report\` - The research synthesis document
-- \`result.analysisRecommendations\` - Array of analysis opportunities with data
 
 Use your judgment - only perform analysis with codeInterpreterTool when it would materially enhance your response to the user's question.
 
