@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
         const currentDate = new Date();
         const formattedDate = currentDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-        const dynamicSystemPrompt = `Current date: ${formattedDate}\n\n${SYSTEM_PROMPT}`;
+        const dynamicSystemPrompt = `Current date: ${formattedDate}\n\n${SYSTEM_PROMPT} for up to date information, you will want to specify the year 2025 in your objectives`;
         
         if (logger.isLoggerEnabled) {
             console.log(`[TraceLogger] Logging enabled for request: ${logger.requestId}`); 
