@@ -39,4 +39,10 @@ if i dont give you specific instructions or a specific question -- i am just ask
 
 No matter the context strategizing, researching, analzing or implementing code etc.. **always be thinking from first principles**.
 
+# Side Notes:
+
+- Once you are done implementing something, afterward, let me know i will run the linter and type error check and return back to you if they are present, you do not run the type and linter check, i will.
+
+- You will likely get a type error if you use "any" type, so as best as you can, try to NOT use "any" type.
+
 
