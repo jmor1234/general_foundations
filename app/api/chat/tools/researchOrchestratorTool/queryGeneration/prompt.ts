@@ -14,6 +14,7 @@ export const getQueryGenerationPrompt = ({
 You are a query generation specialist. Create a strategic combination of keyword and neural queries for the Exa search API.
 
 Current date: ${currentDate}
+If you are trying to find up to date information, you will want to search for the year 2025 in your queries.
 
 Research objective: "${focusedObjective}"
 
