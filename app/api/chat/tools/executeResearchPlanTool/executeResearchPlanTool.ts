@@ -66,6 +66,7 @@ export const executeResearchPlanTool = tool({
 
     let finalReport = '';
     const allAnalysisRecommendations: AnalysisRecommendation[] = [];
+    const failedObjectives: { objective: string; error: string }[] = [];
     let error: unknown = null;
 
     try {
@@ -83,7 +84,7 @@ export const executeResearchPlanTool = tool({
         return orchestrateResearchExecution(singleResearchPlan, formattedDate, index);
       });
 
-      const results = await Promise.all(researchPromises);
+      const results = await Promise.allSettled(researchPromises);
 
       console.log(`\n### ${TOOL_NAME} - All objectives completed. Consolidating reports. ###`);
 
@@ -92,33 +93,68 @@ export const executeResearchPlanTool = tool({
       
       results.forEach((result, index) => {
         const objective = researchPlan[index].focusedObjective;
-        const report = result.finalSynthesisReport.finalDocument;
         
-        // Add report to parts
-        reportParts.push(`## Research Report for Objective: "${objective}"\n\n${report}`);
-        
-        // Collect analysis recommendations if present
-        if (result.finalSynthesisReport.analysisRecommendations) {
-          allAnalysisRecommendations.push(...result.finalSynthesisReport.analysisRecommendations);
+        if (result.status === 'fulfilled') {
+          const report = result.value.finalSynthesisReport.finalDocument;
+          
+          // Add report to parts
+          reportParts.push(`## Research Report for Objective: "${objective}"\n\n${report}`);
+          
+          // Collect analysis recommendations if present
+          if (result.value.finalSynthesisReport.analysisRecommendations) {
+            allAnalysisRecommendations.push(...result.value.finalSynthesisReport.analysisRecommendations);
+          }
+          
+          console.log(`  ✅ Report for objective "${objective.substring(0, 50)}..." is ${report.length} chars.`);
+          logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
+            objective: objective,
+            reportLength: report.length,
+            hasRecommendations: !!result.value.finalSynthesisReport.analysisRecommendations,
+            status: 'success'
+          });
+        } else {
+          // Handle failed objectives
+          const errorMessage = result.reason instanceof Error ? result.reason.message : String(result.reason);
+          failedObjectives.push({ objective, error: errorMessage });
+          
+          console.log(`  ❌ Failed objective "${objective.substring(0, 50)}...": ${errorMessage}`);
+          logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
+            objective: objective,
+            error: errorMessage,
+            status: 'failed'
+          });
         }
-        
-        console.log(`  -> Report for objective "${objective.substring(0, 50)}..." is ${report.length} chars.`);
-        logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
-          objective: objective,
-          reportLength: report.length,
-          hasRecommendations: !!result.finalSynthesisReport.analysisRecommendations
-        });
       });
       
-      finalReport = reportParts.join('\n\n---\n\n');
+      // Build final report with both successful and failed objectives
+      if (reportParts.length > 0) {
+        finalReport = reportParts.join('\n\n---\n\n');
+      }
+      
+      // Add failed objectives summary if any
+      if (failedObjectives.length > 0) {
+        const failedSummary = failedObjectives
+          .map(({ objective, error }) => `- **"${objective}"**: ${error}`)
+          .join('\n');
+        
+        const failedSection = `## Failed Research Objectives\n\nThe following objectives could not be completed:\n\n${failedSummary}`;
+        
+        finalReport = finalReport 
+          ? `${finalReport}\n\n---\n\n${failedSection}`
+          : failedSection;
+      }
+      
+      // If all objectives failed, provide a meaningful message
+      if (reportParts.length === 0 && failedObjectives.length > 0) {
+        finalReport = `## Research Plan Execution Summary\n\nAll research objectives failed. Please review the errors above and consider refining your search criteria.\n\n${finalReport}`;
+      }
 
-      console.log(`[${TOOL_NAME}] Successfully consolidated all research reports. Total analysis recommendations: ${allAnalysisRecommendations.length}`);
+      console.log(`[${TOOL_NAME}] Consolidation complete. Successful: ${reportParts.length}, Failed: ${failedObjectives.length}, Recommendations: ${allAnalysisRecommendations.length}`);
     } catch (e) {
       error = e;
-      console.error(`[${TOOL_NAME}] Error during parallel execution:`, e);
-      finalReport = `An error occurred during research plan execution: ${e instanceof Error ? e.message : String(e)}`;
-      // Re-throw to ensure the tool call is marked as failed
-      throw new Error(finalReport);
+      console.error(`[${TOOL_NAME}] Unexpected error during execution:`, e);
+      // Don't re-throw - return an error report instead
+      finalReport = `## Unexpected Error During Research Plan Execution\n\nAn unexpected error occurred: ${e instanceof Error ? e.message : String(e)}\n\nThis typically indicates a system issue rather than a problem with your research objectives.`;
     } finally {
       logger?.logToolCallEnd(TOOL_NAME, { 
         finalReportLength: finalReport.length,
