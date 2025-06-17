@@ -1,7 +1,7 @@
 // app/api/chat/tools/targetedExtractionTool/extraction/agent.ts
 
 import { generateObject } from 'ai';
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 import { getLogger } from '../../../lib/traceLogger';
 import { ExtractionAgentInput, ExtractionAgentOutput } from './types';
 import { extractionOutputSchema } from './schema';
@@ -44,7 +44,7 @@ export async function extractFromDocument(
     });
     
     const { object: extractedData, usage } = await generateObject({
-      model: openai(EXTRACTION_MODEL),
+      model: google(EXTRACTION_MODEL),
       schema: extractionOutputSchema,
       prompt: prompt,
     });

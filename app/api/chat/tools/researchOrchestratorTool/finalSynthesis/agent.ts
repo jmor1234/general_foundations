@@ -1,14 +1,14 @@
 // app/api/chat/tools/researchOrchestratorTool/finalSynthesis/agent.ts
 
 import { generateObject } from 'ai';
-import { openai } from '@ai-sdk/openai';
+import { google } from '@ai-sdk/google';
 import { getLogger } from '../../../lib/traceLogger';
 import { FinalSynthesisAgentInput } from './types';
 import { finalSynthesisAgentOutputSchema, FinalSynthesisAgentOutput } from './schema';
 import { getFinalSynthesisPrompt } from './prompt';
 
 const TOOL_NAME = 'finalSynthesisAgent';
-const LLM_MODEL_NAME = "gpt-4.1";
+const LLM_MODEL_NAME = "gemini-2.5-pro";
 
 /**
  * Generates a final synthesized report based on all collated research data.
@@ -42,7 +42,7 @@ export async function generateFinalReport(
         console.log(`   [${TOOL_NAME}] Calling LLM (${LLM_MODEL_NAME}) for final report synthesis...`);
 
         const { object: synthesisResult, usage } = await generateObject({
-            model: openai(LLM_MODEL_NAME),
+            model: google(LLM_MODEL_NAME),
             schema: finalSynthesisAgentOutputSchema,
             prompt: prompt,
             // Consider adding temperature or other generation parameters if needed after testing

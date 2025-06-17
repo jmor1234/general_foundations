@@ -1,7 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/queryGeneration/agent.ts
 
 import { generateObject } from "ai";
-import { openai } from "@ai-sdk/openai";
+import { google } from "@ai-sdk/google";
 
 import { QueryGenerationPromptInput } from "./types";
 import { queryGenerationOutputSchema, QueryGenerationOutput } from "./schema";
@@ -51,7 +51,7 @@ Focus Areas: ${input.focusAreas.length} areas defined
 
     // Generate queries using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: openai("gpt-4.1"),
+      model: google("gemini-2.5-pro"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });

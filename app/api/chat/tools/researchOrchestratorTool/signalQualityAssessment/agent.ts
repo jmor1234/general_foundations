@@ -16,7 +16,7 @@ import { getLogger } from '../../../lib/traceLogger';
 
 const SQA_AGENT_TOOL_NAME = 'signalQualityAssessmentAgent';
 
-const LLM_MODEL_NAME = "gemini-2.0-flash";
+const LLM_MODEL_NAME = "gemini-2.5-flash";
 
   
 
