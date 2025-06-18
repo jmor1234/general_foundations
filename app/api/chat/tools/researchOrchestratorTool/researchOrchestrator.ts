@@ -9,12 +9,10 @@ import { orchestrateInitialExaSearch } from './exaSearch/executor';
 import { SingleExaQueryOutcome } from './exaSearch/types';
 
 // SQA Imports
-import { SQAInputForSingleUrl, SQAOutputItem } from './signalQualityAssessment/types';
-import { assessSignalQualityForUrl } from './signalQualityAssessment/agent';
+import { SQAInput, SQAOutput } from './signalQualityAssessment/types';
+import { assessSignalQuality } from './signalQualityAssessment/agent';
 
-// New Content Retrieval Imports
-import { orchestrateContentRetrievalPhase } from './contentRetrieval/executor';
-import { FullContentItem } from './contentRetrieval/types';
+// Content Retrieval imports removed - no longer needed as we retrieve full text upfront
 
 // Content Analysis Imports
 import { analyzeDocument } from './contentAnalysis/agent';
@@ -48,21 +46,144 @@ const DELAY_BETWEEN_SQA_BATCHES_MS = 50;
 const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 45;
 const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 50;
 
-// New Types for URL Consolidation
-interface SqaAssessmentContext {
-  focusedObjective: string;
-  originalExaQuery: string;
-  influentialSnippets: string[];
-  rationale?: string;
-  exaScore?: number;
+// Type for deduplicated search results - simplified to only essential metadata
+interface DeduplicatedSearchResult {
+  url: string;
+  title?: string | null;
   publishedDate?: string;
 }
 
-export interface ConsolidatedUrlInfo {
+// Type for URL with full text content
+interface UrlWithFullText {
   url: string;
-  assessments: SqaAssessmentContext[];
-  allUniqueInfluentialSnippets: string[];
+  title?: string | null;
+  publishedDate?: string;
+  fullText: string | null;
+  retrievalSuccess: boolean;
+  error?: { message: string; name: string };
 }
+
+/**
+ * Deduplicates search results from multiple queries, keeping only essential metadata.
+ * 
+ * @param exaSearchOutcomes Array of search outcomes from different queries
+ * @returns Array of deduplicated search results with only url, title, and publishedDate
+ */
+function deduplicateSearchResults(
+  exaSearchOutcomes: SingleExaQueryOutcome[]
+): DeduplicatedSearchResult[] {
+  const logger = getLogger();
+  const urlMap = new Map<string, DeduplicatedSearchResult>();
+  
+  const totalUrls = exaSearchOutcomes.reduce((sum, outcome) => 
+    sum + (outcome.success && outcome.results ? outcome.results.length : 0), 0
+  );
+  
+  logger?.logToolInternalStep('ResearchOrchestrator', 'START_URL_DEDUPLICATION', {
+    totalSearchOutcomes: exaSearchOutcomes.length,
+    totalUrls: totalUrls
+  });
+  
+  for (const outcome of exaSearchOutcomes) {
+    if (outcome.success && outcome.results) {
+      for (const hit of outcome.results) {
+        if (!hit.url) continue;
+        
+        if (!urlMap.has(hit.url)) {
+          urlMap.set(hit.url, {
+            url: hit.url,
+            title: hit.title,
+            publishedDate: hit.publishedDate
+          });
+        } else {
+          const existing = urlMap.get(hit.url)!;
+          // Keep most recent published date
+          if (hit.publishedDate && (!existing.publishedDate || hit.publishedDate > existing.publishedDate)) {
+            existing.publishedDate = hit.publishedDate;
+          }
+          // Keep first non-null title
+          if (!existing.title && hit.title) {
+            existing.title = hit.title;
+          }
+        }
+      }
+    }
+  }
+  
+  const deduplicatedResults = Array.from(urlMap.values());
+  
+  logger?.logToolInternalStep('ResearchOrchestrator', 'END_URL_DEDUPLICATION', {
+    uniqueUrlCount: deduplicatedResults.length,
+    deduplicationRatio: totalUrls > 0 ? deduplicatedResults.length / totalUrls : 0
+  });
+  
+  console.log(`🔄 [ResearchOrchestrator] URL Deduplication complete. ${deduplicatedResults.length} unique URLs from ${totalUrls} total results.`);
+  
+  return deduplicatedResults;
+}
+
+/**
+ * Retrieves full text content for all deduplicated URLs.
+ * 
+ * @param deduplicatedUrls Array of deduplicated search results
+ * @returns Array of URLs with their full text content
+ */
+async function retrieveFullTextForUrls(
+  deduplicatedUrls: DeduplicatedSearchResult[]
+): Promise<UrlWithFullText[]> {
+  const logger = getLogger();
+  const phaseName = 'InitialFullTextRetrievalPhase';
+  
+  logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
+    totalUrlsToRetrieve: deduplicatedUrls.length
+  });
+  console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${deduplicatedUrls.length} unique URLs...`);
+  
+  // Import the fetchFullTextContents function
+  const { fetchFullTextContents } = await import('./exaSearch/exaClient');
+  
+  // Prepare URL list for batch retrieval
+  const urlList = deduplicatedUrls.map(item => item.url);
+  
+  // Create a map for quick lookup of metadata
+  const metadataMap = new Map<string, DeduplicatedSearchResult>();
+  deduplicatedUrls.forEach(item => metadataMap.set(item.url, item));
+  
+  // Retrieve full text content in batches (fetchFullTextContents handles batching internally)
+  const contentResults = await fetchFullTextContents(urlList);
+  
+  // Combine metadata with full text results
+  const urlsWithFullText: UrlWithFullText[] = contentResults.map(result => {
+    const metadata = metadataMap.get(result.url);
+    return {
+      url: result.url,
+      title: metadata?.title,
+      publishedDate: metadata?.publishedDate,
+      fullText: result.fullText,
+      retrievalSuccess: result.success,
+      error: result.error
+    };
+  });
+  
+  // Log statistics
+  const successCount = urlsWithFullText.filter(item => item.retrievalSuccess).length;
+  const failureCount = urlsWithFullText.length - successCount;
+  
+  logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
+    totalUrls: urlsWithFullText.length,
+    successfulRetrievals: successCount,
+    failedRetrievals: failureCount
+  });
+  
+  console.log(`✅ [ResearchOrchestrator] ${phaseName} complete. Successfully retrieved ${successCount}/${urlsWithFullText.length} documents.`);
+  
+  if (failureCount > 0) {
+    console.log(`⚠️  [ResearchOrchestrator] Failed to retrieve content for ${failureCount} URLs.`);
+  }
+  
+  return urlsWithFullText;
+}
+
 
 // Type for the research execution result - simplified for single-cycle execution
 export interface ResearchExecutionResult {
@@ -145,238 +266,147 @@ export async function orchestrateQueryGenerationPhase(
     }
 }
 
+
 /**
- * Orchestrates the Signal Quality Assessment (SQA) phase.
- * Evaluates highlights and summaries from initial Exa search to identify high-quality URLs.
+ * Orchestrates the Signal Quality Assessment (SQA) phase for full text documents.
+ * Evaluates complete document content to identify high-quality URLs.
  *
- * @param initialExaResults Results from the orchestrateInitialExaSearch phase.
+ * @param urlsWithFullText Array of URLs with their full text content.
  * @param researchPlan The overall research plan.
- * @returns A promise that resolves to an array of SQAOutputItem for high-signal URLs.
+ * @param currentDate The current date for temporal context.
+ * @returns A promise that resolves to an array of SQAOutput for assessed URLs.
  */
-async function orchestrateSignalQualityAssessmentPhase(
-    initialExaResults: SingleExaQueryOutcome[],
+async function orchestrateFullTextSignalQualityAssessment(
+    urlsWithFullText: UrlWithFullText[],
     researchPlan: ResearchPlan,
     currentDate: string
-): Promise<SQAOutputItem[]> {
+): Promise<SQAOutput[]> {
     const logger = getLogger();
-    const phaseName = 'SignalQualityAssessmentPhase';
+    const phaseName = 'FullTextSignalQualityAssessmentPhase';
+
+    // Filter out URLs that failed to retrieve content
+    const urlsWithValidContent = urlsWithFullText.filter(item => 
+        item.retrievalSuccess && item.fullText && item.fullText.trim() !== ''
+    );
 
     logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
-        totalInitialExaOutcomes: initialExaResults.length,
+        totalUrls: urlsWithFullText.length,
+        validContentUrls: urlsWithValidContent.length,
         concurrencyLimit: CONCURRENT_SQA_CALLS_LIMIT
     });
-    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName}...`);
+    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${urlsWithValidContent.length} URLs with valid content...`);
 
-    const sqaTasks: SQAInputForSingleUrl[] = [];
-    for (const exaOutcome of initialExaResults) {
-        if (exaOutcome.success && exaOutcome.results && exaOutcome.results.length > 0) {
-            for (const searchHit of exaOutcome.results) {
-                if (!searchHit.url) {
-                    logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_SKIP_URL_MISSING_WARN', {
-                        query: exaOutcome.originalQuery,
-                        title: searchHit.title
-                    });
-                    console.warn(`[${phaseName}] Skipping Exa result with no URL: Title "${searchHit.title}" from query "${exaOutcome.originalQuery}"`);
-                    continue;
-                }
-                const sqaInput: SQAInputForSingleUrl = {
-                    url: searchHit.url,
-                    exaQuery: exaOutcome.originalQuery,
-                    exaQueryType: exaOutcome.queryType,
-                    exaHighlights: searchHit.highlights,
-                    exaSummary: searchHit.summary,
-                    focusedObjective: researchPlan.focusedObjective,
-                    exaScore: searchHit.exaScore,
-                    publishedDate: searchHit.publishedDate,
-                    currentDate: currentDate
-                };
-                sqaTasks.push(sqaInput);
-            }
-        }
-    }
-
-    console.log(`  ➡️ Total URLs to assess for signal quality: ${sqaTasks.length}`);
-    if (sqaTasks.length === 0) {
+    if (urlsWithValidContent.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}_EMPTY`, { 
-            message: 'No valid URLs with highlights/summaries to assess.' 
+            message: 'No URLs with valid content to assess.' 
         });
         console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. No URLs to assess.`);
         return [];
     }
 
-    const allSqaAssessments: SQAOutputItem[] = [];
-    for (let i = 0; i < sqaTasks.length; i += CONCURRENT_SQA_CALLS_LIMIT) {
-        const batchTasks = sqaTasks.slice(i, i + CONCURRENT_SQA_CALLS_LIMIT);
-        const batchNumber = Math.floor(i / CONCURRENT_SQA_CALLS_LIMIT) + 1;
-        const totalBatches = Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT);
-        
-        console.log(`    🌀 [${phaseName}] Processing SQA batch ${batchNumber}/${totalBatches}. Batch size: ${batchTasks.length}`);
+    // Prepare SQA inputs
+    const sqaInputs: SQAInput[] = urlsWithValidContent.map(item => ({
+        url: item.url,
+        fullText: item.fullText!,
+        title: item.title,
+        focusedObjective: researchPlan.focusedObjective,
+        publishedDate: item.publishedDate,
+        currentDate: currentDate
+    }));
 
-        const promisesInBatch = batchTasks.map(async (task) => {
-            logger?.logToolInternalStep('ResearchOrchestrator', 'PREPARE_SQA_AGENT_CALL', {
-                url: task.url,
-                focusedObjective: task.focusedObjective.substring(0, 100) + '...'
-            });
-            try {
-                const assessmentResult = await assessSignalQualityForUrl(task);
-                return assessmentResult;
-            } catch (error) {
-                logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_AGENT_CALL_ERROR', {
-                    url: task.url,
-                    error: error instanceof Error ? { message: error.message, name: error.name, stack: error.stack?.substring(0,200) } : String(error)
+    const allSqaAssessments: SQAOutput[] = [];
+    
+    // Process in batches
+    for (let i = 0; i < sqaInputs.length; i += CONCURRENT_SQA_CALLS_LIMIT) {
+        const batchInputs = sqaInputs.slice(i, i + CONCURRENT_SQA_CALLS_LIMIT);
+        const batchNumber = Math.floor(i / CONCURRENT_SQA_CALLS_LIMIT) + 1;
+        const totalBatches = Math.ceil(sqaInputs.length / CONCURRENT_SQA_CALLS_LIMIT);
+        
+        console.log(`    🌀 [${phaseName}] Processing SQA batch ${batchNumber}/${totalBatches}. Batch size: ${batchInputs.length}`);
+        
+        const promisesInBatch = batchInputs.map(input => 
+            assessSignalQuality(input).catch(error => {
+                console.error(`[${phaseName}] Error assessing ${input.url}:`, error.message);
+                logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_URL_ERROR', {
+                    url: input.url,
+                    error: error.message
                 });
-                console.error(`      ❌ [${phaseName}] Error assessing URL ${task.url}:`, error instanceof Error ? error.message : String(error));
-                return null; // Mark as failed for filtering
-            }
-        });
+                return null;
+            })
+        );
 
         const batchResults = await Promise.all(promisesInBatch);
-        allSqaAssessments.push(...batchResults.filter(Boolean) as SQAOutputItem[]); // Filter out nulls
+        const validResults = batchResults.filter((result): result is SQAOutput => result !== null);
+        allSqaAssessments.push(...validResults);
 
-        if (DELAY_BETWEEN_SQA_BATCHES_MS > 0 && (i + CONCURRENT_SQA_CALLS_LIMIT < sqaTasks.length)) {
-            console.log(`    ⏱️ [${phaseName}] Batch processed. Waiting ${DELAY_BETWEEN_SQA_BATCHES_MS}ms...`);
+        if (i + CONCURRENT_SQA_CALLS_LIMIT < sqaInputs.length) {
+            console.log(`    ⏱️ [${phaseName}] Batch ${batchNumber} processed. Waiting ${DELAY_BETWEEN_SQA_BATCHES_MS}ms...`);
             await delay(DELAY_BETWEEN_SQA_BATCHES_MS);
         }
     }
 
+    // Filter for high signal URLs
     const highSignalOutcomes = allSqaAssessments.filter(item => item.isHighSignal);
-    logger?.logToolInternalStep('ResearchOrchestrator', 'HIGH_SIGNAL_FILTER_COMPLETE', {
-        totalAssessed: allSqaAssessments.length,
-        highSignalCount: highSignalOutcomes.length
-    });
-
+    
     logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
-        processedUrlCount: sqaTasks.length,
-        highSignalUrlCount: highSignalOutcomes.length,
-        totalBatches: Math.ceil(sqaTasks.length / CONCURRENT_SQA_CALLS_LIMIT)
+        totalAssessed: allSqaAssessments.length,
+        highSignalCount: highSignalOutcomes.length,
+        totalBatches: Math.ceil(sqaInputs.length / CONCURRENT_SQA_CALLS_LIMIT)
     });
-    console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Identified ${highSignalOutcomes.length} high-signal URLs out of ${allSqaAssessments.length} successfully assessed URLs.`);
+    
+    console.log(`🏁 [ResearchOrchestrator] ${phaseName} completed. Identified ${highSignalOutcomes.length} high-signal URLs out of ${allSqaAssessments.length} assessed.`);
     
     if (highSignalOutcomes.length > 0) {
-        const sqaSummary = highSignalOutcomes.slice(0, 5).map(item => ({ // Log sample of 5
+        const summary = highSignalOutcomes.slice(0, 3).map(item => ({
             url: item.url,
-            rationale: item.rationale?.substring(0,100) + '...',
-            objective: item.focusedObjective.substring(0,70) + '...',
-            query: item.originalExaQuery.substring(0,70) + '...',
-            snippetsCount: item.influentialSnippets?.length || 0
+            title: item.title,
+            rationale: item.rationale.substring(0, 100) + '...'
         }));
-        console.log('\n📊 SQA High-Signal Outcomes Summary (Sample):', JSON.stringify(sqaSummary, null, 2));
-        logger?.logToolInternalStep('ResearchOrchestrator', 'SQA_HIGH_SIGNAL_SUMMARY_LOGGED', { summary: sqaSummary });
+        console.log('\n📊 High-Signal URLs Summary (Sample):', JSON.stringify(summary, null, 2));
     }
 
     return highSignalOutcomes;
 }
 
-/**
- * Consolidates and deduplicates SQA results, grouping assessments by unique URL
- * and aggregating objectives and influential snippets.
- *
- * @param highSignalSqaItems Array of SQAOutputItem objects, all with isHighSignal: true.
- * @param logger The TraceLogger instance for detailed logging.
- * @returns An array of ConsolidatedUrlInfo objects.
- */
-function consolidateAndDeduplicateSqaResults(
-    highSignalSqaItems: SQAOutputItem[],
-    logger: ReturnType<typeof getLogger>
-): ConsolidatedUrlInfo[] {
-    const phaseName = 'UrlConsolidationAndDeduplicationPhase';
-    logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
-        inputSqaItemCount: highSignalSqaItems.length
-    });
-    console.log(`🔄 [ResearchOrchestrator] Starting ${phaseName} for ${highSignalSqaItems.length} high-signal SQA items...`);
-
-    const consolidatedUrlMap = new Map<string, ConsolidatedUrlInfo>();
-
-    for (const sqaItem of highSignalSqaItems) {
-        const assessmentContext: SqaAssessmentContext = {
-            focusedObjective: sqaItem.focusedObjective,
-            originalExaQuery: sqaItem.originalExaQuery,
-            influentialSnippets: sqaItem.influentialSnippets || [],
-            rationale: sqaItem.rationale,
-            exaScore: sqaItem.exaScore,
-            publishedDate: sqaItem.publishedDate,
-        };
-
-        if (!consolidatedUrlMap.has(sqaItem.url)) {
-            consolidatedUrlMap.set(sqaItem.url, {
-                url: sqaItem.url,
-                assessments: [assessmentContext],
-                allUniqueInfluentialSnippets: [...new Set(assessmentContext.influentialSnippets)],
-            });
-        } else {
-            const existingEntry = consolidatedUrlMap.get(sqaItem.url)!;
-            existingEntry.assessments.push(assessmentContext);
-
-            const updatedSnippets = new Set([...existingEntry.allUniqueInfluentialSnippets, ...assessmentContext.influentialSnippets]);
-            existingEntry.allUniqueInfluentialSnippets = Array.from(updatedSnippets);
-        }
-    }
-
-    const finalConsolidatedUrls = Array.from(consolidatedUrlMap.values());
-
-    logger?.logToolInternalStep('ResearchOrchestrator', `END_${phaseName.toUpperCase()}`, {
-        uniqueUrlCount: finalConsolidatedUrls.length,
-        sampleConsolidatedUrls: finalConsolidatedUrls.slice(0, 3).map(u => ({
-            url: u.url,
-            assessmentCount: u.assessments.length,
-            snippetCount: u.allUniqueInfluentialSnippets.length,
-        }))
-    });
-    console.log(`✅ [ResearchOrchestrator] ${phaseName} complete. Found ${finalConsolidatedUrls.length} unique high-signal URLs.`);
-    if (finalConsolidatedUrls.length > 0) {
-        console.log('   Sample Consolidated URLs (first 1):', JSON.stringify(finalConsolidatedUrls.slice(0,1).map(u => ({ url: u.url, assessmentCount: u.assessments.length, uniqueSnippets: u.allUniqueInfluentialSnippets.length })), null, 2));
-    }
-
-    return finalConsolidatedUrls;
-}
 
 /**
- * Orchestrates the Content Analysis phase for a list of full-text documents.
- * @param fullContentItems Array of FullContentItem objects from the retrieval phase.
+ * Orchestrates the Content Analysis phase for a list of high-signal documents from SQA.
+ * @param sqaOutputs Array of SQAOutput objects from the SQA phase.
  * @param researchPlan The overall research plan for context.
  * @param currentDate The current date for temporal context.
  * @returns A promise that resolves to an array of AnalyzedDocument objects.
  */
 async function orchestrateContentAnalysisPhase(
-    fullContentItems: FullContentItem[],
+    sqaOutputs: SQAOutput[],
     researchPlan: ResearchPlan,
     currentDate: string
 ): Promise<AnalyzedDocument[]> {
     const logger = getLogger();
     const phaseName = 'ContentAnalysisPhase';
 
-    const validItemsToAnalyze = fullContentItems.filter(
-        item => item.success && item.fullText && item.fullText.trim() !== ''
-    );
-
-    if (validItemsToAnalyze.length === 0) {
+    if (sqaOutputs.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', `NO_DOCUMENTS_FOR_${phaseName.toUpperCase()}`, {
-            message: 'No valid full-text documents to analyze.',
+            message: 'No documents to analyze.',
         });
         console.log(`[${phaseName}] No documents to analyze. Skipping.`);
         return [];
     }
 
     logger?.logToolInternalStep('ResearchOrchestrator', `START_${phaseName.toUpperCase()}`, {
-        totalDocumentsToAnalyze: validItemsToAnalyze.length,
+        totalDocumentsToAnalyze: sqaOutputs.length,
         batchSize: CONCURRENT_CONTENT_ANALYSIS_CALLS_LIMIT,
         delayBetweenBatches: DELAY_BETWEEN_CONTENT_ANALYSIS_BATCHES_MS,
     });
-    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${validItemsToAnalyze.length} documents.`);
+    console.log(`\n🔄 [ResearchOrchestrator] Starting ${phaseName} for ${sqaOutputs.length} documents.`);
 
     const allAnalyzedOutputs: AnalyzedDocument[] = [];
-    // Prepare all inputs first
-    const analysisTasksInputs: ContentAnalysisAgentInput[] = validItemsToAnalyze.map(item => {
-        let docPublishedDate: string | undefined = undefined;
-        if (item.originalConsolidatedUrlInfo.assessments && item.originalConsolidatedUrlInfo.assessments.length > 0) {
-            // Attempt to find a publishedDate from any assessment for this URL
-            docPublishedDate = item.originalConsolidatedUrlInfo.assessments.find(a => a.publishedDate)?.publishedDate;
-        }
+    // Prepare all inputs first - direct mapping from SQA output
+    const analysisTasksInputs: ContentAnalysisAgentInput[] = sqaOutputs.map(sqaOutput => {
         return {
-            url: item.url,
-            fullText: item.fullText!, // Already filtered for non-null by validItemsToAnalyze
+            url: sqaOutput.url,
+            fullText: sqaOutput.fullText,
             focusedObjective: researchPlan.focusedObjective,
-            documentPublishedDate: docPublishedDate,
+            documentPublishedDate: sqaOutput.publishedDate,
             currentDate: currentDate,
         };
     });
@@ -554,9 +584,8 @@ export async function orchestrateResearchExecution(
 
     // Variables to hold results from each phase
     let exaSearchOutcomes: SingleExaQueryOutcome[] = [];
-    let highSignalSqaItems: SQAOutputItem[] = [];
-    let consolidatedResearchLeads: ConsolidatedUrlInfo[] = [];
-    let fullContentItems: FullContentItem[] = [];
+    let urlsWithFullText: UrlWithFullText[] = [];
+    let highSignalUrls: SQAOutput[] = [];
     let analyzedDocuments: AnalyzedDocument[] = [];
     let consolidatedDocuments: ConsolidatedDocument[] = [];
     let finalReportOutput: FinalSynthesisAgentOutput;
@@ -591,40 +620,47 @@ export async function orchestrateResearchExecution(
         throw new Error('No search results found for the generated queries');
     }
 
-    // Phase 3: Signal Quality Assessment
-    logger?.startLogSection('sqa_phase', executionIndex);
-    highSignalSqaItems = await orchestrateSignalQualityAssessmentPhase(exaSearchOutcomes, researchPlan, currentDate);
+    // Phase 2.5: Deduplicate URLs immediately after search
+    logger?.startLogSection('url_deduplication_phase', executionIndex);
+    const deduplicatedUrls = deduplicateSearchResults(exaSearchOutcomes);
+    
+    if (!deduplicatedUrls || deduplicatedUrls.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_URLS_AFTER_DEDUPLICATION', {});
+        console.log(`⚠️ [ResearchOrchestrator] No URLs after deduplication.`);
+        throw new Error('No URLs remaining after deduplication');
+    }
 
-    if (!highSignalSqaItems || highSignalSqaItems.length === 0) {
+    // Phase 2.6: Retrieve full text content for all deduplicated URLs
+    logger?.startLogSection('initial_full_text_retrieval_phase', executionIndex);
+    urlsWithFullText = await retrieveFullTextForUrls(deduplicatedUrls);
+    
+    const validUrlsWithContent = urlsWithFullText.filter(item => item.retrievalSuccess && item.fullText && item.fullText.trim() !== '');
+    if (validUrlsWithContent.length === 0) {
+        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_VALID_CONTENT_RETRIEVED_INITIAL', {});
+        console.log(`⚠️ [ResearchOrchestrator] No valid content retrieved from any URLs.`);
+        throw new Error('Failed to retrieve valid content from any URLs');
+    }
+
+    // Phase 3: Signal Quality Assessment (Full Text)
+    logger?.startLogSection('sqa_phase', executionIndex);
+    highSignalUrls = await orchestrateFullTextSignalQualityAssessment(urlsWithFullText, researchPlan, currentDate);
+
+    if (!highSignalUrls || highSignalUrls.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'NO_HIGH_SIGNAL_URLS', {});
         console.log(`⚠️ [ResearchOrchestrator] No high-signal URLs identified.`);
         throw new Error('No high-signal URLs identified from search results');
     }
 
-    // Phase 4: URL Consolidation
-    logger?.startLogSection('url_consolidation_phase', executionIndex);
-    consolidatedResearchLeads = consolidateAndDeduplicateSqaResults(highSignalSqaItems, logger);
+    // Note: Phase 4 (URL Consolidation) and Phase 5 (Content Retrieval) are no longer needed
+    // - URLs were already deduplicated in Phase 2.5
+    // - Full text was already retrieved in Phase 2.6
+    // - SQA now includes full text in its output
 
-    if (!consolidatedResearchLeads || consolidatedResearchLeads.length === 0) {
-        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_CONSOLIDATED_URLS', {});
-        console.log(`⚠️ [ResearchOrchestrator] No URLs after consolidation.`);
-        throw new Error('No URLs remaining after consolidation');
-    }
-
-    // Phase 5: Comprehensive Content Retrieval
-    logger?.startLogSection('content_retrieval_phase', executionIndex);
-    fullContentItems = await orchestrateContentRetrievalPhase({ consolidatedResearchLeads });
-
-    const validFullContent = fullContentItems.filter(item => item.success && item.fullText && item.fullText.trim() !== '');
-    if (validFullContent.length === 0) {
-        logger?.logToolInternalStep('ResearchOrchestrator', 'NO_VALID_CONTENT_RETRIEVED', {});
-        console.log(`⚠️ [ResearchOrchestrator] No valid content retrieved.`);
-        throw new Error('Failed to retrieve valid content from any URLs');
-    }
-
-    // Phase 6: Content Analysis
+    // Phase 4: Content Analysis (using SQA output with full text)
     logger?.startLogSection('content_analysis_phase', executionIndex);
-    analyzedDocuments = await orchestrateContentAnalysisPhase(fullContentItems, researchPlan, currentDate);
+    
+    // Pass SQA output directly to Content Analysis
+    analyzedDocuments = await orchestrateContentAnalysisPhase(highSignalUrls, researchPlan, currentDate);
 
     if (analyzedDocuments.length === 0) {
         logger?.logToolInternalStep('ResearchOrchestrator', 'NO_DOCUMENTS_ANALYZED', {});
@@ -683,8 +719,7 @@ export async function orchestrateResearchExecution(
 
 
     logger?.logToolInternalStep('ResearchOrchestrator', 'END_RESEARCH_EXECUTION_PIPELINE_FULL', {
-        finalUniqueHighSignalUrlCount: consolidatedResearchLeads.length,
-        successfullyFetchedFullContentCount: fullContentItems.filter(item => item.success).length,
+        finalUniqueHighSignalUrlCount: highSignalUrls.length,
         successfullyAnalyzedDocumentCount: analyzedDocuments.length,
         successfullyConsolidatedDocumentCount: consolidatedDocuments.length,
         finalSynthesisSuccessful: true

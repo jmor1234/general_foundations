@@ -78,6 +78,7 @@ interface ExaSDKSearchOptions {
 
 /**
  * Executes a search query using the Exa SDK and returns processed results.
+ * Now uses the basic search() method to get URLs without content.
  * @param config The search configuration for this specific query.
  * @param useAutopromptFlag Explicit flag to enable or disable autoprompt for this call.
  * @returns A promise that resolves to an array of ExaSearchHit objects.
@@ -98,50 +99,21 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
   if (config.endPublishedDate) {
     sdkOptions.endPublishedDate = config.endPublishedDate;
   }
-
-  // Add livecrawl if specified in config
-  if (config.contents?.livecrawl) {
-    sdkOptions.livecrawl = config.contents.livecrawl;
-  }
-
-  sdkOptions.text = false; // Explicitly avoid fetching full text
-
-  if (config.contents?.highlights) {
-    sdkOptions.highlights = {
-      numSentences: config.contents.highlights.numSentences,
-      highlightsPerUrl: config.contents.highlights.highlightsPerUrl,
-    };
-    // The SDK docs show highlights can be a boolean or an object.
-    // If config.contents.highlights.query is relevant, add it here.
-    if (config.contents.highlights.query) {
-        (sdkOptions.highlights as { query?: string; numSentences?: number; highlightsPerUrl?: number }).query = config.contents.highlights.query;
-    }
-  } else {
-    // If we don't want highlights, we might need to set it to false or omit it.
-    // The SDK documentation shows `highlights: true` or an object. Let's ensure it's not requested if not in config.
-    sdkOptions.highlights = false; 
-  }
-
-  if (config.contents?.summary) {
-    sdkOptions.summary = true;
-  } else {
-    sdkOptions.summary = false; // Explicitly don't request summary if not specified
-  }
+  
+  // No need to set content options (text, highlights, summary) for basic search
   
   try {
-    // The SDK's searchAndContents method matches the provided documentation structure
+    // Use the basic search() method to get URLs without content
     const response = await exaRateLimiter.execute(() => 
-      exa.searchAndContents(config.query, sdkOptions as Parameters<typeof exa.searchAndContents>[1])
+      exa.search(config.query, sdkOptions as Parameters<typeof exa.search>[1])
     );
 
-
     return response.results.map((hit) => {
-      const hitWithContent = hit as typeof hit & { highlights?: string[]; summary?: string };
       return {
         url: hit.url,
         title: hit.title,
-        highlights: hitWithContent.highlights || [],
-        summary: hitWithContent.summary || undefined,
+        highlights: [], // No highlights from basic search
+        summary: undefined, // No summary from basic search
         publishedDate: hit.publishedDate,
         author: hit.author,
         exaScore: hit.score,

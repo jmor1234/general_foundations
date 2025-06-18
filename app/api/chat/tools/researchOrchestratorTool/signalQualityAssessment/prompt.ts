@@ -1,52 +1,56 @@
 // app/api/chat/tools/researchOrchestratorTool/signalQualityAssessment/prompt.ts
 
-import { SQAInputForSingleUrl } from "./types";
+import { SQAInput } from "./types";
 
+/**
+ * Generates the prompt for Signal Quality Assessment using full text content.
+ */
 export const getSignalQualityAssessmentPrompt = (
-  input: SQAInputForSingleUrl
+  input: SQAInput
 ): string => {
   const {
     url,
-    exaQuery,
-    exaHighlights,
-    exaSummary,
+    fullText,
+    title,
     focusedObjective,
     publishedDate,
     currentDate
   } = input;
 
-  // Handle highlights
-  const highlightsString = (exaHighlights && exaHighlights.length > 0)
-    ? `Highlights:\n${exaHighlights.map(h => `- ${h}`).join('\n')}`
-    : "Highlights: Not available.";
-
-  // Handle summary
-  const summaryString = exaSummary
-    ? `Summary:\n${exaSummary}`
-    : "Summary: Not available.";
-
   return `
-You are a Signal Quality Assessment Agent. Your task is to evaluate whether the provided web content—using **only** its highlights and summary—offers relevant, high-quality information related to the specified research objective.
+You are a Signal Quality Assessment Agent. Your task is to evaluate whether the provided full document contains relevant, high-quality information related to the specified research objective.
 
 **Current Date:** ${currentDate}
 
 **Research Objective:**
 ${focusedObjective}
 
-**Content to Evaluate (from URL: ${url}):**
-(Original Query: "${exaQuery}")
-${publishedDate ? `Published: ${publishedDate}` : ''}
+**Document Details:**
+- URL: ${url}
+${title ? `- Title: ${title}` : ''}
+${publishedDate ? `- Published: ${publishedDate}` : ''}
 
-${highlightsString}
-
-${summaryString}
+**Full Document Text:**
+${fullText}
 
 **Assessment Instructions:**
 
-1. **Determine Signal Quality**  
-   Using **only** the highlights and summary provided, determine if the content likely contains substantial and directly relevant information to meet the Research Objective.
+1. **Analyze the Document**
+   Read through the entire document to understand its content and relevance to the research objective.
 
-2. **Extract Key Snippets**  
-   If you judge the content as high-quality, identify and provide the **exact sentences** from the Highlights or Summary that significantly influenced your decision. Include these as direct quotes.
+2. **Determine Relevance**
+   Assess whether this document provides substantial, directly relevant information that addresses the research objective.
+
+3. **Provide Clear Rationale**
+   Explain your assessment clearly, stating why the document is or isn't relevant to the research objective.
+
+**Quality Criteria:**
+- Direct relevance to the research objective
+- Substantive information (not just mentions or superficial coverage)
+- Credibility and accuracy of information
+- Recency and timeliness (if relevant to the objective)
+- Depth of coverage on the topic
+- it does not need to be perfectly relevant, but as long as you identify any part of the document that is clearly relevant to the research objective, you should return true.
+- if there is not anything that is clearly tangibly relevant to the research objective, you should return false.
 `;
 }
