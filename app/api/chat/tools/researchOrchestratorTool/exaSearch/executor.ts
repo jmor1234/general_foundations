@@ -71,11 +71,6 @@ export async function orchestrateInitialExaSearch(
         query: task.originalQuery,
         type: task.queryType,
         numResults: defaultExaSearchOptions.numResults,
-        contents: {
-          highlights: defaultExaSearchOptions.contents.highlights,
-          summary: defaultExaSearchOptions.contents.summary,
-          livecrawl: defaultExaSearchOptions.contents.livecrawl,
-        },
         category: task.recommendedCategory,
         startPublishedDate: task.timeContext?.startDate,
         endPublishedDate: task.timeContext?.endDate,
@@ -85,14 +80,7 @@ export async function orchestrateInitialExaSearch(
         focusedObjective: task.focusedObjective,
         query: task.originalQuery,
         queryType: task.queryType,
-        config: {
-          ...currentExaConfig,
-          contents: {
-            highlights: !!currentExaConfig.contents.highlights,
-            summary: !!currentExaConfig.contents.summary,
-            livecrawl: currentExaConfig.contents.livecrawl,
-          }
-        }
+        config: currentExaConfig
       });
       console.log(`      🚀 [${phaseName}] Preparing ${task.queryType} query: "${task.originalQuery}"`);
 

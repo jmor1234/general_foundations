@@ -56,14 +56,9 @@ if (!exaApiKey) {
 
 const exa = new Exa(exaApiKey);
 
-// Define a more specific options type for the Exa SDK call if needed,
-// or rely on the SDK's own exported types if available and compatible.
-// For now, constructing options dynamically based on ExaSearchConfig.
+// Options type for the Exa SDK search() call (URL-only search)
 interface ExaSDKSearchOptions {
   numResults?: number;
-  text?: boolean | { maxCharacters?: number; includeHtmlTags?: boolean };
-  highlights?: boolean | { query?: string; numSentences?: number; highlightsPerUrl?: number };
-  summary?: boolean;
   includeDomains?: string[];
   excludeDomains?: string[];
   startCrawlDate?: string;
@@ -73,7 +68,6 @@ interface ExaSDKSearchOptions {
   useAutoprompt?: boolean;
   type?: 'keyword' | 'neural' | 'auto';
   category?: ExaCategory;
-  livecrawl?: 'auto' | 'always' | 'fallback' | 'never';
 }
 
 /**
@@ -112,8 +106,6 @@ export async function searchExa(config: ExaSearchConfig, useAutopromptFlag: bool
       return {
         url: hit.url,
         title: hit.title,
-        highlights: [], // No highlights from basic search
-        summary: undefined, // No summary from basic search
         publishedDate: hit.publishedDate,
         author: hit.author,
         exaScore: hit.score,
@@ -180,7 +172,7 @@ export async function fetchFullTextContents(
           url: requestedUrl,
           fullText: null,
           success: false,
-          error: { message: 'URL not found in Exa batch response', name: 'ContentRetrievalMismatchError' }
+          error: { message: 'URL not found in Exa batch response', name: 'ExaContentMismatchError' }
         };
       }
     });
@@ -280,7 +272,7 @@ export async function fetchFullTextContentsWithOptions(
           url: requestedUrl,
           fullText: null,
           success: false,
-          error: { message: 'URL not found in Exa batch response', name: 'ContentRetrievalMismatchError' }
+          error: { message: 'URL not found in Exa batch response', name: 'ExaContentMismatchError' }
         };
       }
     });
