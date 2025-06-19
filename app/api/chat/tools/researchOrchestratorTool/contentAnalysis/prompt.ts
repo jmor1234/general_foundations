@@ -25,5 +25,5 @@ ${fullText}
 Extract key insights, supporting evidence, and significant details that advance understanding of the topic.
 Identify patterns, contradictions, or gaps related to the objective.
 
-Focus on substance - what matters most for answering the research question.`;
+Focus on substance - what matters most for answering the research objective.`;
 };
