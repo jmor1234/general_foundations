@@ -12,7 +12,6 @@ import { executeResearchPlanTool } from './tools/executeResearchPlanTool/execute
 import { thinkTool } from './tools/thinkTool/think-tool';
 import { researchMemoryTool } from './tools/researchMemoryTool/researchMemoryTool';
 import { targetedExtractionTool } from './tools/targetedExtractionTool/targetedExtractionTool';
-import { codeInterpreterTool } from './tools/codeInterpreterTool/codeInterpreterTool';
 
 export async function POST(req: Request) {
   console.log('\n🤖 --- New Chat Request ---\n');
@@ -47,8 +46,7 @@ export async function POST(req: Request) {
             executeResearchPlanTool,
             thinkTool,
             researchMemoryTool,
-            targetedExtractionTool,
-            codeInterpreterTool
+            targetedExtractionTool
         };
         
         const coreMessages: CoreMessage[] = convertToCoreMessages(rawMessages);

@@ -53,23 +53,6 @@ Current Date: ${currentDate}
 ${researchPlanContext}
 ${consolidatedInsightsContext}
 
-## Analysis Assessment
-As you synthesize the research, identify opportunities where quantitative analysis could reveal deeper insights. Look for:
-- Numerical patterns or trends mentioned across sources
-- Comparisons that would benefit from statistical analysis
-- Metrics that could be calculated to support findings
-
-When recommending analysis, extract the actual data values from the consolidated documents. Include:
-- The specific numbers, percentages, or values mentioned
-- Time series data if available
-- Comparative figures across categories or regions
-- Any structured data that could be analyzed
-
-**important note** - do not recommend visualizations of data, we can only perform code execution, calculations, and analysis or the data, we cannot visualize the data.
-
-Format data appropriately (as strings for simple values, objects/arrays for structured data).
-Only recommend analysis when it would materially enhance understanding of the research objective.
-
 ## Your Mission
 
 ### Phase 1: Strategic Document Structure

@@ -49,20 +49,15 @@ export async function generateFinalReport(
         });
         llmOutput = synthesisResult as FinalSynthesisAgentOutput;
 
-        // Note: Analysis recommendations are now returned as structured data
-        // and not appended to the document. The executeResearchPlanTool will
-        // handle returning them separately to the primary agent.
 
         logger?.logToolInternalStep(TOOL_NAME, 'LLM_CALL_SUCCESS', { 
             usage, 
             outputSummary: { 
                 reportOutlineLength: llmOutput.reportOutline?.length || 0, 
                 finalDocumentLength: llmOutput.finalDocument.length,
-                hasAnalysisRecommendations: !!llmOutput.analysisRecommendations && llmOutput.analysisRecommendations.length > 0,
-                recommendationsCount: llmOutput.analysisRecommendations?.length || 0
             } 
         });
-        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.finalDocument.length}, Analysis recommendations: ${llmOutput.analysisRecommendations?.length || 0}`);
+        console.log(`   [${TOOL_NAME}] LLM final report synthesis successful. 📊 Tokens: ${usage.promptTokens.toLocaleString()} in / ${usage.completionTokens.toLocaleString()} out / ${usage.totalTokens.toLocaleString()} total. Outline length: ${llmOutput.reportOutline?.length || 'N/A'}, Report length: ${llmOutput.finalDocument.length}`);
 
     } catch (error) {
         llmError = error;

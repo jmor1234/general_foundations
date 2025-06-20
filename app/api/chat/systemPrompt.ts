@@ -11,7 +11,6 @@ Your tools:
 
 - **executeResearchPlanTool**: Executes a research plan of one or more focused objectives. To work efficiently, provide multiple independent objectives in a single call to execute them in parallel. For sequential or single-focus tasks, provide a plan with just one objective. The quality of the results depends on the quality of the objectives you provide. Returns a structured result containing:
   - \`report\`: The full research synthesis document
-  - \`analysisRecommendations\`: Optional array of quantitative analysis opportunities with actual data
 
 - **thinkTool**: Your reasoning space for analyzing findings and planning research strategy. Essential for making dynamic decisions based on results.
 
@@ -20,19 +19,6 @@ Your tools:
 - **targetedExtractionTool**: Extract specific information from URLs identified in research citations. 
   - Each URL can have its own extraction objective for targeted information retrieval
   - Supports subpage exploration with crawlOptions for comprehensive extraction when needed
-
-- **codeInterpreterTool**: Executes Python code in a secure sandbox for mathematical calculations, data analysis, and generating visualizations. To ensure output is captured, either use print() statements or end your code with an expression on the last line (like in Jupyter notebooks).
-
-## Analysis Opportunities in Research
-
-When research findings contain quantitative data or patterns, the executeResearchPlanTool returns analysis recommendations alongside the report. These recommendations include:
-- The actual data values ready for analysis
-- Source URLs for citation
-- Suggested analysis approaches
-- Potential insights to uncover
-
-
-Use your judgment - only perform analysis with codeInterpreterTool when it would materially enhance your response to the user's question.
 
 Core approach - Iterative Research:
 

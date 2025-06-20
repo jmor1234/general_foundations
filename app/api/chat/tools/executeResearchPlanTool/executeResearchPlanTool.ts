@@ -5,19 +5,9 @@ import { getLogger } from '../../lib/traceLogger';
 import { EXA_CATEGORIES } from '../researchOrchestratorTool/constants';
 import type { ResearchPlan } from '../researchOrchestratorTool/researchStrategy/schema';
 
-// Define the structure for analysis recommendations
-interface AnalysisRecommendation {
-  dataDescription: string;
-  sourceUrl: string;
-  data: string | Record<string, unknown> | unknown[];
-  potentialInsights: string;
-  suggestedApproach: string;
-}
-
 // Define the structured return type
 interface ResearchPlanResult {
   report: string;
-  analysisRecommendations?: AnalysisRecommendation[];
 }
 
 const TOOL_NAME = 'executeResearchPlanTool';
@@ -65,7 +55,6 @@ export const executeResearchPlanTool = tool({
     }
 
     let finalReport = '';
-    const allAnalysisRecommendations: AnalysisRecommendation[] = [];
     const failedObjectives: { objective: string; error: string }[] = [];
     let error: unknown = null;
 
@@ -100,16 +89,11 @@ export const executeResearchPlanTool = tool({
           // Add report to parts
           reportParts.push(`## Research Report for Objective: "${objective}"\n\n${report}`);
           
-          // Collect analysis recommendations if present
-          if (result.value.finalSynthesisReport.analysisRecommendations) {
-            allAnalysisRecommendations.push(...result.value.finalSynthesisReport.analysisRecommendations);
-          }
           
           console.log(`  ✅ Report for objective "${objective.substring(0, 50)}..." is ${report.length} chars.`);
           logger?.logToolInternalStep(TOOL_NAME, `CONSOLIDATE_REPORT_${index}`, {
             objective: objective,
             reportLength: report.length,
-            hasRecommendations: !!result.value.finalSynthesisReport.analysisRecommendations,
             status: 'success'
           });
         } else {
@@ -149,7 +133,7 @@ export const executeResearchPlanTool = tool({
         finalReport = `## Research Plan Execution Summary\n\nAll research objectives failed. Please review the errors above and consider refining your search criteria.\n\n${finalReport}`;
       }
 
-      console.log(`[${TOOL_NAME}] Consolidation complete. Successful: ${reportParts.length}, Failed: ${failedObjectives.length}, Recommendations: ${allAnalysisRecommendations.length}`);
+      console.log(`[${TOOL_NAME}] Consolidation complete. Successful: ${reportParts.length}, Failed: ${failedObjectives.length}`);
     } catch (e) {
       error = e;
       console.error(`[${TOOL_NAME}] Unexpected error during execution:`, e);
@@ -157,8 +141,7 @@ export const executeResearchPlanTool = tool({
       finalReport = `## Unexpected Error During Research Plan Execution\n\nAn unexpected error occurred: ${e instanceof Error ? e.message : String(e)}\n\nThis typically indicates a system issue rather than a problem with your research objectives.`;
     } finally {
       logger?.logToolCallEnd(TOOL_NAME, { 
-        finalReportLength: finalReport.length,
-        recommendationsCount: allAnalysisRecommendations.length 
+        finalReportLength: finalReport.length 
       }, error);
     }
 
@@ -166,8 +149,7 @@ export const executeResearchPlanTool = tool({
     
     // Return structured result
     const result: ResearchPlanResult = {
-      report: finalReport,
-      analysisRecommendations: allAnalysisRecommendations.length > 0 ? allAnalysisRecommendations : undefined
+      report: finalReport
     };
     
     return result;
