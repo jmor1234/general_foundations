@@ -19,6 +19,7 @@ Your tools:
 - **targetedExtractionTool**: Extract specific information from URLs identified in research citations. 
   - Each URL can have its own extraction objective for targeted information retrieval
   - Supports subpage exploration with crawlOptions for comprehensive extraction when needed
+  - if you get an error from the targetedExtractionTool, its usually because you provided the wrong URL usually by missing a single character or something, try again but be more careful with the URL you provide. Then it will usually work.
 
 Core approach - Iterative Research:
 
