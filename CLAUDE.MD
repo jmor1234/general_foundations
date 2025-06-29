@@ -9,23 +9,6 @@ Keep the codebase maintainable as it grows, but don't want to introduce abstract
 
 This aligns with good software principles - solving the problem at hand effectively while keeping things as simple as possible. keep this focus in mind always.
 
-# Prompting and Schema Principles:
-
-Remember, when creating prompts, the goal is **not** to be overly prescriptive, verbose, or to micromanage the agent receiving them. The agent is intelligent and capable, so the prompt should provide clear intent, guidelines, relevant context, and the overall goal in a concise, well-structured way—enabling the agent to operate autonomously and flexibly within the given context.
-
-
-the model will also already be provided with the schema and descriptions we provided in the schema,  
-so we DO NOT want to put any of those specifics within the prompt instructions.  
-the output schema and prompt work in cohesion with each other not separately not overlapping.
-
-
-**Separation of concerns**
-
-- **Prompt = global intent** (what to generate).
-    
-- **Schema (+ descriptions) = contract** (exact shape and semantic meaning).
-
-
 
 # Interaction Guidelines
 
@@ -46,3 +29,11 @@ No matter the context strategizing, researching, analzing or implementing code e
 - You will likely get a type error if you use "any" type, so as best as you can, try to NOT use "any" type.
 
 
+**UI/UX Goals:**
+
+- Maximize the use of **shadcn/ui components** to maintain consistency and simplify development.
+- Ensure a **minimalistic, clean, and efficient** codebase, free from unnecessary complexity or redundancy.
+- Create a user experience that is **warm, inviting, and soft**, enhancing comfort and usability.
+- Prioritize a **smooth, fluid experience**, with polished animations that gracefully enhance interactions without being distracting.
+- Maintain a **modern and sleek aesthetic**, emphasizing a visually appealing, glass-like interface.
+- Keep the design and codebase **free from clutter**, emphasizing clarity, readability, and thoughtful commenting practices throughout.
