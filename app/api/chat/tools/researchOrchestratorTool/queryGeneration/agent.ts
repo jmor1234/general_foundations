@@ -51,7 +51,7 @@ Focus Areas: ${input.focusAreas.length} areas defined
 
     // Generate queries using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-pro"),
+      model: google("gemini-2.5-flash"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });
