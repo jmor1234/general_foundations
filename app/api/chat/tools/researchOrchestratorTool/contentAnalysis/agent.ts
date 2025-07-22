@@ -6,7 +6,7 @@ import { contentAnalysisAgentOutputSchema } from './schema';
 import { getContentAnalysisPrompt } from './prompt';
 
 const TOOL_NAME = 'contentAnalysisAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-lite-preview-06-17";
+const LLM_MODEL_NAME = "gemini-2.5-flash-lite";
 
 /**
  * Analyzes the full text content of a single document against research objectives.

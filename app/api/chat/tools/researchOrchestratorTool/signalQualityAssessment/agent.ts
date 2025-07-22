@@ -8,7 +8,7 @@ import { getSignalQualityAssessmentPrompt } from './prompt';
 import { getLogger } from '../../../lib/traceLogger';
 
 const SQA_AGENT_TOOL_NAME = 'signalQualityAssessmentAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-lite-preview-06-17";
+const LLM_MODEL_NAME = "gemini-2.5-flash-lite";
 
 export async function assessSignalQuality(input: SQAInput): Promise<SQAOutput> {
   const logger = getLogger();
