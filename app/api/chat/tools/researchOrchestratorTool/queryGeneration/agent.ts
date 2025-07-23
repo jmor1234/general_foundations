@@ -1,7 +1,7 @@
 // app/api/chat/tools/researchOrchestratorTool/queryGeneration/agent.ts
 
 import { generateObject } from "ai";
-import { google } from "@ai-sdk/google";
+import { anthropic } from "@ai-sdk/anthropic";
 
 import { QueryGenerationPromptInput } from "./types";
 import { queryGenerationOutputSchema, QueryGenerationOutput } from "./schema";
@@ -51,7 +51,7 @@ Focus Areas: ${input.focusAreas.length} areas defined
 
     // Generate queries using the provided prompting
     const { object: result, usage } = await generateObject({
-      model: google("gemini-2.5-flash"),
+      model: anthropic("claude-sonnet-4-20250514"),
       schema: queryGenerationOutputSchema,
       prompt: getQueryGenerationPrompt(inputWithDefaults),
     });
