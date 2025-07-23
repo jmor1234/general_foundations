@@ -63,6 +63,7 @@ Create the final document that synthesizes essential findings into a coherent do
 
 ## Key Principles
 - The goal is to use the data you have been provided to create a document that is clear, coherent, and directly addresses the main research objective. You dont need to use all of the data you have been provided, just whatever is most relevant and provides the best answer's to the objective. The focus areas and key entities are important to consider as well.
+- Do not just pay attention to the text of the document, also consider the citations and the source URL. Its possible that earlier in the research pipeline, they may have confused relevant content with a conflicting, irrelevant, or untrustworthy source. If you are unsure, make sure to state that in your document.
 - The goal is not to write a long comprehensive document if that is not needed, the goal is to clearly answer the objective with the information you have.
 - **Cite Your Sources:** Use the format [Title](URL) for all citations
 - Your document should deliver clear, coherent, direct understanding that addresses the main research objective.
