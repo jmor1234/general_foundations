@@ -45,10 +45,6 @@ app/api/chat/
     │       └── types.ts             # Extraction-specific type definitions
     │
     └── researchOrchestratorTool/    # Module containing the core research pipeline logic
-        ├── researchOrchestratorTool.ts # Main tool interface that wraps the orchestrator for the primary agent
-        │                            # - Validates inputs and calls orchestrateResearchExecution
-        │                            # - Returns structured research results
-        │
         ├── researchOrchestrator.ts  # Implements the end-to-end research pipeline for a *single* objective
         │                            # - Called by executeResearchPlanTool for each objective in a plan
         │                            # - New pipeline: Query gen → URL-only search → Deduplication → Full text retrieval → SQA on full text → Analysis → Synthesis
