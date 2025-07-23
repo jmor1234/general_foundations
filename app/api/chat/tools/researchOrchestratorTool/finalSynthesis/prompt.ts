@@ -62,9 +62,10 @@ Create a logical outline that organizes essential insights into a coherent docum
 Create the final document that synthesizes essential findings into a coherent document, preserving evidence through [Title](URL) citations while connecting insights across sources to reveal broader implications
 
 ## Key Principles
-- The goal is to use the data you have been provided to create a document that is clear, coherent, and directly addresses the main research objective. You dont need to use all of the data you have been provided, just whatever is most relevant and provides the best answer's to the objective.
+- The goal is to use the data you have been provided to create a document that is clear, coherent, and directly addresses the main research objective. You dont need to use all of the data you have been provided, just whatever is most relevant and provides the best answer's to the objective. The focus areas and key entities are important to consider as well.
 - The goal is not to write a long comprehensive document if that is not needed, the goal is to clearly answer the objective with the information you have.
 - **Cite Your Sources:** Use the format [Title](URL) for all citations
 - Your document should deliver clear, coherent, direct understanding that addresses the main research objective.
+- think clearly from first principles, what is the most important information to include in the document?
 `;
 };
