@@ -45,6 +45,8 @@ ${fullText}
 
 1. **Analyze the Document**
    Read through the entire document to understand its content and relevance to the research objective.
+   Dont only look at the text of the document, also look at if the source URL is relevant or conflicting with the research objective, focus areas, key entities, etc.
+   This is especially important when the research objective is specific to a thing, person, company, etc.
 
 2. **Determine Relevance**
    Assess whether this document provides substantial, directly relevant information that addresses the research objective.
@@ -55,6 +57,8 @@ ${fullText}
 **Quality Criteria:**
 - Direct relevance to the research objective
 - Consider whether it addresses any of the focus areas or involves the key entities
+- Consider whether the source URL is relevant or conflicting with the research objective, focus areas, key entities, etc.
+- Consider whether the source URL is a credible source
 - However, do not automatically reject documents that approach the topic from different angles or use alternative terminology
 - Look for conceptual relevance, not just keyword matching
 - Substantive information (not just mentions or superficial coverage)

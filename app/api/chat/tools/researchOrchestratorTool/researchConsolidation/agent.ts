@@ -8,7 +8,7 @@ import { consolidatedDocumentSchema, ConsolidatedDocument } from './schema';
 import { getResearchConsolidationPrompt } from './prompt';
 
 const TOOL_NAME = 'researchConsolidationAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-lite";
+const LLM_MODEL_NAME = "gemini-2.5-flash";
 
 /**
  * Consolidates a single analyzed document to its essential contributions.

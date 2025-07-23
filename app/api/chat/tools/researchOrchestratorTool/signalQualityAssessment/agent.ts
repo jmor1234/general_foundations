@@ -1,14 +1,14 @@
 // app/api/chat/tools/researchOrchestratorTool/signalQualityAssessment/agent.ts
 
 import { generateObject } from 'ai';
-import { google } from '@ai-sdk/google';
+import { openai } from '@ai-sdk/openai';
 import { SQAInput, SQAOutput } from './types';
 import { sqaAssessmentSchema, SqaAssessment } from './schema';
 import { getSignalQualityAssessmentPrompt } from './prompt';
 import { getLogger } from '../../../lib/traceLogger';
 
 const SQA_AGENT_TOOL_NAME = 'signalQualityAssessmentAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-lite";
+const LLM_MODEL_NAME = "gpt-4.1-mini";
 
 export async function assessSignalQuality(input: SQAInput): Promise<SQAOutput> {
   const logger = getLogger();
@@ -34,7 +34,7 @@ export async function assessSignalQuality(input: SQAInput): Promise<SQAOutput> {
     console.log(`[${SQA_AGENT_TOOL_NAME}] Calling LLM (${LLM_MODEL_NAME}) for URL: ${input.url} with ${input.fullText.length} characters of text`);
   
     const { object: assessmentData, usage } = await generateObject({
-      model: google(LLM_MODEL_NAME),
+      model: openai(LLM_MODEL_NAME),
       schema: sqaAssessmentSchema,
       prompt: prompt,
     });
