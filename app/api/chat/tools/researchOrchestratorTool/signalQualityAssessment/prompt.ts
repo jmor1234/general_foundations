@@ -13,6 +13,8 @@ export const getSignalQualityAssessmentPrompt = (
     fullText,
     title,
     focusedObjective,
+    focusAreas,
+    keyEntities,
     publishedDate,
     currentDate
   } = input;
@@ -24,6 +26,12 @@ You are a Signal Quality Assessment Agent. Your task is to evaluate whether the 
 
 **Research Objective:**
 ${focusedObjective}
+
+**Focus Areas for Context:**
+${focusAreas.map(area => `- ${area}`).join('\n')}
+
+**Key Entities for Reference:**
+${keyEntities.join(', ')}
 
 **Document Details:**
 - URL: ${url}
@@ -46,11 +54,14 @@ ${fullText}
 
 **Quality Criteria:**
 - Direct relevance to the research objective
+- Consider whether it addresses any of the focus areas or involves the key entities
+- However, do not automatically reject documents that approach the topic from different angles or use alternative terminology
+- Look for conceptual relevance, not just keyword matching
 - Substantive information (not just mentions or superficial coverage)
 - Credibility and accuracy of information
 - Recency and timeliness (if relevant to the objective)
 - Depth of coverage on the topic
-- it does not need to be perfectly relevant, but as long as you identify any part of the document that is clearly relevant to the research objective, you should return true.
-- if there is not anything that is clearly tangibly relevant to the research objective, you should return false.
+- It does not need to be perfectly relevant, but as long as you identify any part of the document that is clearly relevant to the research objective, you should return true.
+- If there is not anything that is clearly tangibly relevant to the research objective, you should return false.
 `;
 }

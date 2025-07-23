@@ -17,6 +17,12 @@ export interface ContentAnalysisAgentInput {
   /** The focused research objective that this URL's fullText is intended to address. */
   focusedObjective: string;
 
+  /** Specific aspects or questions to investigate for this focused objective. */
+  focusAreas: string[];
+
+  /** Important entities, concepts, or terms central to this research objective. */
+  keyEntities: string[];
+
   /** The published date of the document (e.g., "YYYY-MM-DD"), if available. Provides temporal context. */
   documentPublishedDate?: string;
 

@@ -17,6 +17,12 @@ export interface SQAInput {
   /** The research objective for which this URL was fetched. */
   focusedObjective: string;
 
+  /** Specific aspects or questions to investigate for this focused objective. */
+  focusAreas: string[];
+
+  /** Important entities, concepts, or terms central to this research objective. */
+  keyEntities: string[];
+
   /** The published date of the content as reported by Exa, if available. */
   publishedDate?: string;
 

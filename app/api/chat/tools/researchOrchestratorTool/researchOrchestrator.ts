@@ -310,6 +310,8 @@ async function orchestrateFullTextSignalQualityAssessment(
         fullText: item.fullText!,
         title: item.title,
         focusedObjective: researchPlan.focusedObjective,
+        focusAreas: researchPlan.focusAreas,
+        keyEntities: researchPlan.keyEntities,
         publishedDate: item.publishedDate,
         currentDate: currentDate
     }));
@@ -406,6 +408,8 @@ async function orchestrateContentAnalysisPhase(
             url: sqaOutput.url,
             fullText: sqaOutput.fullText,
             focusedObjective: researchPlan.focusedObjective,
+            focusAreas: researchPlan.focusAreas,
+            keyEntities: researchPlan.keyEntities,
             documentPublishedDate: sqaOutput.publishedDate,
             currentDate: currentDate,
         };
@@ -473,12 +477,13 @@ async function orchestrateContentAnalysisPhase(
  * Distills each analyzed document to its essential contributions.
  * 
  * @param analyzedDocuments Array of AnalyzedDocument objects from content analysis phase.
- * @param focusedObjective The focused research objective for evaluation context.
+ * @param researchPlan The research plan containing the objective and strategic context.
+ * @param currentDate The current date for temporal context.
  * @returns A promise that resolves to an array of ConsolidatedDocument objects.
  */
 async function orchestrateResearchConsolidationPhase(
     analyzedDocuments: AnalyzedDocument[],
-    focusedObjective: string,
+    researchPlan: ResearchPlan,
     currentDate: string
 ): Promise<ConsolidatedDocument[]> {
     const logger = getLogger();
@@ -504,7 +509,9 @@ async function orchestrateResearchConsolidationPhase(
     // Prepare consolidation inputs
     const consolidationInputs: ResearchConsolidationAgentInput[] = analyzedDocuments.map(doc => ({
         analyzedDocument: doc,
-        focusedObjective: focusedObjective,
+        focusedObjective: researchPlan.focusedObjective,
+        focusAreas: researchPlan.focusAreas,
+        keyEntities: researchPlan.keyEntities,
         currentDate: currentDate
     }));
 
@@ -672,7 +679,7 @@ export async function orchestrateResearchExecution(
     logger?.startLogSection('research_consolidation_phase', executionIndex);
     consolidatedDocuments = await orchestrateResearchConsolidationPhase(
         analyzedDocuments,
-        researchPlan.focusedObjective,
+        researchPlan,
         currentDate
     );
 
