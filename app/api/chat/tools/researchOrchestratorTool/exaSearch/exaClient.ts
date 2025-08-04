@@ -41,8 +41,8 @@ class RateLimiter {
   }
 }
 
-// 8.33 requests per second -> 120ms interval between requests (17% cushion below 10 QPS limit)
-const exaRateLimiter = new RateLimiter(120);
+// 12.5 requests per second -> 80ms interval between requests (17% cushion below 15 QPS limit)
+const exaRateLimiter = new RateLimiter(80);
 
 // --- End of Rate Limiter Implementation ---
 
