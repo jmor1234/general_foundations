@@ -30,7 +30,7 @@ const researchObjectiveSchema = z.object({
 });
 
 export const executeResearchPlanTool = tool({
-  description: 'Executes a research plan consisting of one or more focused objectives. Executes objectives in parallel when multiple are provided.',
+  description: 'Primary knowledge retrieval and synthesis system. Retrieves and processes information about specified topics, building understanding through focused objectives. Executes multiple independent objectives in parallel for efficiency.',
   parameters: z.object({
     researchPlan: z
       .array(researchObjectiveSchema)

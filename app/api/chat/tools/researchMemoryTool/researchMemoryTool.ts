@@ -12,7 +12,7 @@ const TOOL_NAME = 'researchMemoryTool';
 const researchMemory: Array<{ timestamp: string; content: string }> = [];
 
 export const researchMemoryTool = tool({
-  description: 'Persistent notepad for tracking research progress, findings, and gaps. Creates a cumulative memory of your research journey.',
+  description: 'Persistent knowledge accumulation throughout the conversation. Builds cumulative understanding and tracks key insights discovered through retrieval and reasoning.',
   
   parameters: z.object({
     note: z.string().describe("Your research note - findings, gaps, connections, or progress observations")

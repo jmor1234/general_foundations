@@ -10,7 +10,7 @@ import { TOOL_NAME } from './constants';
 import { ExtractionSummary, ExtractionRequest } from './types';
 
 export const targetedExtractionTool = tool({
-  description: 'Extract specific information from URLs identified in research citations. Each URL can have its own extraction objective for targeted information retrieval. Supports live crawling and subpage exploration for comprehensive extraction when needed.',
+  description: 'Deep extraction system for comprehensive understanding from specific sources. Provides detailed information from URLs when synthesis requires more depth. Supports crawling for thorough extraction.',
   
   parameters: z.object({
     extractionTargets: z.array(z.object({
