@@ -10,7 +10,7 @@ import { TOOL_NAME } from './constants';
 import { ExtractionSummary, ExtractionRequest } from './types';
 
 export const targetedExtractionTool = tool({
-  description: 'Deep extraction system for comprehensive understanding from specific sources. Provides detailed information from URLs when synthesis requires more depth. Supports crawling for thorough extraction.',
+  description: 'Measurement operator that collapses uncertainty about specific sources. Transforms sources from superposition (could contain various information) to definite states (contains this specific information). Performs quantum measurement when synthesis requires collapsing specific uncertainties. Each extraction is an irreversible measurement that reduces the possibility space but increases definite knowledge.',
   
   parameters: z.object({
     extractionTargets: z.array(z.object({

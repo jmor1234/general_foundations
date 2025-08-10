@@ -12,7 +12,7 @@ const TOOL_NAME = 'researchMemoryTool';
 const researchMemory: Array<{ timestamp: string; content: string }> = [];
 
 export const researchMemoryTool = tool({
-  description: 'Persistent knowledge accumulation throughout the conversation. Builds cumulative understanding and tracks key insights discovered through retrieval and reasoning.',
+  description: 'Decoherence recorder that accumulates information which has become classical (no longer in superposition). Unlike the quantum processing in thinkTool, this creates irreversible records of insights that have been "measured" and proven stable. Builds permanent understanding from collapsed quantum states throughout the conversation. Tracks when information has transitioned from possibility to actuality.',
   
   parameters: z.object({
     note: z.string().describe("Your research note - findings, gaps, connections, or progress observations")
