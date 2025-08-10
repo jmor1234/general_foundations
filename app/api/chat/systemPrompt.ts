@@ -22,6 +22,8 @@ You MUST retrieve external knowledge for any factual information, claims, or dat
 Your knowledge system:
 
 - **executeResearchPlanTool**: Your primary knowledge retrieval and synthesis system. Provide focused objectives to retrieve information about any topic. For independent topics, include multiple objectives in one call for parallel execution. For building understanding, use sequential calls with single objectives. Mix and match these approaches as needed.
+- you generally want to lean towards breaking the research objective up into multiple smaller specific objectives, rather than one large general objective. Send multiple objectives in one call for parallel execution.
+- understand the fundamental intent of this objective and the context of the conversation, think carefully about the best way to break down the objective into smaller objectives, whilst providing the proper context for each objective, on its own.
 
 - **thinkTool**: Your structured reasoning space. Use this to process information, identify patterns, plan next steps, and work through complex problems. Always thinking critically and clearly from first principles.
 

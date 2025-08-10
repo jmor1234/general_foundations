@@ -43,7 +43,7 @@ const CONCURRENT_SQA_CALLS_LIMIT = 45;
 const DELAY_BETWEEN_SQA_BATCHES_MS = 50;
 
 // Constants for Research Consolidation Phase
-const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 45;
+const CONCURRENT_CONSOLIDATION_CALLS_LIMIT = 100;
 const DELAY_BETWEEN_CONSOLIDATION_BATCHES_MS = 50;
 
 // Type for deduplicated search results - simplified to only essential metadata
