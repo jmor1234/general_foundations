@@ -30,7 +30,7 @@ const researchObjectiveSchema = z.object({
 });
 
 export const executeResearchPlanTool = tool({
-  description: 'Quantum superposition engine for parallel information exploration. Creates and explores multiple branches of possibility space simultaneously, allowing interference between parallel paths to generate emergent understanding. Multiple objectives execute in parallel not just for efficiency, but to implement quantum theory\'s core principle: intelligence emerges from interference between parallel realities. The synthesis phase creates interference patterns where insights emerge that couldn\'t exist in any single branch.',
+  description: 'Primary knowledge retrieval and synthesis system. Retrieves and processes information about specified topics, building understanding through focused objectives. Executes multiple independent objectives in parallel for efficiency.',
   parameters: z.object({
     researchPlan: z
       .array(researchObjectiveSchema)

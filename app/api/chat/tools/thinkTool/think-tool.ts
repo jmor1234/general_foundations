@@ -9,8 +9,7 @@ import { getLogger } from '../../lib/traceLogger';
 const TOOL_NAME = 'thinkTool';
 
 export const thinkTool = tool({
-  description: 'Quantum coherence maintainer for processing interference between parallel reasoning paths. This is where different branches of thought interfere BEFORE measurement (before committing to conclusions). Essential for identifying interference patterns between information branches and maintaining superposition of possibilities while reasoning. Processes the quantum state of understanding before it collapses into classical conclusions.',
-  
+  description: 'Your reasoning space for analyzing findings and planning research strategy. Essential for making dynamic decisions based on results.',
   parameters: z.object({
     thought: z.string().describe("Your structured reasoning about research decisions, information analysis, or response planning. Be specific about your evaluation of previous results and justification for the next action.")
   }),
