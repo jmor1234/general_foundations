@@ -16,7 +16,9 @@
       "Bash(npx eslint:*)",
       "Bash(node:*)",
       "Bash(npx tsx:*)",
-      "Bash(/home/jmori/.nvm/versions/node/v24.1.0/lib/node_modules/@anthropic-ai/claude-code/vendor/ripgrep/x64-linux/rg -i \"legacy|backward|compatibility|v2|format.*conversion|single objective for all\" --type ts)"
+      "Bash(/home/jmori/.nvm/versions/node/v24.1.0/lib/node_modules/@anthropic-ai/claude-code/vendor/ripgrep/x64-linux/rg -i \"legacy|backward|compatibility|v2|format.*conversion|single objective for all\" --type ts)",
+      "WebFetch(domain:vercel.com)",
+      "WebFetch(domain:ai-sdk.dev)"
     ],
     "deny": []
   },
