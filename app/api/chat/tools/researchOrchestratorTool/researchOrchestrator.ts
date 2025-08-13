@@ -39,7 +39,7 @@ import { FinalSynthesisAgentOutput } from './finalSynthesis/schema';
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 // Constants for SQA Phase
-const CONCURRENT_SQA_CALLS_LIMIT = 45;
+const CONCURRENT_SQA_CALLS_LIMIT = 100;
 const DELAY_BETWEEN_SQA_BATCHES_MS = 50;
 
 // Constants for Research Consolidation Phase
