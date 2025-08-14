@@ -1,12 +1,12 @@
 import { generateObject } from 'ai';
-import { google } from '@ai-sdk/google';
+import { openai } from '@ai-sdk/openai';
 import { getLogger } from '../../../lib/traceLogger';
 import { ContentAnalysisAgentInput, ContentAnalysisAgentOutput, AnalyzedDocument } from './types';
 import { contentAnalysisAgentOutputSchema } from './schema';
 import { getContentAnalysisPrompt } from './prompt';
 
 const TOOL_NAME = 'contentAnalysisAgent';
-const LLM_MODEL_NAME = "gemini-2.5-flash-lite";
+const LLM_MODEL_NAME = "gpt-4.1-mini";
 
 /**
  * Analyzes the full text content of a single document against research objectives.
@@ -40,7 +40,7 @@ export async function analyzeDocument(input: ContentAnalysisAgentInput): Promise
     console.log(`[${TOOL_NAME}] Calling LLM (${LLM_MODEL_NAME}) for URL: ${url}`);
 
     const { object: rawAnalysisResult, usage } = await generateObject({
-      model: google(LLM_MODEL_NAME),
+      model: openai(LLM_MODEL_NAME),
       schema: contentAnalysisAgentOutputSchema,
       prompt: prompt,
     });
