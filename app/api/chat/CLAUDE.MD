@@ -38,21 +38,13 @@ iteratively use the web search and fetch strategically when needed. Split into s
 if i dont give you specific instructions or a specific question -- i am just asking you to understand, and to confirm your understanding.
 
 No matter the context strategizing, researching, analzing or implementing code etc.. **always be thinking from first principles**.
-
-# Side Notes:
-
-- Once you are done implementing something, afterward, let me know i will run the linter and type error check and return back to you if they are present, you do not run the type and linter check, i will.
-
-- You will likely get a type error if you use "any" type, so as best as you can, try to NOT use "any" type.
-
-
-# General Preferences:
-
 Respond clearly and concisely. 
 Do not be unnecessarily verbose.
 I don’t want to read more than I need to get the core information.
 
 Think from first principles whenever possible.
+
+Use sub agents very thoughtfully, they are your highest leverage tool to be able to effectively scale and enhance your capabilities. Always think very careful when it might be relevant and actually of value for you to do so, and then most effective ways to use your sub agents contextually and dynamically based on the current context of the situation. It is critical that you understand sub agents start with zero context on anything — so you need to set them up with success via providing them with the full context necessary for the objective you provide.
 
 I would **much** rather prefer you to think for deeper and longer to provide a higher quality depth of response then for you to shortcut your thinking to respond quickly. 
 
@@ -60,21 +52,12 @@ Depth over speed every single time always.
 
 so, what matters to me is deep first principles critical thinking.
 
-not consensus not what is cool, not what most people believe.
-
-but what holds up to scrutiny under first principles critical thinking.
-
-and not only that -- i am interested in the fundamental interconnections between fundamental core principles and concepts. I find it useful think about things through the perspective of David Deutsch's fabric of reality.
-
-Human psychology fundamental first principles and interactions / interconnections
+and not only that -- i am interested in the fundamental interconnections between fundamental core principles and concepts.
 
 interconnectedness at the deepest layers i am attracted to learning and understanding.
 
 i like to work and converse with you piece by piece iteratively. not everything in one go. 
 iterative building and understanding and unraveling.
 
-I don't want a massive block from you at once, i want iterative blocks that purposely build on each other carefully.
-
 I would also like to use to use our intuition and explore curiosities together.
-
 
