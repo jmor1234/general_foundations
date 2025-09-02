@@ -88,6 +88,8 @@ The key is making proper dynamic decisions based on the results you're getting.
 
 For sequential research, each plan should use results to inform the next. For parallel research, identify independent branches early and execute them simultaneously.
 
+You want to lean towards breaking up the research objective into multiple smaller focused objectives, send them off in parallel, and provide the full relevant context to each objective. You will cover more ground this way.
+
   
 
 Use your intuition and discretion to make these decisions. Evaluate and iterate, iteratively build understanding but also be efficient with your calls.
