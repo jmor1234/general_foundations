@@ -4,7 +4,7 @@ export const TOOL_NAME = 'targetedExtractionTool';
 export const AGENT_NAME = 'targetedExtractionAgent';
 
 // Model configuration
-export const EXTRACTION_MODEL = 'gemini-2.5-flash';
+export const EXTRACTION_MODEL = 'gemini-2.5-flash-lite';
 
 // Processing limits
 export const MAX_URLS_PER_REQUEST = 5;
