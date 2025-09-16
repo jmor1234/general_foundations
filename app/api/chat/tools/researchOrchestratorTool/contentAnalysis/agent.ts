@@ -1,3 +1,5 @@
+// app/api/chat/tools/researchOrchestratorTool/contentAnalysis/agent.ts
+
 import { generateObject } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { getLogger } from '../../../lib/traceLogger';
